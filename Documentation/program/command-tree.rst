@@ -4,116 +4,46 @@
 Command Tree
 ============
 
-The daemon and controller organize their commands into command trees. Each tree
-has a root command, which may have multiple subcommands.
-
-Each command may invoke a subcommand, which becomes the current command and may
-invoke further subcommands.
+A command tree has a single root command named ``main``. Every other command has
+one parent.
 
 Command Hierarchy
 =================
 
-For example, the controller has the following command tree:
+A parent command has one or more direct children. A leaf command has none. An
+example command tree is shown below:
 
 .. code-block:: text
 
-	smentlcdctl
+	main
 	├── dump
-	│   ├── file
-	│   ├── stdin
-	│   │   ├── follow
-	│   │   └── once
-	│   └── stdout
-	├── help
-	├── play
-	├── stat
-	└── version
+	│   └── stdin
+	│       └── follow
+	└── stat
 
-Each command can invoke only its direct subcommands. For example, executing
-*smentlcdctl dump stdin follow* involves three command invocations:
-
-- The *root* command invokes *dump*.
-- The *dump* command invokes *stdin*.
-- The *stdin* command invokes *follow*.
+In this example, ``dump`` and ``stat`` are children of ``main``. The ``dump``
+branch continues through ``stdin`` to ``follow``. Both ``follow`` and ``stat`` are
+leaves.
 
 Command Entry Points
 ====================
 
-Command entry points accept argc and argv. The final command must terminate the
-process rather than return to its caller.
+Each command has a C source file at its path in the tree. For example, ``dump``
+is in ``main/dump.c``. Its child ``stdin`` is in ``main/dump/stdin.c``.
 
-The function name is derived from the command path. For example:
+The root entry point is ``cmd_main()``. Child entry points use ``cmd_`` followed
+by the path below ``main``. For example:
 
-ctl/main.c
-	Defines ``cmd_main()``, the root command.
+``main.c``
+	Defines ``cmd_main()``.
 
-ctl/main/dump.c
-	Defines ``cmd_main_dump()``, the *dump* command.
+``main/dump.c``
+	Defines ``cmd_dump()``.
 
-ctl/main/dump/stdin.c
-	Defines ``cmd_dump_stdin()``, the *dump stdin* command.
+``main/dump/stdin.c``
+	Defines ``cmd_dump_stdin()``.
 
-ctl/main/dump/stdin/follow.c
-	Defines ``cmd_dump_stdin_follow()``, the *dump stdin follow* command.
+``main/dump/stdin/follow.c``
+	Defines ``cmd_dump_stdin_follow()``.
 
-Each subcommand also defines a ``help_*`` string with the same suffix as its
-command function. This string describes the subcommand's brief usage in its
-parent's command table.
-
-Command Execution
-=================
-
-A command with subcommands uses ``pa_parse_args()`` to identify the requested
-subcommand.
-
-.. code-block:: c
-
-	pa_command_fn cmd;
-	struct pa_opt opts[] = {
-		CMD_MAIN_TABLE(&cmd),
-		PA_OPT_END(),
-	};
-
-	argc = pa_parse_args(argc, argv, opts, usage, 0);
-	cmd(argc, argv);
-	cc_trap();
-
-The root command uses ``cc_trap()`` to trap an unexpected return from the
-invoked command.
-
-``CMD_MAIN_TABLE(v)`` contains the root command's direct subcommands.
-``pa_parse_args()`` selects a command and stores its function in ``v``. The
-selected function is then invoked with the remaining arguments.
-
-A command with subcommands can repeat this process using its own command table.
-For example, ``dump`` uses ``CMD_DUMP_TABLE(v)``, while *dump stdin* uses
-``CMD_DUMP_STDIN_TABLE(v)``.
-
-A command without subcommands executes its own operation. It may also use
-``pa_parse_args()`` to process options, flags and bare arguments. For example,
-the *play* command accepts image format options and a filename.
-
-See :doc:`../core-api/parse_argv` for argv parsing.
-
-Command Help Message
-====================
-
-Each command may define its own usage text, which is passed to
-``pa_parse_args()``. For example, the *play* command defines:
-
-.. code-block:: c
-
-	static const char *usage[] = {
-		"smentlcdctl play [<options>] <filename>",
-		NULL,
-	};
-
-The command's ``help_*`` string provides a short description for its parent
-command. For example:
-
-.. code-block:: c
-
-	const char *help_main_play = "play the image";
-
-See :doc:`../build-system/command-generation` for the generation of command
-tables and entry sources.
+See :doc:`../build-system/command-generation` for build rules.
