@@ -4,46 +4,103 @@
 Command Tree
 ============
 
-A command tree has a single root command named ``main``. Every other command has
-one parent.
+The command system is structured as a tree. This documentation uses the
+following terms:
 
-Command Hierarchy
-=================
+``command tree``
+	The entire command hierarchy.
 
-A parent command has one or more direct children. A leaf command has none. An
-example command tree is shown below:
+``node``
+	A command represented by a source file.
+
+``tree``
+	A hierarchy of a source file and a directory sharing the same file stem.
+
+``root tree``
+	The topmost tree in the hierarchy with no parent command.
+
+``subtree``
+	A tree contained within another tree.
+
+``parent command``
+	The top-level node of a tree.
+
+``child command``
+	A node directly under the parent command in a tree that can be a leaf
+	command or a subtree.
+
+``leaf command``
+	A node with no child commands.
+
+Command Source Hierarchy
+========================
+
+A command tree looks like this:
 
 .. code-block:: text
 
-	main
-	├── dump
-	│   └── stdin
-	│       └── follow
-	└── stat
+	$ tree command
+	command
+	├── main
+	│   ├── network
+	│   │   ├── disable.c
+	│   │   ├── enable.c
+	│   │   ├── proxy
+	│   │   │   ├── disable.c
+	│   │   │   └── enable.c
+	│   │   └── proxy.c
+	│   ├── network.c
+	│   ├── play.c
+	│   ├── read
+	│   │   ├── file.c
+	│   │   ├── pipe.c
+	│   │   └── stdin.c
+	│   ├── read.c
+	│   ├── stat.c
+	│   └── version.c
+	└── main.c
 
-In this example, ``dump`` and ``stat`` are children of ``main``. The ``dump``
-branch continues through ``stdin`` to ``follow``. Both ``follow`` and ``stat`` are
-leaves.
+Here, ``command/`` is a container and not part of the command tree. ``main`` is
+the root tree containing subtrees:
 
-Command Entry Points
-====================
+- ``network``
+- ``read``
 
-Each command has a C source file at its path in the tree. For example, ``dump``
-is in ``main/dump.c``. Its child ``stdin`` is in ``main/dump/stdin.c``.
+Within the ``network`` subtree:
 
-The root entry point is ``cmd_main()``. Child entry points use ``cmd_`` followed
-by the path below ``main``. For example:
+- ``network`` is the parent command
+- ``enable``, ``disable``, and ``proxy`` are child commands
+- ``enable`` and ``disable`` are also leaf commands
+- ``proxy`` is also a subtree
 
-``main.c``
-	Defines ``cmd_main()``.
+Command Node
+============
 
-``main/dump.c``
-	Defines ``cmd_dump()``.
+Each node defines a command entry point and help message:
 
-``main/dump/stdin.c``
-	Defines ``cmd_dump_stdin()``.
+.. code-block:: c
 
-``main/dump/stdin/follow.c``
-	Defines ``cmd_dump_stdin_follow()``.
+	const char *help_<node_path> = "a brief usage description"
 
-See :doc:`../build-system/command-generation` for build rules.
+	int cmd_<node_path>(int argc, const char **argv)
+	{
+		// ...
+	}
+
+The symbol pattern is ``cmd_<node_name>``, where ``node_name`` is the command
+file system path excluding the ``main`` component. For example:
+
+============================ ================== ===================
+File System Path             Entry Point Symbol Help Message Symbol
+============================ ================== ===================
+command/main/play.c          cmd_play           help_play
+command/main/network.c       cmd_network        help_network
+command/main/network/proxy.c cmd_network_proxy  help_network_proxy
+============================ ================== ===================
+
+The root tree's entry point is an exception: its entry point symbol is
+``cmd_main()``, and it doesn't require a help message symbol. It's also the
+program's entry point.
+
+The root tree's entry point is an exception: its symbol is ``cmd_main()``, and
+it doesn't require a help message symbol. It's also the program's entry point.

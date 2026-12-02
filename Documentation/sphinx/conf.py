@@ -23,6 +23,7 @@ html_css_files = [
 	'code_color.css',
 	'code_tab.css',
 	'layout.css',
+	'table.css',
 ]
 
 extensions = [
