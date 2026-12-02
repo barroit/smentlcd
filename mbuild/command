@@ -19,7 +19,7 @@ build/%/.cmdnode: build/%/.cmdlist scripts/cmd-node.py
 
 build/%/.cmdlist: .force
 	@mkdir -p $(@D)
-	@$(call mv_stale_c,find $* -maxdepth 1 | \
+	@$(call mv_stale_c,find $* -mindepth 1 -maxdepth 1 | \
 			   grep -v '_entry\.c$$' | sort,$@)
 
 %_entry.c: | %.c
