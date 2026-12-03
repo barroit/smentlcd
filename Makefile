@@ -7,7 +7,7 @@ ifneq ($(filter extra-prereqs,$(.FEATURES)),extra-prereqs)
   $(error GNU Make >= 4.3 is required. Your Make version is $(MAKE_VERSION))
 endif
 
-MAKEFLAGS += -rR
+MAKEFLAGS += -rRL
 
 build_targets := build/.flags.% build/%.o include/%/cmdtab.h \
 		 build/%/entry build/$(name)% build/t/unit/% \
