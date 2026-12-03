@@ -47,16 +47,13 @@ source file. Per-option dependencies track configuration changes. See
 The daemon and controller ``main/version.o`` objects also depend on
 ``include/generated/worktree.h``. It defines ``WORKTREE_HEAD`` as the current
 commit ID and ``WORKTREE_DIRTY`` as the hash of ``git diff HEAD``, or an empty
-string when the worktree matchs ``HEAD``.
-
-Command objects also depend on generated command table or declaration headers.
-See :doc:`command-generation`.
+string when the diff is empty.
 
 Linking
 =======
 
-The default target, ``build/smentlcd``, depends on both root entry executables.
-Their prerequisites include:
+The default target, ``build/smentlcd``, depends on the daemon and controller
+executables. Their link rules have the following prerequisites:
 
 .. code-block:: text
 
@@ -79,12 +76,14 @@ Their prerequisites include:
 	    ├── build/.flags.ld
 	    └── build/smentlcdctl (order-only)
 
+The top-level makefile includes ``build/{ctl,daemon}/main/.cmdnode`` as the
+command generation bootstrap.
+
 ``mbuild/executable`` links each entry's objects and static archive with
-``LDFLAGS``. Daemon entries also use ``DAEMON_LDFLAGS``. The generated command
-rules supply the entry object and the command objects in its subtree.
+``LDFLAGS``. Daemon entries also use ``DAEMON_LDFLAGS``.
 
 ``build/smentlcdd`` and ``build/smentlcdctl`` are symbolic links to the daemon
-and controller root entries, respectively.
+and controller executables, respectively.
 
 ``build/libusb.a`` and ``build/libdeflate.a`` are hard links to
 ``libusb/libusb-1.0.a`` and ``libdeflate/build/libdeflate.a``, respectively.
