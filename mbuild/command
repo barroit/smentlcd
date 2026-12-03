@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-.NOTINTERMEDIATE: build/%/.cmdtree build/%/.cmdnode build/%/.cmdlist
+.NOTINTERMEDIATE: build/%/.cmdnode build/%/.cmdlist
 
 include/generated/%/cmdtab.h: build/%/.cmdlist scripts/cmd-tab.sh
 	@mkdir -p $(@D)
@@ -9,10 +9,6 @@ include/generated/%/cmdtab.h: build/%/.cmdlist scripts/cmd-tab.sh
 include/generated/%/cmddecl.h: scripts/cmd-decl.sh
 	@mkdir -p $(@D)
 	./scripts/cmd-decl.sh $* >$@
-
-build/%/.cmdtree: .force scripts/cmd-tree.py
-	@mkdir -p $(@D)
-	@$(call mv_stale_c,./scripts/cmd-tree.py $*,$@)
 
 build/%/.cmdnode: build/%/.cmdlist scripts/cmd-node.py
 	./scripts/cmd-node.py $* >$@
