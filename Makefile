@@ -48,8 +48,8 @@ ifneq ($(on_build),)
 
   include include/config/auto.conf
 
-  include build/ctl/main/.cmdnode
-  include build/daemon/main/.cmdnode
+  include build/ctl/.cmdtree
+  include build/daemon/.cmdtree
 
   CC := $(file <build/probe/cc/id)
   LD := $(file <build/probe/ld/id)
