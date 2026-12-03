@@ -76,8 +76,8 @@ executables. Their link rules have the following prerequisites:
 	    ├── build/.flags.ld
 	    └── build/smentlcdctl (order-only)
 
-The top-level makefile includes ``build/{ctl,daemon}/main/.cmdnode`` as the
-command generation bootstrap.
+The root makefile includes ``build/{ctl,daemon}/main/.cmdnode`` as the command
+generation bootstrap.
 
 ``mbuild/executable`` links each entry's objects and static archive with
 ``LDFLAGS``. Daemon entries also use ``DAEMON_LDFLAGS``.

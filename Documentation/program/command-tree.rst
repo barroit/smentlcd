@@ -53,7 +53,6 @@ A command tree looks like this:
 	│   ├── play.c
 	│   ├── read
 	│   │   ├── file.c
-	│   │   ├── pipe.c
 	│   │   └── stdin.c
 	│   ├── read.c
 	│   ├── stat.c
@@ -80,15 +79,15 @@ Each node defines a command entry point and help message:
 
 .. code-block:: c
 
-	const char *help_<node_path> = "a brief usage description"
+	const char *help_<path> = "a brief usage description"
 
-	int cmd_<node_path>(int argc, const char **argv)
+	int cmd_<path>(int argc, const char **argv)
 	{
 		// ...
 	}
 
-The symbol pattern is ``cmd_<node_name>``, where ``node_name`` is the command
-file system path excluding the ``main`` component. For example:
+The symbol pattern is ``cmd_<path>``, where ``path`` is the command file system
+path excluding the ``main`` component. For example:
 
 ============================ ================== ===================
 File System Path             Entry Point Symbol Help Message Symbol

@@ -102,7 +102,7 @@ Repository Specific Constants
 ``build/probe/repo/version``
 	The program's version.
 
-The top-level ``Makefile`` defines those constants:
+The root Makefile defines those constants:
 
 .. code-block:: make
 
@@ -174,7 +174,7 @@ Kconfig produces the following configuration and dependency files:
 	The header file that contains the config dump. It's injected into the
 	source file via ``-include include/generated/config.h``.
 
-The top-level ``Kconfig`` reads ``kconfig/compile`` and ``kconfig/runtime``.
+The root kconfig reads ``kconfig/compile`` and ``kconfig/runtime``.
 
 Building
 ========
