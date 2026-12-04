@@ -4,8 +4,8 @@
 Build System
 ============
 
-The build system provides environment detection, build configuration, code
-generation, compilation, and linking.
+The build system requires GNU Make 4.3 or later. Detailed explanations are
+documented on each page:
 
 .. toctree::
    :maxdepth: 1

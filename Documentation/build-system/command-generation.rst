@@ -65,20 +65,20 @@ This is a makefile and defines the following variables:
 It also defines the following rules:
 
 ``build/%/.cmdnode``
-	Turns ``build/%/.cmdlist`` into a prerequisite for ``build/%/.cmdnode``
-	itself, so ``build/%/.cmdnode`` can be out of date.
+	Adds ``build/%/.cmdlist`` as a prerequisite of ``build/%/.cmdnode``
+	itself, so it rebuilds when entries change.
 
 ``build/%.o``
-	- Turns ``include/generated/%/cmdtab.h`` into a prerequisite for the
-	  parent command object.
-	- Turns ``include/generated/%/cmddecl.h`` into a prerequisite for the
-	  leaf command object.
+	- Adds ``include/generated/%/cmdtab.h`` as a prerequisite of the parent
+	  command object.
+	- Adds ``include/generated/%/cmddecl.h`` as a prerequisite of the leaf
+	  command object.
 
 	See `Command Headers`_.
 
 ``build/%/entry``
-	Turns ``build/%_entry.o`` and objects stored in ``cmd-obj-%`` into
-	prerequisites for the entry point target.
+	Adds ``build/%_entry.o`` and objects stored in ``cmd-obj-%`` as
+	prerequisites of the entry point target.
 
 These rules only pull prerequisites and don't define recipes.
 

@@ -36,7 +36,7 @@ include/generated/config.h from the dependency list. This prevents changes to
 the generated configuration header from rebuilding every object.
 
 Kconfig updates files under include/config/ when configuration options change,
-allowing make(1) to rebuild objects that reference the changed options.
+allowing gmake to rebuild objects that reference the changed options.
 
 Flag Changes
 ============

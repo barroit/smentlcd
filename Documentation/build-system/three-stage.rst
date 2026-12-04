@@ -44,7 +44,7 @@ Compiler / Linker Metadata
 
 ``build/probe/{cc,ld}/features``
 	One ``NAME=y`` assignment per successful feature probe, readable by
-	make(1).
+	gmake.
 
 These are probed by ``scripts/probe-cc*.sh`` and ``scripts/probe-ld*.sh``.
 
@@ -164,7 +164,7 @@ Kconfig produces the following configuration and dependency files:
 	The Kconfig state file.
 
 - ``include/config/auto.conf``
-	The config file in a format readable by make(1).
+	The config file in a format readable by gmake.
 
 - ``include/config/**/*.h``
 	Per-option dependency headers for incremental builds. See
@@ -222,7 +222,7 @@ Executable Targets
 
 - ``build/smentlcd``
 	Build both entry executables and create their symbolic links. This is
-	the default target when make(1) is invoked without a target.
+	the default target when gmake is invoked without a target.
 
 Development Targets
 -------------------

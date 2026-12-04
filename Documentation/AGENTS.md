@@ -15,7 +15,7 @@
 - Write in a plain, dry, declarative style like Linux `Documentation/kbuild/`. State mechanics directly; prefer declarative statements over imperative instructions, and avoid rhetorical emphasis or filler transitions.
 - Use parallel grammatical phrasing across sibling list and definition-list entries.
 - End lead-in sentences that introduce a list or code block with a colon (`:`).
-- Refer to external commands in prose using plain manpage notation (e.g., `make(1)`), not literal markup.
+- Refer to external commands in prose using plain manpage notation (e.g., `gmake`), not literal markup.
 - Use ``literal`` markup for specific command invocations (e.g., ``make bootstrap``), paths, targets, variables, symbols, and flags.
 - Use uppercase for macro, environment, and Makefile variable placeholders (e.g., ``NAME=y``); keep mathematical or descriptive placeholders lowercase (e.g., ``major * 1000 + minor``).
 - Do not use `**bold**` in prose, and avoid gratuitous `.. note::`, `.. tip::`, or `.. important::` directives.
