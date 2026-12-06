@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from os.path import abspath
+from sys import path
+
 copyright = '2026 Jiamu Sun'
 author = 'Jiamu Sun'
 
@@ -15,7 +18,7 @@ html_logo = 'images/strawberry.svg'
 html_favicon = 'images/strawberry.png'
 
 html_static_path = [
-	'static',
+	'style',
 ]
 
 html_css_files = [
@@ -27,6 +30,7 @@ html_css_files = [
 ]
 
 extensions = [
+	'automarkup',
 	'linuxdoc.rstKernelDoc',
 	'sphinx.ext.autosectionlabel',
 	'sphinx_copybutton',
@@ -43,3 +47,7 @@ new_tab_link_show_external_link_icon = True
 
 sphinx_tabs_disable_css_loading = True
 sphinx_tabs_disable_tab_closing = True
+
+ext_dir = abspath('extension')
+
+path.insert(0, ext_dir)
