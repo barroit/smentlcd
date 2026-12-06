@@ -39,11 +39,13 @@ EOF
 probe_feature <<'EOF' &
 CC_HAS_BUILTIN_ALIGN_UP
 
+
 int x = __builtin_align_up(8, 4);
 EOF
 
 probe_feature <<'EOF' &
 CC_HAS_BUILTIN_ALIGN_DOWN
+
 
 int x = __builtin_align_down(8, 4);
 EOF
@@ -97,6 +99,7 @@ EOF
 probe_feature <<'EOF' &
 CC_EMITS_ELF
 
+
 #ifndef __ELF__
 # error not ELF
 #endif
@@ -104,6 +107,7 @@ EOF
 
 probe_feature <<'EOF' &
 CC_EMITS_MACH
+
 
 #ifndef __MACH__
 # error not MACH
