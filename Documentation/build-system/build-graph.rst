@@ -30,7 +30,7 @@ For the daemon, the graph is:
 	└── build/smentlcdd (order-only)
 
 The default target ``build/smentlcd`` builds the controller and daemon root
-entries. 
+entries.
 
 Linking
 =======
@@ -38,15 +38,15 @@ Linking
 Each tree in the command tree produces an entry executable. See
 :doc:`../program/command-tree`.
 
-``mbuild/executable`` defines the link rules for both programs:
+mbuild/executable defines the link rules for both programs:
 
 - ``build/ctl/%/entry``
 - ``build/daemon/%/entry``
 
-The rules link the object files and external static archives using the probed
-compiler and linker flags. Additional prerequisites are supplied by each tree's
-``.cmdnode``; see :doc:`../build-system/command-generation`.
+The rules link the object files and external static archives using the linker
+flags configured in mbuild/flags. Additional prerequisites are supplied by each
+tree's .cmdnode. See :ref:`build-system/command-generation:Makefile Rules`.
 
 Library object lists (``obj-lib``, ``obj-lib_ctl``, ``obj-lib_daemon``) are
-defined in ``mbuild/compile``. External archives under ``build/`` are built by
-``scripts/build-*.sh``.
+defined in mbuild/compile. External static archives are built ahead of time by
+scripts/build-\*.sh and hard-linked into build/ by mbuild/executable.

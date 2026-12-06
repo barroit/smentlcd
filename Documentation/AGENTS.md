@@ -15,7 +15,7 @@
 
 - Write prose in a plain, dry, declarative style like Linux `Documentation/kbuild/`. State mechanics directly; avoid imperative instructions, rhetorical emphasis, and filler.- Use parallel grammar across sibling list and definition-list entries.
 - End lead-in sentences for lists and code blocks with a colon (`:`).
-- Refer to external commands in plain text (`gmake`) or manpage notation (`gmake(1)`), never literal markup.
+- Refer to external commands in manpage notation (`gmake(1)`), never literal markup.
 - Use uppercase for macro, environment, and Makefile placeholders (`NAME=y`); lowercase for mathematical or descriptive ones (`major * 1000 + minor`).
 - Hard-wrap prose at 80 columns; break lines only when exceeding 80 columns.
 - Use "don't" or "doesn't".

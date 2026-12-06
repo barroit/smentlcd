@@ -10,39 +10,39 @@ flags, and linker flags to determine which targets need to be rebuilt.
 Header Dependencies
 ===================
 
-Compilation passes ``-MMD -MP`` via ``CFLAGS`` to generate ``build/%.d``.
-``mbuild/compile`` transforms ``build/%.d`` into ``build/%.d1`` and includes
-the ``.d1`` files for objects in ``obj-lib``, ``obj-lib_ctl``,
-``obj-lib_daemon``, and ``obj-cmd``.
+Compilation passes ``-MMD -MP`` via ``CFLAGS`` to generate build/%.d.
+mbuild/compile transforms build/%.d into build/%.d1 and includes the .d1 files
+for objects in ``obj-lib``, ``obj-lib_ctl``, ``obj-lib_daemon``, and
+``obj-cmd``.
 
 Configuration Dependencies
 ==========================
 
-``scripts/fixconfig.sh`` converts Kconfig ``CONFIG_*`` references in the source
-and headers listed in ``build/%.d`` (excluding ``include/generated/config.h``)
-into per-option dependencies under ``include/config/``. For example,
-``CONFIG_ENABLE_DEBUG`` produces:
+scripts/fixconfig.sh converts Kconfig ``CONFIG_*`` references in the source and
+headers listed in build/%.d (excluding include/generated/config.h) into
+per-option dependencies under include/config/. For example, CONFIG_ENABLE_DEBUG
+produces:
 
 .. code-block:: make
 
 	$(wildcard include/config/enable/debug.h)
 
-The script writes these dependencies to ``build/%.d1`` and strips
-``include/generated/config.h`` so unrelated Kconfig changes do not rebuild
-every object.
+The script writes these dependencies to build/%.d1 and strips
+include/generated/config.h so unrelated Kconfig changes do not rebuild every
+object. See :ref:`build-system/three-stage:Configuration`.
 
 Flag Changes
 ============
 
 Three files record the compiler and linker flags:
 
-``build/.flags.cc``
+build/.flags.cc
 	Contains ``CFLAGS``. Changes rebuild object files.
 
-``build/.flags.ld``
+build/.flags.ld
 	Contains ``LDFLAGS``. Changes relink both executables.
 
-``build/.flags.ld-daemon``
+build/.flags.ld-daemon
 	Contains ``DAEMON_LDFLAGS``. Changes relink the daemon executable.
 
 Each file depends on ``.force`` and uses ``mv_stale_c`` to update the file only
