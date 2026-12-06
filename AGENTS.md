@@ -4,6 +4,7 @@
 - Put platform-specific code under `systemd/`.
 - Don't call `die*()` functions in daemon code.
 - Don't add device-enabled checks when modifying `lib/device.c`.
+- Don't compile any program or documentation.
 
 # Code Changes
 
