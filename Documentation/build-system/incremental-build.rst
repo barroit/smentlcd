@@ -28,7 +28,7 @@ produces:
 	$(wildcard include/config/enable/debug.h)
 
 The script writes these dependencies to build/%.d1 and strips
-include/generated/config.h so unrelated Kconfig changes do not rebuild every
+include/generated/config.h so unrelated Kconfig changes don't rebuild every
 object. See :ref:`build-system/three-stage:Configuration`.
 
 Flag Changes

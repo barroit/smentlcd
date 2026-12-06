@@ -37,7 +37,7 @@
  * macro NOOP - Expand to a no-op statement.
  * @...: Up to five arguments.
  *
- * The arguments are not evaluated.
+ * The arguments aren't evaluated.
  */
 #define NOOP(...) CALL(__NOOP_, ##__VA_ARGS__)
 #define __NOOP_0(...) __NOOP_1(0)

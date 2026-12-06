@@ -15,7 +15,7 @@ leading bytes, and continuation bytes.
 uc_mbslen() counts characters in a NUL-terminated UTF-8 string, while
 uc_mbtowc() decodes a single UTF-8 sequence.
 
-These functions assume valid UTF-8 input and do not validate complete multibyte
+These functions assume valid UTF-8 input and don't validate complete multibyte
 sequences.
 
 Locale Initialization

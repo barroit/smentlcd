@@ -40,7 +40,7 @@ EINVAL
 	The input is empty or contains invalid characters.
 
 ERANGE
-	The value exceeds the supported range or cannot fit the target type.
+	The value exceeds the supported range or can't fit the target type.
 
 The result is left unchanged on failure.
 

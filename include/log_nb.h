@@ -33,7 +33,7 @@ int log_nb_catch_signal(void);
 /**
  * log_nb_restore_signal() - Cancel and join the signal waiter thread.
  *
- * The previous signal mask is not restored.
+ * The previous signal mask isn't restored.
  */
 void log_nb_restore_signal(void);
 

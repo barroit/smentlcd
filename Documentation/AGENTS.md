@@ -18,7 +18,7 @@
 - Refer to external commands in manpage notation (`gmake(1)`), never literal markup.
 - Use uppercase for macro, environment, and Makefile placeholders (`NAME=y`); lowercase for mathematical or descriptive ones (`major * 1000 + minor`).
 - Hard-wrap prose at 80 columns; break lines only when exceeding 80 columns.
-- Use "don't" or "doesn't".
+- Always use contractions (e.g., don't, that's, isn't).
 
 ## RST Formatting
 

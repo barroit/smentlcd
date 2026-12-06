@@ -107,7 +107,7 @@ Apply the patches:
 
 .. warning::
 
-	Do not skip this step. The build will succeed without these patches, but
+	Don't skip this step. The build will succeed without these patches, but
 	produce an incorrect binary.
 
 Generate the release-ready configuration and build the daemon and controller:

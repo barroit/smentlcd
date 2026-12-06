@@ -163,7 +163,7 @@ include/config/%.h
 	:ref:`build-system/incremental-build:Configuration Dependencies`.
 
 include/generated/config.h
-	The header file that contains the config dump. It is injected into the
+	The header file that contains the config dump. It's injected into the
 	source file via ``-include include/generated/config.h``.
 
 The root Kconfig reads kconfig/compile and kconfig/runtime.

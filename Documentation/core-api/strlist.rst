@@ -58,7 +58,7 @@ sl_read_line() splits text into lines based on a maximum display width.
 The wrapping logic handles UTF-8 characters, counts wide characters as two
 columns, and breaks at whitespace or recognized punctuation where possible.
 
-SL_USE_REF mode is not supported for line wrapping.
+SL_USE_REF mode isn't supported for line wrapping.
 
 API Reference
 =============

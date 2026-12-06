@@ -15,7 +15,7 @@ Messages are queued in a ring buffer and processed asynchronously by a worker.
 When the ring buffer is full, the backend falls back to synchronous output and
 wakes the worker.
 
-Automatic commit notifies the worker when messages are queued. It is enabled by
+Automatic commit notifies the worker when messages are queued. It's enabled by
 default and controlled through log_nb_auto_commit(). When disabled,
 log_nb_wake_up() notifies the worker explicitly.
 
@@ -42,8 +42,8 @@ process.
 The termination handler wakes the worker, waits for it to drain pending
 messages, and joins the worker thread.
 
-log_nb_restore_signal() cancels and joins the waiting thread. It does not
-restore the previous signal mask.
+log_nb_restore_signal() cancels and joins the waiting thread. It doesn't restore
+the previous signal mask.
 
 Backend State
 =============

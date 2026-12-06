@@ -19,7 +19,7 @@ These rules generate corresponding files for every tree in the command tree.
 build/%/.cmdlist
 ~~~~~~~~~~~~~~~~
 
-This file records the tree's directory entries, excluding %_entry.c. It is
+This file records the tree's directory entries, excluding %_entry.c. It's
 updated only when a leaf command or subtree is added or removed.
 
 build/%/.cmdnode
@@ -30,7 +30,7 @@ variables:
 
 ``cmd-obj-%``
 	Stores the parent command object, leaf command objects, and objects in
-	subtrees. It is a prerequisite of build/%/entry. For example, for the
+	subtrees. It's a prerequisite of build/%/entry. For example, for the
 	network subtree from the following command tree:
 
 	.. code-block:: text
@@ -83,7 +83,7 @@ It also defines the following rules:
 	prerequisites of the entry executable target. See `Entry Sources`_ and
 	:ref:`build-system/build-graph:Linking`.
 
-These rules only add prerequisites and do not define recipes.
+These rules only add prerequisites and don't define recipes.
 
 build/%/.cmdtree
 ~~~~~~~~~~~~~~~~

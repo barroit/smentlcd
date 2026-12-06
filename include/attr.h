@@ -27,7 +27,7 @@
  */
 
 /**
- * macro attr_noreturn - Indicate that a function does not return to its caller.
+ * macro attr_noreturn - Indicate that a function doesn't return to its caller.
  */
 #define attr_noreturn __attribute__((__noreturn__))
 
@@ -81,7 +81,7 @@
  * macro attr_read_only - Mark a pointer argument as read-only.
  * @...: Pointer argument index and optional size argument index.
  *
- * This attribute is omitted if the compiler does not support it.
+ * This attribute is omitted if the compiler doesn't support it.
  */
 # define attr_read_only(...) \
 	 __attribute__((__access__(__read_only__, __VA_ARGS__)))

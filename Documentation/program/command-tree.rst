@@ -7,29 +7,29 @@ Command Tree
 The command system is structured as a tree. This documentation uses the
 following terms:
 
-``command tree``
+command tree
 	The entire command hierarchy.
 
-``node``
+node
 	A command represented by a source file.
 
-``tree``
+tree
 	A hierarchy of a source file and a directory sharing the same file stem.
 
-``root tree``
+root tree
 	The topmost tree in the hierarchy with no parent command.
 
-``subtree``
+subtree
 	A tree contained within another tree.
 
-``parent command``
+parent command
 	The top-level node of a tree.
 
-``child command``
+child command
 	A node directly under the parent command in a tree that can be a leaf
 	command or a subtree.
 
-``leaf command``
+leaf command
 	A node with no child commands.
 
 Command Source Hierarchy
@@ -59,18 +59,18 @@ A command tree looks like this:
 	│   └── version.c
 	└── main.c
 
-Here, ``command/`` is a container and not part of the command tree. ``main`` is
-the root tree containing subtrees:
+Here, command/ is a container and not part of the command tree. ``main`` is the
+root tree containing subtrees:
 
 - ``network``
 - ``read``
 
 Within the ``network`` subtree:
 
-- ``network`` is the parent command
-- ``enable``, ``disable``, and ``proxy`` are child commands
-- ``enable`` and ``disable`` are also leaf commands
-- ``proxy`` is also a subtree
+- ``network`` is the parent command.
+- ``enable``, ``disable``, and ``proxy`` are child commands.
+- ``enable`` and ``disable`` are also leaf commands.
+- ``proxy`` is also a subtree.
 
 Command Node
 ============
@@ -79,15 +79,16 @@ Each node defines a command entry point and help message:
 
 .. code-block:: c
 
-	const char *help_<path> = "a brief usage description"
+	const char *help_<path> = "a brief usage description";
 
 	int cmd_<path>(int argc, const char **argv)
 	{
-		// ...
+		/* ... */
 	}
 
-The symbol pattern is ``cmd_<path>``, where ``path`` is the command file system
-path excluding the ``main`` component. For example:
+The symbol patterns are ``cmd_<path>`` and ``help_<path>``, where ``<path>`` is
+the source path under main/ without the .c extension and with ``/`` replaced by
+``_``. For example:
 
 ============================ ================== ===================
 File System Path             Entry Point Symbol Help Message Symbol
@@ -97,9 +98,8 @@ command/main/network.c       cmd_network        help_network
 command/main/network/proxy.c cmd_network_proxy  help_network_proxy
 ============================ ================== ===================
 
-The root tree's entry point is an exception: its entry point symbol is
-``cmd_main()``, and it doesn't require a help message symbol. It's also the
-program's entry point.
+The root tree's entry point is an exception: its symbol is cmd_main(), and it
+doesn't require a help message symbol. It's also the program's entry point.
 
-The root tree's entry point is an exception: its symbol is ``cmd_main()``, and
-it doesn't require a help message symbol. It's also the program's entry point.
+For how the build system generates rules, headers, and entry sources from a
+command tree, see :doc:`../build-system/command-generation`.
