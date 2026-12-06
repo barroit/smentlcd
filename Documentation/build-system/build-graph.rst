@@ -36,7 +36,7 @@ Linking
 =======
 
 Each tree in the command tree produces an entry executable. See
-:doc:`../program/command-tree`.
+:doc:`command-tree`.
 
 mbuild/executable defines the link rules for both programs:
 

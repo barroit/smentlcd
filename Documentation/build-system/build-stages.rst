@@ -1,8 +1,8 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-========================
-Three Stage Architecture
-========================
+============
+Build Stages
+============
 
 This build system divides the entire build flow into three stages.
 
@@ -183,7 +183,7 @@ compilation and linking flags and object selection. See
 mbuild/flags sets the compiler and linker flags. If CONFIG_EMBED_CONFIG is
 enabled, the linker embeds build/.config in ELF or Mach-O executables. With
 CONFIG_ENABLE_TEST enabled, the build includes mbuild/testunit and
-mbuild/testcmd. See :doc:`../test/index`.
+mbuild/testcmd.
 
 Generated Headers
 -----------------
@@ -246,4 +246,4 @@ Installation Targets
 ``uninstall``
 	Removes the executables and their platform integration.
 
-See :doc:`../user-manual/install`.
+See :doc:`../user-guide/installation`.

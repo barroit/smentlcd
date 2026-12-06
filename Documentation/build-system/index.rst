@@ -14,7 +14,8 @@ daemon executables, and tracks dependencies for incremental rebuilds.
 .. toctree::
    :maxdepth: 1
 
-   three-stage
+   build-stages
+   command-tree
    command-generation
    build-graph
    incremental-build

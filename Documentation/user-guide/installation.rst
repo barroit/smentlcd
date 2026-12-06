@@ -1,8 +1,8 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-====================
-Program Installation
-====================
+============
+Installation
+============
 
 This document describes how to build and install smentlcd on Ubuntu 26.04.
 

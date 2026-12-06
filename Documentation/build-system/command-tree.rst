@@ -102,4 +102,4 @@ The root tree's entry point is an exception: its symbol is cmd_main(), and it
 doesn't require a help message symbol. It's also the program's entry point.
 
 For how the build system generates rules, headers, and entry sources from a
-command tree, see :doc:`../build-system/command-generation`.
+command tree, see :doc:`command-generation`.

@@ -7,7 +7,7 @@
 - Enforce single-source-of-truth scope:
   - Keep references to topics owned by another document high-level; reference the owning document by path (for `automarkup`) or `:ref:` for section anchors.
   - Keep per-symbol API details in C doc comments; don't duplicate parameter or return-value docs in `.rst` prose.
-- Cover all platforms handled in the code (e.g., Linux and Darwin/macOS); don't omit non-Linux branches.
+- Keep daemon, controller, protocol, and user docs Linux-only; cover non-Linux branches (e.g., Darwin/macOS) only in general-purpose docs (`build-system/`, `core-api/`) where the code actually handles them.
 - Match the document's abstraction level: omit internal plumbing (guard/dispatch variables, scratch/state files) unless it forms an explicit cross-stage interface.
 - Keep abstract examples as-is instead of hardcoding current repository values.
 

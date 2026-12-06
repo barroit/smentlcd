@@ -45,9 +45,8 @@ is rendered online at:
 
 Entry points:
 
-	Documentation/user-manual/	installation and usage
-	Documentation/build-system/	build system
-	Documentation/program/		program and command architecture
+	Documentation/user-guide/	installation and usage
+	Documentation/protocol/		wire and IPC protocol specifications
+	Documentation/internals/	daemon and controller internals
 	Documentation/core-api/		core utility APIs
-	Documentation/smentlcd-api/	smentlcd-specific APIs
-	Documentation/test/		test suite
+	Documentation/build-system/	build system

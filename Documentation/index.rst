@@ -4,35 +4,29 @@
 The smentlcd Documentation
 ==========================
 
-This is the top level of the smentlcd's documentation tree.
+This is the top level of the smentlcd documentation tree.
 
-User Manual
-===========
+User Documentation
+==================
+
+Installation, operation, and image format requirements for running smentlcd on
+Linux.
+
+.. toctree::
+   :maxdepth: 2
+
+   user-guide/index
+
+Developer Documentation
+=======================
+
+Protocol specifications, daemon and controller internals, core utility APIs, and
+the build system.
 
 .. toctree::
    :maxdepth: 1
 
-   user-manual/install
-   user-manual/input
-
-Shared Infrastructure
-=====================
-
-These components are reused across repositories and continue to evolve. Some
-functionality may be unused; this is expected and should be retained.
-
-.. toctree::
-   :maxdepth: 1
-
-   build-system/index
+   protocol/index
+   internals/index
    core-api/index
-   test/index
-
-Repository Specific Component
-=============================
-
-.. toctree::
-   :maxdepth: 1
-
-   smentlcd-api/index
-   program/index
+   build-system/index

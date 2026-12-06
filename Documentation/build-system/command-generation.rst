@@ -6,7 +6,7 @@ Command Generation
 
 The build system provides mbuild/command. It defines rules to generate
 makefiles, header files, and entry sources from the command tree described in
-:doc:`../program/command-tree`.
+:doc:`command-tree`.
 
 Makefile Rules
 ==============

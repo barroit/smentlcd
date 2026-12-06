@@ -29,7 +29,7 @@ produces:
 
 The script writes these dependencies to build/%.d1 and strips
 include/generated/config.h so unrelated Kconfig changes don't rebuild every
-object. See :ref:`build-system/three-stage:Configuration`.
+object. See :ref:`build-system/build-stages:Configuration`.
 
 Flag Changes
 ============
