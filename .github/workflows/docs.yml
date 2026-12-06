@@ -36,6 +36,7 @@ jobs:
          - run: pip install furo
          - run: pip install git+https://github.com/barroit/linuxdoc.git
          - run: pip install sphinx-copybutton
+         - run: pip install sphinx-new-tab-link
          - run: pip install sphinx-tabs
 
          - run: make html

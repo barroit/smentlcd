@@ -30,6 +30,7 @@ extensions = [
 	'linuxdoc.rstKernelDoc',
 	'sphinx.ext.autosectionlabel',
 	'sphinx_copybutton',
+	"sphinx_new_tab_link",
 	'sphinx_tabs.tabs',
 ]
 
@@ -37,6 +38,8 @@ kernel_doc_srctree = '..'
 
 autosectionlabel_prefix_document = True
 autosectionlabel_maxdepth = 2
+
+new_tab_link_show_external_link_icon = True
 
 sphinx_tabs_disable_css_loading = True
 sphinx_tabs_disable_tab_closing = True
