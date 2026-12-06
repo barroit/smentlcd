@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * Copyright 2026 Jiamu Sun <39@barroit.sh>
+ */
+
+a.reference.internal:has(> code.literal),
+.sig a.reference.internal:has(> span.n),
+.highlight-c .highlight pre span.nc {
+	text-decoration: none;
+}
+
+code.literal > span.pre {
+	vertical-align: middle;
+}

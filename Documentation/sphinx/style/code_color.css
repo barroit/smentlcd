@@ -10,7 +10,10 @@
 	color: #a8a8a8 !important;
 }
 
-/* Format placeholders */
+/* String literals and format placeholders */
+.highlight .s,
+.highlight .s1,
+.highlight .s2,
 .highlight .si {
 	color: #ce9178 !important;
 }

@@ -24,6 +24,7 @@ html_static_path = [
 html_css_files = [
 	'dark_mode.css',
 	'code_color.css',
+	'code_inline.css',
 	'code_tab.css',
 	'layout.css',
 	'table.css',

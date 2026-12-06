@@ -3,6 +3,22 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+h1 {
+	font-size: 2.4rem;
+}
+
+h2 {
+	font-size: 1.9rem;
+}
+
+h3 {
+	font-size: 1.5rem;
+}
+
+h4 {
+	font-size: 1.2rem;
+}
+
 .sidebar-logo {
 	width: 100%;
 }
