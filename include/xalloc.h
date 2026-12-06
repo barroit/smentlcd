@@ -73,9 +73,11 @@
 
 /**
  * macro XREALLOCBUF - Grow an array or terminate on failure.
- * @x: Pointer to the array.
+ * @x: Array pointer, updated with the resized allocation.
  * @new: Required number of elements.
  * @cap: Current capacity, updated with the new capacity.
+ *
+ * Pointers of type void * and void ** are rejected at compile time.
  */
 #define XREALLOCBUF(x, new, cap)			\
 do {							\

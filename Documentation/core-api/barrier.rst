@@ -1,11 +1,11 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-=========
-barrier.h
-=========
+===============
+Memory Barriers
+===============
 
-``barrier`` provides atomic memory access and synchronization primitives using
-the compiler's ``__atomic`` builtins.
+include/barrier.h provides atomic memory access and synchronization primitives
+using the compiler's ``__atomic`` builtins.
 
 Memory Ordering
 ===============
@@ -19,10 +19,9 @@ reordered after the release operation.
 
 Atomic arithmetic and test-and-set operations use acquire-release ordering.
 
-``smp_mb()`` provides a full memory barrier using sequentially consistent
-ordering.
+smp_mb() provides a full memory barrier using sequentially consistent ordering.
 
-For more details, see the Linux kernel's ``Documentation/memory-barriers.txt``.
+For more details, see the Linux kernel's Documentation/memory-barriers.txt.
 
 API Reference
 =============

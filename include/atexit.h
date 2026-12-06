@@ -8,9 +8,6 @@
 
 /**
  * typedef atexit_routine_t - Exit routine type.
- *
- * A function pointer to a routine that takes no arguments and
- * returns no value.
  */
 typedef void (*atexit_routine_t)(void);
 
@@ -30,9 +27,7 @@ void atexit_push(atexit_routine_t fn);
 atexit_routine_t atexit_pop(void);
 
 /**
- * atexit_setup() - Register the exit handler.
- *
- * Register the exit handler using the standard library's atexit().
+ * atexit_setup() - Register the exit handler with atexit().
  */
 void atexit_setup(void);
 

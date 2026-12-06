@@ -1,10 +1,10 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-=========
-strutil.h
-=========
+================
+String Utilities
+================
 
-``strutil`` provides general-purpose string manipulation utilities.
+include/strutil.h provides general-purpose string manipulation utilities.
 
 API Reference
 =============

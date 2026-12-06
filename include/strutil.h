@@ -13,7 +13,7 @@
  *
  * An empty @s2 always matches.
  *
- * Return: Pointer to the remainder of @s1, or NULL on mismatch.
+ * Return: Pointer to the remainder of @s1, or %NULL on mismatch.
  */
 const char *str_skip(const char *s1, const char *s2);
 
@@ -23,7 +23,7 @@ const char *str_skip(const char *s1, const char *s2);
  * @s2: Prefix to match.
  * @res: Pointer to receive the remainder.
  *
- * An empty @s2 always matches. Leave @res unchanged on mismatch.
+ * An empty @s2 always matches. @res is left unchanged on mismatch.
  *
  * Return: Zero on success, or -1 on mismatch.
  */
@@ -34,7 +34,7 @@ int str_skip2(const char *s1, const char *s2, const char **res);
  * @filename: String to inspect.
  * @after: Character preceding the suffix.
  *
- * Return: Pointer to the suffix, or NULL if not found or empty.
+ * Return: Pointer to the suffix, or %NULL if not found or empty.
  */
 const char *str_seek_suffix(const char *filename, char after);
 

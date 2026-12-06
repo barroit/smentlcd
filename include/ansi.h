@@ -75,6 +75,8 @@
  * macro H - Wrap a string literal with ANSI formatting and reset it afterward.
  * @x: String literal to format.
  * @...: One to three formatting codes.
+ *
+ * Return: Formatted string literal.
  */
 #define H(x, ...) __ansi(__VA_ARGS__) x __ansi(ANSI_RESET)
 

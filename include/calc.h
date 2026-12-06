@@ -19,7 +19,7 @@
  * macro sizeof_array - Count the elements of an array.
  * @x: Array to inspect.
  *
- * Reject non-array arguments at compile time.
+ * Non-array arguments are rejected at compile time.
  *
  * Return: Number of elements.
  */
@@ -38,7 +38,7 @@
  * macro maxof - Get the maximum value representable by an integer type.
  * @x: Integer type or expression.
  *
- * The type must not be wider than ``uintmax_t``.
+ * The type of @x must not be wider than uintmax_t.
  *
  * Return: Maximum representable value.
  */
@@ -50,8 +50,8 @@
  * @a: First operand.
  * @b: Second operand.
  *
- * Require unsigned or nonnegative signed operands. The type of @a must
- * not be wider than ``uintmax_t``.
+ * Operands must be unsigned or nonnegative signed. The type of @a must not be
+ * wider than uintmax_t.
  *
  * Return: Nonzero on overflow, zero otherwise.
  */
@@ -62,8 +62,8 @@
  * @a: First operand.
  * @b: Second operand.
  *
- * Require unsigned or nonnegative signed operands. The type of @a must
- * not be wider than ``uintmax_t``.
+ * Operands must be unsigned or nonnegative signed. The type of @a must not be
+ * wider than uintmax_t.
  *
  * Return: Nonzero on overflow, zero otherwise.
  */
@@ -74,8 +74,8 @@
  * @a: First operand.
  * @b: Second operand.
  *
- * Require unsigned or nonnegative signed operands. The type of @a must
- * not be wider than ``uintmax_t``.
+ * Operands must be unsigned or nonnegative signed. The type of @a must not be
+ * wider than uintmax_t.
  *
  * Return: Product of @a and @b.
  */
@@ -93,8 +93,8 @@
  * @a: First operand.
  * @b: Second operand.
  *
- * Require unsigned or nonnegative signed operands. The type of @a must
- * not be wider than ``uintmax_t``.
+ * Operands must be unsigned or nonnegative signed. The type of @a must not be
+ * wider than uintmax_t.
  *
  * Return: Sum of @a and @b.
  */
@@ -111,7 +111,7 @@
  * macro next_buf_size - Calculate the next buffer capacity.
  * @x: Current capacity.
  *
- * Return: Calculated capacity..
+ * Return: Calculated capacity.
  */
 #define next_buf_size(x) cc_align_down((((x) + 8) * 3) >> 1, 8)
 

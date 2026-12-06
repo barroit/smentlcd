@@ -1,11 +1,11 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-==========
-compiler.h
-==========
+================
+Compiler Helpers
+================
 
-``compiler`` provides compiler builtins, branch prediction hints, type checks,
-compile-time assertions, and container access macros.
+include/compiler.h provides compiler builtins, branch prediction hints, type
+checks, compile-time assertions, and container access macros.
 
 API Reference
 =============

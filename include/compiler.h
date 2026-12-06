@@ -172,7 +172,7 @@
  * @type: Type of the containing structure.
  * @memb: Name of the member.
  *
- * The pointer type must match the member type or be ``void *``.
+ * The pointer type must match the member type or be void \*.
  *
  * Return: Pointer to the containing structure.
  */

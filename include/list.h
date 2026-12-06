@@ -107,7 +107,7 @@ static inline void __list_del(struct list_head *entry)
  * list_del() - Remove an entry from its list.
  * @entry: Entry to remove.
  *
- * The entry's next and previous pointers are poisoned.
+ * The next and previous pointers of @entry are poisoned.
  */
 static inline void list_del(struct list_head *entry)
 {
@@ -171,7 +171,7 @@ static inline int list_is_empty(const struct list_head *head)
  * macro list_foreach_entry - Iterate over entries from first to last.
  * @pos: Cursor pointing to the containing structure.
  * @head: List head.
- * @memb: Name of the embedded list_head member.
+ * @memb: Name of the embedded &struct list_head member.
  */
 #define list_foreach_entry(pos, head, memb)			\
 	for (pos = list_first_entry(head, typeof(*pos), memb);	\
@@ -183,7 +183,7 @@ static inline int list_is_empty(const struct list_head *head)
  * @pos: Cursor pointing to the containing structure.
  * @tmp: Cursor storing the next entry.
  * @head: List head.
- * @memb: Name of the embedded list_head member.
+ * @memb: Name of the embedded &struct list_head member.
  */
 #define list_foreach_entry_safe(pos, tmp, head, memb)		\
 	for (pos = list_first_entry(head, typeof(*pos), memb),	\
@@ -195,7 +195,7 @@ static inline int list_is_empty(const struct list_head *head)
  * macro list_first_entry - Get the first entry in a list.
  * @head: List head.
  * @type: Type of the containing structure.
- * @memb: Name of the embedded list_head member.
+ * @memb: Name of the embedded &struct list_head member.
  *
  * The list must not be empty.
  *
@@ -208,7 +208,7 @@ static inline int list_is_empty(const struct list_head *head)
  * macro list_last_entry - Get the last entry in a list.
  * @head: List head.
  * @type: Type of the containing structure.
- * @memb: Name of the embedded list_head member.
+ * @memb: Name of the embedded &struct list_head member.
  *
  * The list must not be empty.
  *
@@ -220,7 +220,7 @@ static inline int list_is_empty(const struct list_head *head)
 /**
  * macro list_next_entry - Get the entry following a given entry.
  * @pos: Current entry.
- * @memb: Name of the embedded list_head member.
+ * @memb: Name of the embedded &struct list_head member.
  *
  * Return: Pointer to the next entry.
  */
@@ -229,7 +229,7 @@ static inline int list_is_empty(const struct list_head *head)
 
 /**
  * macro list_foreach - Iterate over list nodes from first to last.
- * @pos: Cursor pointing to a list_head node.
+ * @pos: Cursor pointing to a &struct list_head node.
  * @head: List head.
  */
 #define list_foreach(pos, head) \
@@ -239,7 +239,7 @@ static inline int list_is_empty(const struct list_head *head)
  * macro list_entry_is_head - Test whether an entry refers to the list head.
  * @entry: Entry to check.
  * @head: List head.
- * @memb: Name of the embedded list_head member.
+ * @memb: Name of the embedded &struct list_head member.
  *
  * Return: Nonzero if the entry refers to the head, zero otherwise.
  */
@@ -248,9 +248,9 @@ static inline int list_is_empty(const struct list_head *head)
 
 /**
  * macro list_entry - Get the containing structure from a list node.
- * @list: Pointer to the embedded list_head member.
+ * @list: Pointer to the embedded &struct list_head member.
  * @type: Type of the containing structure.
- * @memb: Name of the embedded list_head member.
+ * @memb: Name of the embedded &struct list_head member.
  *
  * Return: Pointer to the containing structure.
  */

@@ -27,7 +27,7 @@
  * @name: Base macro name.
  * @...: Arguments to pass.
  *
- * Append the argument count to @name before invocation.
+ * The argument count is appended to @name before invocation.
  */
 #define CALL(name, ...) __CALL(name, ARGC(__VA_ARGS__), ##__VA_ARGS__)
 #define __CALL(name, ...) ___CALL(name, __VA_ARGS__)
@@ -50,6 +50,7 @@
 	do { if ((_1) && (_2) && (_3) && (_4) && (_5) && (_6)); } while (0)
 
 #undef __CONCAT
+
 /**
  * macro CONCAT - Expand and concatenate two preprocessing tokens.
  * @a: First token.

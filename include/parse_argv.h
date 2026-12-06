@@ -12,17 +12,18 @@
 /**
  * macro PA_STOP_BARE - Stop parsing at the first bare argument.
  *
- * Do not use with command entries.
+ * Must not be used with command entries.
  */
 #define PA_STOP_BARE (1u << 0)
 
 /**
  * macro PA_LAX_CMD - Allow optional command selection.
  *
- * Initialize the command target to the default command handler before parsing.
- * If no command is selected, the parser inserts the default command into argv.
+ * The command target must be initialized to the default command handler before
+ * parsing. If no command is selected, the parser inserts the default command
+ * into argv.
  *
- * Enabling this flag also enables PA_STOP_UNKNOWN.
+ * Enabling this flag also enables %PA_STOP_UNKNOWN.
  */
 #define PA_LAX_CMD (1u << 1)
 
@@ -170,7 +171,7 @@ struct pa_opt {
  * macro PA_OPT_FLAG - Add a flag entry.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``uint64_t`` target.
+ * @v: Pointer to a uint64_t target.
  * @e: Bit mask.
  * @h: Help message.
  */
@@ -180,12 +181,12 @@ struct pa_opt {
  * macro PA_OPT_FLAG_F - Add a flag entry with custom flags.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``uint64_t`` target.
+ * @v: Pointer to a uint64_t target.
  * @e: Bit mask.
  * @f: Entry behavior flags.
  * @h: Help message.
  *
- * Set the bit(s) specified by @e when the option is set, or clear them when the
+ * The bits specified by @e are set when the option is set, and cleared when the
  * option is unset.
  */
 #define PA_OPT_FLAG_F(n, a, v, e, f, h) \
@@ -195,7 +196,7 @@ struct pa_opt {
  * macro PA_OPT_COUNT - Add a counter entry.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to an ``int`` target.
+ * @v: Pointer to an int target.
  * @h: Help message.
  */
 #define PA_OPT_COUNT(n, a, v, h) PA_OPT_COUNT_F(n, a, v, 0, h)
@@ -204,21 +205,21 @@ struct pa_opt {
  * macro PA_OPT_COUNT_F - Add a counter entry with custom flags.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to an ``int`` target.
+ * @v: Pointer to an int target.
  * @f: Entry behavior flags.
  * @h: Help message.
  *
- * Increment the target when the option is set, or reset it to zero when the
+ * The target is incremented when the option is set, or reset to zero when the
  * option is unset.
  */
 #define PA_OPT_COUNT_F(n, a, v, f, h) \
 	__PA_OPT(n, a, PA_OPTT_COUNT, v, 0, PA_OPT_NO_ARG | (f), NULL, h)
 
 /**
- * macro PA_OPT_FILE - Add a string entry with a ``path`` hint.
+ * macro PA_OPT_FILE - Add a string entry with a "path" hint.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``const char *`` target.
+ * @v: Pointer to a const char * target.
  * @h: Help message.
  */
 #define PA_OPT_FILE(n, a, v, h) PA_OPT_STRING_P(n, a, v, "path", h)
@@ -227,7 +228,7 @@ struct pa_opt {
  * macro PA_OPT_STRING - Add a string entry.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``const char *`` target.
+ * @v: Pointer to a const char * target.
  * @h: Help message.
  */
 #define PA_OPT_STRING(n, a, v, h) PA_OPT_STRING_F(n, a, v, 0, h)
@@ -236,7 +237,7 @@ struct pa_opt {
  * macro PA_OPT_STRING_F - Add a string entry with custom flags.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``const char *`` target.
+ * @v: Pointer to a const char * target.
  * @f: Entry behavior flags.
  * @h: Help message.
  */
@@ -246,7 +247,7 @@ struct pa_opt {
  * macro PA_OPT_STRING_P - Add a string entry with a custom hint.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``const char *`` target.
+ * @v: Pointer to a const char * target.
  * @p: Value hint.
  * @h: Help message.
  */
@@ -256,15 +257,15 @@ struct pa_opt {
  * macro PA_OPT_STRING_FP - Add a string entry with custom flags and a hint.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``const char *`` target.
+ * @v: Pointer to a const char * target.
  * @f: Entry behavior flags.
  * @p: Value hint.
  * @h: Help message.
  *
- * Assign the supplied string to the target when the option is set, or NULL when
- * the option is unset.
+ * The supplied string is assigned to the target when the option is set, or
+ * %NULL when the option is unset.
  *
- * With PA_OPT_LAX_ARG, assign NULL when no value is supplied.
+ * With %PA_OPT_LAX_ARG, %NULL is assigned when no value is supplied.
  */
 #define PA_OPT_STRING_FP(n, a, v, f, p, h) \
 	__PA_OPT(n, a, PA_OPTT_STRING, v, NULL, f, p, h)
@@ -297,12 +298,11 @@ struct pa_opt {
  * @f: Entry behavior flags.
  * @h: Help message.
  *
- * Use an ``unsigned int`` target by default. Use PA_OPT_SIGNED for an ``int``
- * target, PA_OPT_LLONG for an ``unsigned long long`` target, or both for a
- * ``long long`` target.
+ * The target type defaults to unsigned int. %PA_OPT_SIGNED selects int,
+ * %PA_OPT_LLONG selects unsigned long long, and both select long long.
  *
- * With PA_OPT_LAX_ARG, parse @e when no value is supplied. Reset the target to
- * zero when the option is unset.
+ * With %PA_OPT_LAX_ARG, @e is parsed when no value is supplied. The target is
+ * reset to zero when the option is unset.
  */
 #define PA_OPT_NUMBER_EF(n, a, v, e, f, h) \
 	__PA_OPT(n, a, PA_OPTT_NUMBER, v, e, f, NULL, h)
@@ -311,11 +311,12 @@ struct pa_opt {
  * macro PA_OPT_CMDMODE - Add a command mode entry.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to an ``int`` target.
+ * @v: Pointer to an int target.
  * @e: Mode value.
  * @h: Help message.
  *
- * Set the target to @e. Command mode entries sharing @v are mutually exclusive.
+ * The target is set to @e. Command mode entries sharing @v are mutually
+ * exclusive.
  */
 #define PA_OPT_CMDMODE(n, a, v, e, h) \
 	__PA_OPT(n, a, PA_OPTT_CMDMODE, v, e, PA_OPT_NO_ARG | PA_OPT_NO_NEG, \
@@ -325,7 +326,7 @@ struct pa_opt {
  * macro PA_OPT_PICK - Add a validated string entry.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``const char *`` target.
+ * @v: Pointer to a const char * target.
  * @e: NULL-terminated array of accepted strings.
  * @h: Help message.
  */
@@ -335,15 +336,15 @@ struct pa_opt {
  * macro PA_OPT_PICK_F - Add a validated string entry with custom flags.
  * @n: Option name.
  * @a: Option alias.
- * @v: Pointer to a ``const char *`` target.
+ * @v: Pointer to a const char * target.
  * @e: NULL-terminated array of accepted strings.
  * @f: Entry behavior flags.
  * @h: Help message.
  *
- * Require the supplied string to match an item in @e.
+ * The supplied string must match an item in @e.
  *
- * With PA_OPT_LAX_ARG, select the first item in @e when no value is supplied.
- * Set the target to NULL when the option is unset.
+ * With %PA_OPT_LAX_ARG, the first item in @e is selected when no value is
+ * supplied. The target is set to %NULL when the option is unset.
  */
 #define PA_OPT_PICK_F(n, a, v, e, f, h) \
 	__PA_OPT(n, a, PA_OPTT_PICK, v, e, f, "mode", h)
@@ -371,8 +372,8 @@ struct pa_opt {
  * @usage: NULL-terminated array of usage lines.
  * @flags: Parser behavior flags.
  *
- * Write remaining arguments to @argv starting at index zero and append a NULL
- * terminator.
+ * Remaining arguments are written to @argv starting at index zero and
+ * terminated with %NULL.
  *
  * Return: Number of remaining arguments.
  */

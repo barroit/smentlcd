@@ -51,7 +51,7 @@ struct strlist {
 #define SL_USE_REF (1u << 1)
 
 /**
- * macro SL_USE_SB - Store strings in reusable strbuf buffers.
+ * macro SL_USE_SB - Store strings in reusable &struct strbuf buffers.
  */
 #define SL_USE_SB (1u << 2)
 
@@ -79,7 +79,7 @@ struct strlist {
  * @s: List variable name.
  * @f: Storage mode and behavior flags.
  *
- * Specify exactly one storage mode.
+ * @f must specify exactly one storage mode.
  */
 #define SL_INIT(s, f) {				\
 	.head  = LIST_HEAD_INIT(s.head),	\
@@ -92,8 +92,8 @@ struct strlist {
  * @sl: List to initialize.
  * @flags: Storage mode and behavior flags.
  *
- * Default to SL_USE_CP if no storage mode is specified. Specify at most one
- * storage mode.
+ * Defaults to %SL_USE_CP if no storage mode is specified. @flags must specify
+ * at most one storage mode.
  */
 void sl_init(struct strlist *sl, uint64_t flags);
 
@@ -101,7 +101,7 @@ void sl_init(struct strlist *sl, uint64_t flags);
  * sl_destroy() - Release list storage.
  * @sl: List to destroy.
  *
- * Free remaining strings and cached entries according to the storage mode.
+ * Remaining strings and cached entries are freed according to the storage mode.
  */
 void sl_destroy(struct strlist *sl);
 
@@ -110,7 +110,7 @@ void sl_destroy(struct strlist *sl);
  * @sl: Destination list.
  * @str: NUL-terminated string to insert.
  *
- * Return: Length of @str if SL_RET_LEN is set, or ``(size_t)-1`` otherwise.
+ * Return: Length of @str if %SL_RET_LEN is set, or (size_t)-1 otherwise.
  */
 size_t sl_push(struct strlist *sl, const char *str);
 
@@ -119,7 +119,7 @@ size_t sl_push(struct strlist *sl, const char *str);
  * @sl: Destination list.
  * @str: NUL-terminated string to insert.
  *
- * Return: Length of @str if SL_RET_LEN is set, or ``(size_t)-1`` otherwise.
+ * Return: Length of @str if %SL_RET_LEN is set, or (size_t)-1 otherwise.
  */
 size_t sl_push_back(struct strlist *sl, const char *str);
 
@@ -127,14 +127,14 @@ size_t sl_push_back(struct strlist *sl, const char *str);
  * sl_pop() - Remove and return the first string in a list.
  * @sl: List to pop from.
  *
- * With SL_USE_CP, the caller must free the returned string.
- * With SL_USE_REF, the returned pointer references the original string.
- * With SL_USE_SB, subsequent push operations may invalidate the pointer.
+ * With %SL_USE_CP, the caller must free the returned string. With %SL_USE_REF,
+ * the returned pointer references the original string. With %SL_USE_SB,
+ * subsequent push operations may invalidate the pointer.
  *
- * SL_POP_DUP returns an allocated copy in reference and buffer modes. The
+ * %SL_POP_DUP returns an allocated copy in reference and buffer modes. The
  * caller must free the copy.
  *
- * Return: Pointer to the string, or NULL if the list is empty.
+ * Return: Pointer to the string, or %NULL if the list is empty.
  */
 char *sl_pop(struct strlist *sl);
 
@@ -144,7 +144,7 @@ char *sl_pop(struct strlist *sl);
  * @str: NUL-terminated UTF-8 string to wrap.
  * @wrap: Maximum display width per line.
  *
- * Require SL_USE_CP or SL_USE_SB.
+ * @sl must use %SL_USE_CP or %SL_USE_SB.
  */
 void sl_read_line(struct strlist *sl, const char *str, size_t wrap);
 
@@ -152,8 +152,8 @@ void sl_read_line(struct strlist *sl, const char *str, size_t wrap);
  * sl_to_argv() - Consume a list into a NULL-terminated string array.
  * @sl: List to consume.
  *
- * Require SL_USE_CP or SL_USE_REF. The caller must free the returned array and
- * items.
+ * @sl must use %SL_USE_CP or %SL_USE_REF. The caller must free the returned
+ * array, and must also free each element when %SL_USE_CP or %SL_POP_DUP is set.
  *
  * Return: Pointer to the allocated array.
  */

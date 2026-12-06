@@ -20,7 +20,7 @@ enum uc_mbctype {
 extern unsigned int _uc_mbctype[];
 
 /**
- * uc_force_utf8_ctype() - Configure the character locale or terminate on
+ * uc_force_utf8_ctype() - Configure a UTF-8 character locale or terminate on
  *			   failure.
  */
 void uc_force_utf8_ctype(void);

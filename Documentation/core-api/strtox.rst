@@ -1,10 +1,11 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-========
-strtox.h
-========
+============================
+String to Integer Conversion
+============================
 
-``strtox`` converts strings to integers with strict input and range validation.
+include/strtox.h converts strings to integers with strict input and range
+validation.
 
 Conversion Rules
 ================
@@ -17,8 +18,10 @@ The numeric base must be between 2 and 36, or zero for automatic detection.
 When the base is zero, the parser selects the base from the prefix:
 
 - ``0x`` or ``0X`` selects hexadecimal.
-- A leading ``0`` selects octal.
-- Otherwise, decimal is used.
+- ``0`` selects octal.
+- Any other leading digit selects decimal.
+
+An optional ``0x`` or ``0X`` prefix is also accepted when the base is 16.
 
 Digits are case-insensitive. An optional ``+`` or ``-`` sign is accepted.
 
@@ -31,12 +34,12 @@ Error Handling
 
 All functions return zero on success or -1 on failure.
 
-On failure, ``errno`` is set to:
+On failure, errno is set to:
 
-``EINVAL``
+EINVAL
 	The input is empty or contains invalid characters.
 
-``ERANGE``
+ERANGE
 	The value exceeds the supported range or cannot fit the target type.
 
 The result is left unchanged on failure.

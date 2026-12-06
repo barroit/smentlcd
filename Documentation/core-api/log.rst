@@ -1,15 +1,15 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-=====
-log.h
-=====
+=======
+Logging
+=======
 
-``log`` provides formatted logging, diagnostics, and error reporting.
+include/log.h provides formatted logging, diagnostics, and error reporting.
 
 Message Formatting
 ==================
 
-All logging functions use printf-style format strings.
+All logging functions and macros use printf-style format strings.
 
 Messages have the following format::
 
@@ -24,7 +24,7 @@ Output Backend
 
    Output handler for log_writef() and logging macros.
 
-   Defaults to __log_vwritef(). Assign another handler to customize output.
+   Defaults to __log_vwritef(). Assigning another handler customizes output.
 
 API Reference
 =============

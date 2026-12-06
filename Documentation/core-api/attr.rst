@@ -1,10 +1,10 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-======
-attr.h
-======
+===================
+Compiler Attributes
+===================
 
-``attr`` provides macros for compiler attributes, including optimization,
+include/attr.h provides macros for compiler attributes, including optimization,
 function properties, initialization, diagnostics, symbol handling, and
 instrumentation.
 

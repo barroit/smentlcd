@@ -24,15 +24,16 @@ extern int log_nb_enabled;
 extern log_nb_terminate_fn log_nb_terminate;
 
 /**
- * log_nb_catch_signal() - Block SIGTERM and start a signal waiter thread.
+ * log_nb_catch_signal() - Block %SIGTERM and start a signal waiter thread.
  *
  * Return: Zero on success, or -1 if thread creation fails.
  */
 int log_nb_catch_signal(void);
 
 /**
- * log_nb_restore_signal() - Cancel and join the signal waiter without
- *			     restoring the previous signal mask.
+ * log_nb_restore_signal() - Cancel and join the signal waiter thread.
+ *
+ * The previous signal mask is not restored.
  */
 void log_nb_restore_signal(void);
 
@@ -58,8 +59,10 @@ void *__log_nb_worker(void *userdata);
 void log_nb_activate(void);
 
 /**
- * log_nb_deactivate() - Restore the default message writer without stopping
- *			 the worker thread.
+ * log_nb_deactivate() - Disable non-blocking logging.
+ *
+ * The default message writer is restored and the termination handler is cleared
+ * without stopping the worker thread.
  */
 void log_nb_deactivate(void);
 
@@ -71,6 +74,8 @@ void log_nb_auto_commit(int enabled);
 
 /**
  * log_nb_wake_up() - Notify the logging worker to process pending messages.
+ *
+ * The backend is deactivated if notification fails.
  */
 void log_nb_wake_up(void);
 

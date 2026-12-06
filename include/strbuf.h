@@ -60,7 +60,7 @@ void sb_init(struct strbuf *sb, uint64_t mode);
  * sb_destroy() - Free buffer storage and clear its pointer.
  * @sb: Buffer to destroy.
  *
- * Do not call on buffers backed by stack or static storage.
+ * @sb must not be backed by stack or static storage.
  */
 void sb_destroy(struct strbuf *sb);
 
@@ -69,7 +69,7 @@ void sb_destroy(struct strbuf *sb);
  * @sb: Buffer to reinitialize.
  * @mode: New buffer mode.
  *
- * Do not call on buffers backed by stack or static storage.
+ * @sb must not be backed by stack or static storage.
  */
 void sb_reinit(struct strbuf *sb, uint64_t mode);
 
@@ -151,7 +151,7 @@ size_t sb_write_str_at(struct strbuf *sb, size_t pos, const char *s);
 
 /**
  * sb_vwritef_at() - Write a formatted string at @pos and truncate the buffer
- *		    after the written data.
+ *		     after the written data.
  * @sb: Destination buffer.
  * @pos: Write position, at most the current buffer length.
  * @fmt: printf-style format string.
@@ -164,7 +164,7 @@ size_t sb_vwritef_at(struct strbuf *sb,
 
 /**
  * sb_writef_at() - Write a formatted string at @pos and truncate the buffer
- *		   after the written data.
+ *		    after the written data.
  * @sb: Destination buffer.
  * @pos: Write position, at most the current buffer length.
  * @fmt: printf-style format string.

@@ -1,9 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
- *
- * When changing this header, make sure Documentation/lib/attr.rst is up to
- * date.
  */
 
 #ifndef ATTR_H
@@ -21,7 +18,7 @@
 /**
  * macro attr_cold - Mark a function as unlikely to execute.
  *
- * Optimize the function for size.
+ * The compiler optimizes the function for size.
  */
 #define attr_cold __attribute__((__cold__))
 
@@ -59,7 +56,7 @@
  * macro attr_cleanup - Call a function when a local variable goes out of scope.
  * @x: Cleanup function.
  *
- * The function receives a pointer to the variable.
+ * @x receives a pointer to the variable.
  */
 #define attr_cleanup(x) __attribute__((__cleanup__(x)))
 
@@ -102,9 +99,7 @@
  */
 
 /**
- * macro attr_always_used - Require the compiler to emit a function or variable.
- *
- * Prevent the compiler from discarding the declaration as unused.
+ * macro attr_always_used - Emit a function or variable even if unused.
  */
 #define attr_always_used __attribute__((__used__))
 

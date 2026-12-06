@@ -1,11 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * Copyright 2026 Jiamu Sun <39@barroit.sh>
  * Copyright 2024 Jiamu Sun <barroit@linux.com>
- *
- * For details on how memory barriers work, take a look at the linux kernel's
- * Documentation/memory-barriers.txt. Although it's related to the kernel, the
- * essential mechanisms are interoperable.
+ * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
 #ifndef BARRIER_H

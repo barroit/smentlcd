@@ -1,24 +1,24 @@
 .. SPDX-License-Identifier: GPL-3.0-or-later
 
-========
-strbuf.h
-========
+==============
+String Buffers
+==============
 
-``strbuf`` provides mutable string buffers with automatic growth or fixed
+include/strbuf.h provides mutable string buffers with automatic growth or fixed
 capacity.
 
 Storage Modes
 =============
 
-``SB_ALLOC`` enables automatic allocation and growth.
+SB_ALLOC enables automatic allocation and growth.
 
-``SB_PREALLOC`` uses a preallocated buffer with fixed capacity. Writes that
-exceed the capacity are rejected without modifying the buffer.
+SB_PREALLOC uses a preallocated buffer with fixed capacity. Writes that exceed
+the capacity are rejected without modifying the buffer.
 
 Capacity includes space for the terminating NUL character.
 
-``sb_destroy()`` and ``sb_reinit()`` free the buffer storage regardless of
-the mode. Do not call them on buffers backed by stack or static storage.
+sb_destroy() and sb_reinit() free the buffer storage regardless of the mode.
+They must not be called on buffers backed by stack or static storage.
 
 Buffer Modification
 ===================
