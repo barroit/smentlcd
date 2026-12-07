@@ -11,7 +11,7 @@ unitest_begin();
 
 unitest_routine(sb_write_str_at)
 {
-	return 1;
+	return -1;
 }
 
 unitest_end();

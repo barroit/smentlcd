@@ -62,7 +62,7 @@ static int require_deps(const char *program, const char *dump)
 
 	printf(" %s", cp);
 	printf(" %s missing\n", missing == 1 ? "is" : "are");
-	return 1;
+	return -1;
 }
 
 int main(int argc, const char **argv)

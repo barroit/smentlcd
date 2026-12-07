@@ -312,11 +312,12 @@ int dev_get_manufacturer(const char **ret)
 	int err;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
 
-	err = libusb_get_device_string(ctx.dev, LIBUSB_DEVICE_STRING_MANUFACTURER,
-				       buf, sizeof(buf));
+	err = libusb_get_device_string(ctx.dev,
+				       LIBUSB_DEVICE_STRING_MANUFACTURER, buf,
+				       sizeof(buf));
 	if (err < 0) {
 		warn_libusb(err, "failed to query manufacturer name");
-		return 1;
+		return -1;
 	}
 
 	*ret = buf;
@@ -341,7 +342,7 @@ int dev_get_product(const char **ret)
 				       buf, sizeof(buf));
 	if (err < 0) {
 		warn_libusb(err, "failed to query product name");
-		return 1;
+		return -1;
 	}
 
 	*ret = buf;
@@ -368,7 +369,7 @@ int dev_get_serial_number(const char **ret)
 				       buf, sizeof(buf));
 	if (err < 0) {
 		warn_libusb(err, "failed to query serial number");
-		return 1;
+		return -1;
 	}
 
 	*ret = buf;
@@ -406,7 +407,7 @@ int dev_get_port(uint8_t **ret, uint8_t *len)
 	err = libusb_get_port_numbers(ctx.dev, path, sizeof(path));
 	if (err < 0) {
 		warn_libusb(err, "failed to query port path");
-		return 1;
+		return -1;
 	}
 
 	*ret = path;

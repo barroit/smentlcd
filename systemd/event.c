@@ -197,7 +197,7 @@ int event_watch_pollfd(void *__src, int fd, short events)
 		error_errno2(-err,
 			     "unable to add libusb pollfd %d as I/O event source",
 			     fd);
-		return 1;
+		return -1;
 	}
 
 	memcpy(__src, &src, event_src_size);

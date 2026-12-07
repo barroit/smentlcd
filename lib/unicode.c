@@ -49,7 +49,7 @@ static int try_c_locales(void)
 			return 0;
 	}
 
-	return 1;
+	return -1;
 }
 
 void uc_force_utf8_ctype(void)

@@ -20,7 +20,7 @@
 do {						\
 	if (!(ok)) {				\
 		__uniassert_failed("", #ok);	\
-		return 1;			\
+		return -1;			\
 	}					\
 } while (0)
 
@@ -28,7 +28,7 @@ do {						\
 do {								\
 	if (!(ok)) {						\
 		__uniassert_failed(", " fmt, #ok, __VA_ARGS__);	\
-		return 1;					\
+		return -1;					\
 	}							\
 } while (0)
 
