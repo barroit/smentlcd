@@ -11,17 +11,18 @@
 #include <systemd/sd-varlink.h>
 #include <time.h>
 
+#include "device.h"
 #include "log.h"
 #include "list.h"
 #include "size.h"
 #include "xalloc.h"
 
-#define __stat_field(name, type, func) {	\
+#define __stat_field(name, flags) {		\
 	#name,					\
-	SD_JSON_VARIANT_##type,			\
-	sd_json_dispatch_##func,		\
-	offsetof(struct ipc_dev_stat, name),	\
-	SD_JSON_MANDATORY,			\
+	SD_JSON_VARIANT_STRING,			\
+	sd_json_dispatch_const_string,		\
+	offsetof(struct dev_stat, name),	\
+	flags,					\
 }
 
 struct ipc_task {
@@ -39,10 +40,6 @@ struct ipc_ctx {
 	struct list_head task_queue;
 };
 
-static int sd_json_dispatch_port(const char *name, sd_json_variant *variant,
-				 sd_json_dispatch_flags_t flags,
-				 void *userdata);
-
 static struct ipc_ctx ctx;
 
 static const char *method_table[__IPC_REQ_MAX] = {
@@ -51,101 +48,54 @@ static const char *method_table[__IPC_REQ_MAX] = {
 };
 
 static const sd_json_dispatch_field stat_field_table[] = {
-	__stat_field(field, UNSIGNED, uint32),
+	__stat_field(vendor_id, SD_JSON_MANDATORY),
+	__stat_field(manufacturer, SD_JSON_NULLABLE),
 
-	__stat_field(vendor_id, STRING, const_string),
-	__stat_field(manufacturer, STRING, const_string),
+	__stat_field(product_id, SD_JSON_MANDATORY),
+	__stat_field(product, SD_JSON_NULLABLE),
 
-	__stat_field(product_id, STRING, const_string),
-	__stat_field(product, STRING, const_string),
+	__stat_field(device_version, SD_JSON_MANDATORY),
+	__stat_field(serial_number, SD_JSON_NULLABLE),
+	__stat_field(usb_version, SD_JSON_MANDATORY),
 
-	__stat_field(device_version, STRING, const_string),
-	__stat_field(serial_number, STRING, const_string),
-	__stat_field(usb_version, STRING, const_string),
+	__stat_field(bus_number, SD_JSON_MANDATORY),
+	__stat_field(port_path, SD_JSON_MANDATORY),
 
-	__stat_field(bus_number, UNSIGNED, uint8),
-	__stat_field(device_address, UNSIGNED, uint8),
-	__stat_field(port, ARRAY, port),
-
-	__stat_field(speed, STRING, const_string),
+	__stat_field(device_address, SD_JSON_MANDATORY),
+	__stat_field(device_speed, SD_JSON_NULLABLE),
 
 	{},
 };
 
-static int sd_json_dispatch_port(const char *name, sd_json_variant *variant,
-				 sd_json_dispatch_flags_t flags, void *userdata)
-{
-	uint8_t **port = userdata;
-	struct ipc_dev_stat *stat;
-	size_t count;
-	size_t idx;
-	int ret;
-
-	if (!sd_json_variant_is_array(variant))
-		return -EINVAL;
-
-	count = sd_json_variant_elements(variant);
-	if (count > SZ_16)
-		return -EINVAL;
-
-	for (idx = 0; idx < count; idx++) {
-		sd_json_variant *obj;
-
-		obj = sd_json_variant_by_index(variant, idx);
-		ret = sd_json_dispatch_uint8(name, obj, flags, &(*port)[idx]);
-		if (ret < 0)
-			return ret;
-	}
-
-	stat = container_of(port, struct ipc_dev_stat, port);
-	stat->port_count = count;
-	return 0;
-}
-
 static void recv_stat_reply(struct ipc_task *task, sd_json_variant *reply)
 {
 	int err;
-	uint8_t port_buf[SZ_16] = { 0 };
-	struct ipc_dev_stat stat = {
-		.port = port_buf,
-	};
-	size_t idx;
+	struct dev_stat st = { 0 };
 
-	err = sd_json_dispatch(reply, stat_field_table, 0, &stat);
+	err = sd_json_dispatch(reply, stat_field_table, 0, &st);
 	if (err < 0)
 		die_errno2(-err, "can't parse %s reply",
 			   method_table[task->req.type]);
 
-	if (stat.field & IPC_DEV_STAT_VENDOR_ID)
-		printf("Vendor ID: %s\n", stat.vendor_id);
-	if (stat.field & IPC_DEV_STAT_MANUFACTURER)
-		printf("Manufacturer: %s\n", stat.manufacturer);
+	printf("Vendor ID: %s\n", st.vendor_id);
+	if (st.manufacturer)
+		printf("Manufacturer: %s\n", st.manufacturer);
 
-	if (stat.field & IPC_DEV_STAT_PRODUCT_ID)
-		printf("Product ID: %s\n", stat.product_id);
-	if (stat.field & IPC_DEV_STAT_PRODUCT)
-		printf("Product: %s\n", stat.product);
+	printf("Product ID: %s\n", st.product_id);
+	if (st.product)
+		printf("Product: %s\n", st.product);
 
-	if (stat.field & IPC_DEV_STAT_DEVICE_VERSION)
-		printf("Device Version: %s\n", stat.device_version);
-	if (stat.field & IPC_DEV_STAT_SERIAL_NUMBER)
-		printf("Serial Number: %s\n", stat.serial_number);
-	if (stat.field & IPC_DEV_STAT_USB_VERSION)
-		printf("USB Version: %s\n", stat.usb_version);
+	printf("Device Version: %s\n", st.device_version);
+	if (st.serial_number)
+		printf("Serial Number: %s\n", st.serial_number);
+	printf("USB Version: %s\n", st.usb_version);
 
-	if (stat.field & IPC_DEV_STAT_BUS_NUMBER)
-		printf("Bus Number: %" PRIu8 "\n", stat.bus_number);
-	if (stat.field & IPC_DEV_STAT_DEVICE_ADDRESS)
-		printf("Device Address: %" PRIu8 "\n", stat.device_address);
-	if (stat.field & IPC_DEV_STAT_PORT) {
-		printf("Port: ");
-		for (idx = 0; idx < stat.port_count; idx++)
-			printf("%s%" PRIu8, !idx ? "" : " . ", stat.port[idx]);
-		putchar('\n');
-	}
+	printf("Bus Number: %s\n", st.bus_number);
+	printf("Port Path: %s\n", st.port_path);
 
-	if (stat.field & IPC_DEV_STAT_SPEED)
-		printf("Speed: %s\n", stat.speed);
+	printf("Device Address: %s\n", st.device_address);
+	if (st.device_speed)
+		printf("Device Speed: %s\n", st.device_speed);
 }
 
 static int recv_reply(sd_varlink *link, sd_json_variant *reply,

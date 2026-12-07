@@ -20,56 +20,6 @@ static void error_res(struct ipc_response *res, const char *str)
 	res->error = str;
 }
 
-static void stat_device(struct ipc_response *res)
-{
-	struct ipc_dev_stat init = {
-		.vendor_id = "",
-		.manufacturer = "",
-		.product_id = "",
-		.product = "",
-		.device_version = "",
-		.serial_number = "",
-		.usb_version = "",
-		.speed = "",
-	};
-
-	res->type = IPC_RES_STAT;
-	res->stat = init;
-
-	if (!dev_get_vendor_id(&res->stat.vendor_id))
-		res->stat.field |= IPC_DEV_STAT_VENDOR_ID;
-
-	if (!dev_get_manufacturer(&res->stat.manufacturer))
-		res->stat.field |= IPC_DEV_STAT_MANUFACTURER;
-
-	if (!dev_get_product_id(&res->stat.product_id))
-		res->stat.field |= IPC_DEV_STAT_PRODUCT_ID;
-
-	if (!dev_get_product(&res->stat.product))
-		res->stat.field |= IPC_DEV_STAT_PRODUCT;
-
-	if (!dev_get_device_version(&res->stat.device_version))
-		res->stat.field |= IPC_DEV_STAT_DEVICE_VERSION;
-
-	if (!dev_get_serial_number(&res->stat.serial_number))
-		res->stat.field |= IPC_DEV_STAT_SERIAL_NUMBER;
-
-	if (!dev_get_usb_version(&res->stat.usb_version))
-		res->stat.field |= IPC_DEV_STAT_USB_VERSION;
-
-	if (!dev_get_bus_number(&res->stat.bus_number))
-		res->stat.field |= IPC_DEV_STAT_BUS_NUMBER;
-
-	if (!dev_get_device_address(&res->stat.device_address))
-		res->stat.field |= IPC_DEV_STAT_DEVICE_ADDRESS;
-
-	if (!dev_get_port(&res->stat.port, &res->stat.port_count))
-		res->stat.field |= IPC_DEV_STAT_PORT;
-
-	if (!dev_get_speed(&res->stat.speed))
-		res->stat.field |= IPC_DEV_STAT_SPEED;
-}
-
 static void loop_playback(struct ipc_response *res, int fd)
 {
 	int err;
@@ -103,7 +53,8 @@ void daemon_exec_req(struct ipc_request *req, struct ipc_response *res)
 		loop_playback(res, req->fd);
 		break;
 	case IPC_REQ_STAT:
-		stat_device(res);
+		res->type = IPC_RES_STAT;
+		dev_stat(res->st);
 	}
 }
 

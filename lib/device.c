@@ -18,8 +18,9 @@
 #include "list.h"
 #include "log.h"
 #include "playback.h"
-#include "size.h"
 #include "xalloc.h"
+
+#define USB_PORT_DEPTH 7
 
 #define libusb_hotplug_register libusb_hotplug_register_callback
 
@@ -298,16 +299,15 @@ int dev_submit_frame(uint8_t *buf, unsigned int size, unsigned int idx)
 	return 0;
 }
 
-int dev_get_vendor_id(const char **ret)
+static const char *query_vendor_id(void)
 {
-	static char buf[SZ_16];
+	static char buf[sizeof("0x3939")];
 
 	snprintf(buf, sizeof(buf), "0x%04" PRIx16, ctx.dd.idVendor);
-	*ret = buf;
-	return 0;
+	return buf;
 }
 
-int dev_get_manufacturer(const char **ret)
+static const char *query_manufacturer(void)
 {
 	int err;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
@@ -317,23 +317,21 @@ int dev_get_manufacturer(const char **ret)
 				       sizeof(buf));
 	if (err < 0) {
 		warn_libusb(err, "failed to query manufacturer name");
-		return -1;
+		return NULL;
 	}
 
-	*ret = buf;
-	return 0;
+	return buf;
 }
 
-int dev_get_product_id(const char **ret)
+static const char *query_product_id(void)
 {
-	static char buf[SZ_16];
+	static char buf[sizeof("0x3939")];
 
 	snprintf(buf, sizeof(buf), "0x%04" PRIx16, ctx.dd.idProduct);
-	*ret = buf;
-	return 0;
+	return buf;
 }
 
-int dev_get_product(const char **ret)
+static const char *query_product(void)
 {
 	int err;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
@@ -342,104 +340,121 @@ int dev_get_product(const char **ret)
 				       buf, sizeof(buf));
 	if (err < 0) {
 		warn_libusb(err, "failed to query product name");
-		return -1;
+		return NULL;
 	}
 
-	*ret = buf;
-	return 0;
+	return buf;
 }
 
-int dev_get_device_version(const char **ret)
+static const char *query_device_version(void)
 {
-	static char buf[SZ_16];
+	uint8_t major = ctx.dd.bcdDevice >> 8;
+	uint8_t minor = ctx.dd.bcdDevice & 0xff;
+	static char buf[digitsof(major) + 1 + digitsof(minor) + 1];
 
-	snprintf(buf, sizeof(buf), "%" PRIx16 ".%" PRIx16,
-		 ctx.dd.bcdDevice >> 8, ctx.dd.bcdDevice & 0xff);
-
-	*ret = buf;
-	return 0;
+	snprintf(buf, sizeof(buf), "%" PRIx16 ".%" PRIx16, major, minor);
+	return buf;
 }
 
-int dev_get_serial_number(const char **ret)
+static const char *query_serial_number(void)
 {
 	int err;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
 
-	err = libusb_get_device_string(ctx.dev, LIBUSB_DEVICE_STRING_SERIAL_NUMBER,
-				       buf, sizeof(buf));
+	err = libusb_get_device_string(ctx.dev,
+				       LIBUSB_DEVICE_STRING_SERIAL_NUMBER, buf,
+				       sizeof(buf));
 	if (err < 0) {
 		warn_libusb(err, "failed to query serial number");
-		return -1;
+		return NULL;
 	}
 
-	*ret = buf;
-	return 0;
+	return buf;
 }
 
-int dev_get_usb_version(const char **ret)
+static const char *query_usb_version(void)
 {
-	static char buf[SZ_16];
+	uint8_t major = ctx.dd.bcdUSB >> 8;
+	uint8_t minor = ctx.dd.bcdUSB & 0xff;
+	static char buf[digitsof(major) + 1 + digitsof(minor) + 1];
 
-	snprintf(buf, sizeof(buf), "%" PRIx16 ".%" PRIx16, ctx.dd.bcdUSB >> 8,
-		 ctx.dd.bcdUSB & 0xff);
-
-	*ret = buf;
-	return 0;
+	snprintf(buf, sizeof(buf), "%" PRIx16 ".%" PRIx16, major, minor);
+	return buf;
 }
 
-int dev_get_bus_number(uint8_t *ret)
+static const char *query_bus_number(void)
 {
-	*ret = libusb_get_bus_number(ctx.dev);
-	return 0;
+	uint8_t bus = libusb_get_bus_number(ctx.dev);
+	static char buf[digitsof(bus) + 1];
+
+	snprintf(buf, sizeof(buf), "%" PRIu8, bus);
+	return buf;
 }
 
-int dev_get_device_address(uint8_t *ret)
+static const char *query_port_path(void)
 {
-	*ret = libusb_get_device_address(ctx.dev);
-	return 0;
+	int depth;
+	unsigned int idx;
+	uint8_t port[USB_PORT_DEPTH];
+	static char buf[(digitsof(*port) + 3) * (sizeof_array(port) - 1) +
+			digitsof(*port) + 1];
+	char *ptr = buf;
+
+	/*
+	 * Never returns an error.
+	 */
+	depth = libusb_get_port_numbers(ctx.dev, port, sizeof(port));
+	for (idx = 0; idx < depth; idx++)
+		ptr += sprintf(ptr, "%s%" PRIu8, !idx ? "" : " . ", port[idx]);
+	*ptr = 0;
+
+	return buf;
 }
 
-int dev_get_port(uint8_t **ret, uint8_t *len)
+static const char *query_device_address(void)
 {
-	int err;
-	static uint8_t path[SZ_16];
+	uint8_t addr = libusb_get_device_address(ctx.dev);
+	static char buf[digitsof(addr) + 1];
 
-	err = libusb_get_port_numbers(ctx.dev, path, sizeof(path));
-	if (err < 0) {
-		warn_libusb(err, "failed to query port path");
-		return -1;
-	}
-
-	*ret = path;
-	*len = err;
-	return 0;
+	snprintf(buf, sizeof(buf), "%" PRIu8, addr);
+	return buf;
 }
 
-int dev_get_speed(const char **ret)
+static const char *query_device_speed(void)
 {
 	switch (libusb_get_device_speed(ctx.dev)) {
 	case LIBUSB_SPEED_LOW:
-		*ret = "1.5 Mbit/s";
-		break;
+		return "1.5 Mbit/s";
 	case LIBUSB_SPEED_FULL:
-		*ret = "12 Mbit/s";
-		break;
+		return "12 Mbit/s";
 	case LIBUSB_SPEED_HIGH:
-		*ret = "480 Mbit/s";
-		break;
+		return "480 Mbit/s";
 	case LIBUSB_SPEED_SUPER:
-		*ret = "5000 Mbit/s";
-		break;
+		return "5000 Mbit/s";
 	case LIBUSB_SPEED_SUPER_PLUS:
-		*ret = "10000 Mbit/s";
-		break;
+		return "10000 Mbit/s";
 	case LIBUSB_SPEED_SUPER_PLUS_X2:
-		*ret = "20000 Mbit/s";
-		break;
+		return "20000 Mbit/s";
 	default:
-		*ret = "unknown";
-		break;
+		return NULL;
 	}
+}
 
-	return 0;
+void dev_stat(struct dev_stat *st)
+{
+	st->vendor_id = query_vendor_id();
+	st->manufacturer = query_manufacturer();
+
+	st->product_id = query_product_id();
+	st->product = query_product();
+
+	st->device_version = query_device_version();
+	st->serial_number = query_serial_number();
+	st->usb_version = query_usb_version();
+
+	st->bus_number = query_bus_number();
+	st->port_path = query_port_path();
+
+	st->device_address = query_device_address();
+	st->device_speed = query_device_speed();
 }

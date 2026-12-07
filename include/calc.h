@@ -35,6 +35,16 @@
 #define bitsof(x) (CHAR_BIT * sizeof(x))
 
 /**
+ * macro digitsof - Calculate the maximum number of decimal digits.
+ * @x: Integer type or expression.
+ *
+ * The sign is not counted as a digit.
+ *
+ * Return: Maximum number of decimal digits.
+ */
+#define digitsof(x) (((bitsof(x) - type_is_signed(x)) * 30103) / 100000 + 1)
+
+/**
  * macro maxof - Get the maximum value representable by an integer type.
  * @x: Integer type or expression.
  *

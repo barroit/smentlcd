@@ -11,6 +11,7 @@
 #include <systemd/sd-varlink.h>
 #include <unistd.h>
 
+#include "device.h"
 #include "event.h"
 #include "log.h"
 
@@ -49,22 +50,25 @@ struct method_map {
 DEFINE_METHOD_SCHEME(Frame);
 
 DEFINE_METHOD_SCHEME(Stat,
-		     DEFINE_OUTPUT_SCHEME(field, SD_VARLINK_INT, 0),
 		     DEFINE_OUTPUT_SCHEME(vendor_id, SD_VARLINK_STRING, 0),
-		     DEFINE_OUTPUT_SCHEME(manufacturer, SD_VARLINK_STRING, 0),
+		     DEFINE_OUTPUT_SCHEME(manufacturer, SD_VARLINK_STRING,
+					  SD_VARLINK_NULLABLE),
 
 		     DEFINE_OUTPUT_SCHEME(product_id, SD_VARLINK_STRING, 0),
-		     DEFINE_OUTPUT_SCHEME(product, SD_VARLINK_STRING, 0),
+		     DEFINE_OUTPUT_SCHEME(product, SD_VARLINK_STRING,
+					  SD_VARLINK_NULLABLE),
 
 		     DEFINE_OUTPUT_SCHEME(device_version, SD_VARLINK_STRING, 0),
-		     DEFINE_OUTPUT_SCHEME(serial_number, SD_VARLINK_STRING, 0),
+		     DEFINE_OUTPUT_SCHEME(serial_number, SD_VARLINK_STRING,
+					  SD_VARLINK_NULLABLE),
 		     DEFINE_OUTPUT_SCHEME(usb_version, SD_VARLINK_STRING, 0),
 
-		     DEFINE_OUTPUT_SCHEME(bus_number, SD_VARLINK_INT, 0),
-		     DEFINE_OUTPUT_SCHEME(device_address, SD_VARLINK_INT, 0),
-		     DEFINE_OUTPUT_SCHEME(port, SD_VARLINK_INT,
-					  SD_VARLINK_ARRAY),
-		     DEFINE_OUTPUT_SCHEME(speed, SD_VARLINK_STRING, 0)
+		     DEFINE_OUTPUT_SCHEME(bus_number, SD_VARLINK_STRING, 0),
+		     DEFINE_OUTPUT_SCHEME(device_address, SD_VARLINK_STRING, 0),
+
+		     DEFINE_OUTPUT_SCHEME(port_path, SD_VARLINK_STRING, 0),
+		     DEFINE_OUTPUT_SCHEME(device_speed, SD_VARLINK_STRING,
+					  SD_VARLINK_NULLABLE)
 );
 
 DEFINE_ERROR_SCHEME(Error,
@@ -81,11 +85,9 @@ static struct method_map methods[] = {
 	{ NULL, NULL },
 };
 
-static int emit_stat_reply(sd_varlink *link, struct ipc_dev_stat *stat)
+static int emit_stat_reply(sd_varlink *link, struct dev_stat *stat)
 {
 	return sd_varlink_replybo(link,
-	BUILD_PAIR_UNSIGNED("field", stat->field),
-
 	BUILD_PAIR_STRING("vendor_id", stat->vendor_id),
 	BUILD_PAIR_STRING("manufacturer", stat->manufacturer),
 
@@ -96,11 +98,11 @@ static int emit_stat_reply(sd_varlink *link, struct ipc_dev_stat *stat)
 	BUILD_PAIR_STRING("serial_number", stat->serial_number),
 	BUILD_PAIR_STRING("usb_version", stat->usb_version),
 
-	BUILD_PAIR_UNSIGNED("bus_number", stat->bus_number),
-	BUILD_PAIR_UNSIGNED("device_address", stat->device_address),
-	BUILD_PAIR_BYTE_ARRAY("port", stat->port, stat->port_count),
+	BUILD_PAIR_STRING("bus_number", stat->bus_number),
+	BUILD_PAIR_STRING("device_address", stat->device_address),
+	BUILD_PAIR_STRING("port_path", stat->port_path),
 
-	BUILD_PAIR_STRING("speed", stat->speed));
+	BUILD_PAIR_STRING("device_speed", stat->device_speed));
 }
 
 static int emit_error_reply(sd_varlink *link, const char *error)
@@ -113,7 +115,7 @@ static int emit_reply(sd_varlink *link, struct ipc_response *res)
 {
 	switch (res->type) {
 	case IPC_RES_STAT:
-		return emit_stat_reply(link, &res->stat);
+		return emit_stat_reply(link, res->st);
 	case IPC_RES_ERROR:
 		return emit_error_reply(link, res->error);
 	default:
@@ -142,10 +144,12 @@ DECLARE_METHOD(frame)
 
 DECLARE_METHOD(stat)
 {
+	struct dev_stat stat;
+
 	struct ipc_request req = {
 		.type = IPC_REQ_STAT,
 	};
-	struct ipc_response res = { 0 };
+	struct ipc_response res = { .st = &stat };
 
 	record("running");
 	daemon_exec_req(&req, &res);
