@@ -5,34 +5,17 @@
 
 #include "event.h"
 
-#include <assert.h>
 #include <poll.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include <systemd/sd-event.h>
 
-#include "calc.h"
 #include "list.h"
 #include "log.h"
-#include "size.h"
-
-struct once_queue {
-	event_once_fn handler[SZ_16];
-	size_t head;
-	size_t tail;
-};
-
-struct timeout_table {
-	sd_event_source *source[SZ_16];
-	event_timeout_fn handler[SZ_16];
-};
 
 struct event_ctx {
 	struct sd_event *event;
-
-	struct once_queue once_start;
-	struct timeout_table timeout_start;
 };
 
 int dev_wake_libusb(void);
@@ -66,12 +49,7 @@ void event_start_loop(void)
 
 static int handle_once(sd_event_source *src, void *userdata)
 {
-	size_t tail;
-
-	tail = ctx.once_start.tail % SZ_16;
-	ctx.once_start.tail++;
-	ctx.once_start.handler[tail]();
-
+	((event_once_fn)userdata)();
 	sd_event_source_unref(src);
 	return 0;
 }
@@ -79,17 +57,10 @@ static int handle_once(sd_event_source *src, void *userdata)
 int event_sched_once(event_once_fn handler)
 {
 	int err;
-	size_t head;
 	struct sd_event_source *src;
 
-	assert(ctx.once_start.head - ctx.once_start.tail != SZ_16);
-
-	head = ctx.once_start.head % SZ_16;
-	ctx.once_start.head++;
-	ctx.once_start.handler[head] = handler;
-	err = sd_event_add_defer(ctx.event, &src, handle_once, NULL);
+	err = sd_event_add_defer(ctx.event, &src, handle_once, handler);
 	if (err < 0) {
-		ctx.once_start.head--;
 		error_errno2(-err, "can't schedule event");
 		return -1;
 	}
@@ -99,38 +70,23 @@ int event_sched_once(event_once_fn handler)
 
 static int handle_timeout(sd_event_source *src, uint64_t usec, void *userdata)
 {
-	sd_event_source **slot;
-	unsigned int idx;
-
-	slot = userdata;
-	idx = slot - ctx.timeout_start.source;
-
-	*slot = NULL;
-	return ctx.timeout_start.handler[idx]();
+	return ((event_timeout_fn)userdata)();
 }
 
 int event_sched_timeout(void **timer, uint64_t msec, event_timeout_fn handler)
 {
 	int err;
-	unsigned int idx;
+	sd_event_source *src;
 
-	for (idx = 0; idx < sizeof_array(ctx.timeout_start.source); idx++)
-		if (!ctx.timeout_start.source[idx])
-			break;
-	assert(idx != sizeof_array(ctx.timeout_start.source));
-
-	err = sd_event_add_time_relative(ctx.event,
-					 &ctx.timeout_start.source[idx],
-					 CLOCK_MONOTONIC, msec * 1000, 1,
-					 handle_timeout,
-					 &ctx.timeout_start.source[idx]);
+	err = sd_event_add_time_relative(ctx.event, &src, CLOCK_MONOTONIC,
+					 msec * 1000, 1, handle_timeout,
+					 handler);
 	if (err < 0) {
 		error_errno2(-err, "can't schedule event");
 		return -1;
 	}
 
-	ctx.timeout_start.handler[idx] = handler;
-	*timer = ctx.timeout_start.source[idx];
+	*timer = src;
 	return 0;
 }
 
@@ -162,14 +118,6 @@ int event_resched_timeout(void *timer, uint64_t msec)
 
 void event_destroy_timeout(void *timer)
 {
-	unsigned int idx;
-
-	for (idx = 0; idx < sizeof_array(ctx.timeout_start.source); idx++)
-		if (ctx.timeout_start.source[idx] == timer) {
-			ctx.timeout_start.source[idx] = NULL;
-			break;
-		}
-
 	sd_event_source_disable_unref(timer);
 }
 
