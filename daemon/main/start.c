@@ -65,7 +65,7 @@ int cmd_start(int argc, const char **argv)
 	dev_init();
 
 	ipc_listen_d();
-	event_start_loop();
+	event_loop();
 
 	cc_trap();
 }

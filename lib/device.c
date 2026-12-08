@@ -88,9 +88,10 @@ static void init_ctx(void)
 static void watch_pollfd(int fd, short events, void *userdata)
 {
 	int err;
-	struct pollfd_event *event = xmalloc(sizeof(*event) + event_src_size);
+	struct pollfd_event *event = xmalloc(sizeof(*event) +
+					     __event_source_nalloc);
 
-	err = event_watch_pollfd(event->src, fd, events);
+	err = event_fd_add(event->src, fd, events);
 	if (err) {
 		free(event);
 		return;
@@ -106,7 +107,7 @@ static void unwatch_pollfd(int fd, void *userdata)
 
 	list_foreach_entry(event, &ctx.events, list) {
 		if (event->fd == fd) {
-			event_unwatch_pollfd(event->src);
+			event_fd_del(event->src);
 			list_del(&event->list);
 
 			free(event);
@@ -182,7 +183,7 @@ static int handle_hotplug(struct libusb_context *libusb,
 			return 0;
 		}
 
-		err = event_sched_once(claim_lcd_interface);
+		err = event_defer(claim_lcd_interface);
 		if (err) {
 			disable_device();
 			break;

@@ -180,7 +180,7 @@ void ipc_init_d(void)
 				   "sd_varlink_server_bind_method() failed");
 	}
 
-	err = sd_varlink_server_attach_event(ctx.server, event_current(), 0);
+	err = sd_varlink_server_attach_event(ctx.server, __event_loop, 0);
 	if (err)
 		die_errno2(-err, "sd_varlink_server_attach_event() failed");
 }

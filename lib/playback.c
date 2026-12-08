@@ -29,7 +29,7 @@ void playback_cleanup(void)
 		munmap(ctx.playback, ctx.nalloc);
 
 	if (ctx.timer)
-		event_destroy_timeout(ctx.timer);
+		event_timer_del(ctx.timer);
 
 	ctx.playback = NULL;
 	ctx.timer = NULL;
@@ -87,11 +87,11 @@ static int loop_frame(void)
 		     ctx.index);
 
 	ctx.index = (ctx.index + 1) % ctx.playback->count;
-	return event_resched_timeout(ctx.timer, frame->delay);
+	return event_timer_advance(ctx.timer, frame->delay);
 }
 
 int playback_sched_loop(void)
 {
 	ctx.index = 0;
-	return event_sched_timeout(&ctx.timer, 0, loop_frame);
+	return event_timer_add(&ctx.timer, 0, loop_frame);
 }

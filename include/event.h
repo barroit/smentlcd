@@ -9,28 +9,24 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef void (*event_once_fn)(void);
+extern const size_t __event_source_nalloc;
 
-typedef int (*event_timeout_fn)(void);
-
-extern const size_t event_src_size;
+extern void *__event_loop;
 
 void event_init(void);
 
-void *event_current(void);
+void event_loop(void);
 
-void event_start_loop(void);
+int event_defer(void (*fn)(void));
 
-int event_sched_once(event_once_fn handler);
+int event_timer_add(void **timer, uint64_t msec, int (*fn)(void));
 
-int event_sched_timeout(void **timer, uint64_t msec, event_timeout_fn handler);
+int event_timer_advance(void *timer, uint64_t msec);
 
-int event_resched_timeout(void *timer, uint64_t msec);
+void event_timer_del(void *timer);
 
-void event_destroy_timeout(void *timer);
+int event_fd_add(void *src, int fd, short events);
 
-int event_watch_pollfd(void *src, int fd, short events);
-
-void event_unwatch_pollfd(void *src);
+void event_fd_del(void *src);
 
 #endif /* EVENT_H */

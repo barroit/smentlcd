@@ -15,51 +15,53 @@
 #include "log.h"
 
 struct event_ctx {
-	struct sd_event *event;
+	struct sd_event *loop;
 };
 
 int dev_wake_libusb(void);
 
 static struct event_ctx ctx;
 
-const size_t event_src_size = sizeof(struct sd_event_source *);
+const size_t __event_source_nalloc = sizeof(struct sd_event_source *);
+
+void *__event_loop;
 
 void event_init(void)
 {
 	int err;
 
-	err = sd_event_default(&ctx.event);
+	err = sd_event_default(&ctx.loop);
 	if (err < 0)
 		die_errno2(-err, "sd_event_default() failed");
+
+	__event_loop = ctx.loop;
 }
 
-void *event_current(void)
-{
-	return ctx.event;
-}
-
-void event_start_loop(void)
+void event_loop(void)
 {
 	int ret;
 
-	ret = sd_event_loop(ctx.event);
+	ret = sd_event_loop(ctx.loop);
 	if (ret < 0)
 		die_errno2(-ret, "sd_event_loop() failed");
 }
 
-static int handle_once(sd_event_source *src, void *userdata)
+static int defer_cb(sd_event_source *src, void *userdata)
 {
-	((event_once_fn)userdata)();
+	void (*fn)(void) = userdata;
+
+	fn();
+
 	sd_event_source_unref(src);
 	return 0;
 }
 
-int event_sched_once(event_once_fn handler)
+int event_defer(void (*fn)(void))
 {
 	int err;
 	struct sd_event_source *src;
 
-	err = sd_event_add_defer(ctx.event, &src, handle_once, handler);
+	err = sd_event_add_defer(ctx.loop, &src, defer_cb, fn);
 	if (err < 0) {
 		error_errno2(-err, "can't schedule event");
 		return -1;
@@ -68,19 +70,20 @@ int event_sched_once(event_once_fn handler)
 	return 0;
 }
 
-static int handle_timeout(sd_event_source *src, uint64_t usec, void *userdata)
+static int timer_cb(sd_event_source *src, uint64_t usec, void *userdata)
 {
-	return ((event_timeout_fn)userdata)();
+	int (*fn)(void) = userdata;
+
+	return fn();
 }
 
-int event_sched_timeout(void **timer, uint64_t msec, event_timeout_fn handler)
+int event_timer_add(void **timer, uint64_t msec, int (*fn)(void))
 {
 	int err;
 	sd_event_source *src;
 
-	err = sd_event_add_time_relative(ctx.event, &src, CLOCK_MONOTONIC,
-					 msec * 1000, 1, handle_timeout,
-					 handler);
+	err = sd_event_add_time_relative(ctx.loop, &src, CLOCK_MONOTONIC,
+					 msec * 1000, 1, timer_cb, fn);
 	if (err < 0) {
 		error_errno2(-err, "can't schedule event");
 		return -1;
@@ -90,7 +93,7 @@ int event_sched_timeout(void **timer, uint64_t msec, event_timeout_fn handler)
 	return 0;
 }
 
-int event_resched_timeout(void *timer, uint64_t msec)
+int event_timer_advance(void *timer, uint64_t msec)
 {
 	int err;
 	uint64_t prev;
@@ -116,7 +119,7 @@ int event_resched_timeout(void *timer, uint64_t msec)
 	return 0;
 }
 
-void event_destroy_timeout(void *timer)
+void event_timer_del(void *timer)
 {
 	sd_event_source_disable_unref(timer);
 }
@@ -127,7 +130,7 @@ static int handle_event_io(sd_event_source *src, int fd, uint32_t revents,
 	return dev_wake_libusb();
 }
 
-int event_watch_pollfd(void *__src, int fd, short events)
+int event_fd_add(void *__src, int fd, short events)
 {
 	int err;
 	struct sd_event_source *src;
@@ -139,7 +142,7 @@ int event_watch_pollfd(void *__src, int fd, short events)
 	if (events & POLLOUT)
 		sd_events |= EPOLLOUT;
 
-	err = sd_event_add_io(ctx.event, &src, fd, sd_events, handle_event_io,
+	err = sd_event_add_io(ctx.loop, &src, fd, sd_events, handle_event_io,
 			      NULL);
 	if (err) {
 		error_errno2(-err,
@@ -148,11 +151,11 @@ int event_watch_pollfd(void *__src, int fd, short events)
 		return -1;
 	}
 
-	memcpy(__src, &src, event_src_size);
+	memcpy(__src, &src, sizeof(src));
 	return 0;
 }
 
-void event_unwatch_pollfd(void *src)
+void event_fd_del(void *src)
 {
 	sd_event_source_unref(*(struct sd_event_source **)src);
 }
