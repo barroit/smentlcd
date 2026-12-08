@@ -64,9 +64,6 @@ int cmd_start(int argc, const char **argv)
 	ipc_init_d();
 	dev_init();
 
-	dev_setup_pollfd();
-	dev_enable_hotplug();
-
 	ipc_listen_d();
 	event_start_loop();
 

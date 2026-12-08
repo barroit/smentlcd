@@ -28,10 +28,6 @@ struct dev_stat {
 
 void dev_init(void);
 
-void dev_setup_pollfd(void);
-
-void dev_enable_hotplug(void);
-
 int dev_enabled(void);
 
 int dev_submit_frame(uint8_t *buf, unsigned int size, unsigned int idx);

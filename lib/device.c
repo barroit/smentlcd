@@ -68,24 +68,21 @@ int dev_wake_libusb(void)
 	return 0;
 }
 
-void dev_init(void)
+static void init_ctx(void)
 {
 	int err;
 
 	list_head_init(&ctx.events);
-
-	err = libusb_init_context(NULL, NULL, 0);
-	if (err < 0)
-		die_libusb(err, "unable to init libusb context");
-
-	if (!libusb_pollfds_handle_timeouts(NULL))
-		die("your platform doesn't support automatically waking up when a USB transfer timeout expires");
 
 	ctx.tb.buf = mmap(NULL, bitsof(ctx.tb.used) * sizeof(*ctx.tb.buf),
 			  PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS,
 			  -1, 0);
 	if (ctx.tb.buf == MAP_FAILED)
 		die_errno("can't init transfer buffer");
+
+	err = libusb_init_context(NULL, NULL, 0);
+	if (err < 0)
+		die_libusb(err, "unable to init libusb context");
 }
 
 static void watch_pollfd(int fd, short events, void *userdata)
@@ -118,10 +115,13 @@ static void unwatch_pollfd(int fd, void *userdata)
 	}
 }
 
-void dev_setup_pollfd(void)
+static void setup_pollfd(void)
 {
 	const struct libusb_pollfd **__fds;
 	const struct libusb_pollfd **fds;
+
+	if (!libusb_pollfds_handle_timeouts(NULL))
+		die("platform doesn't support automatically waking up when a USB transfer timeout expires");
 
 	__fds = libusb_get_pollfds(NULL);
 	if (!__fds)
@@ -198,7 +198,7 @@ static int handle_hotplug(struct libusb_context *libusb,
 	return 0;
 }
 
-void dev_enable_hotplug(void)
+static void enable_hotplug(void)
 {
 	int err;
 
@@ -211,6 +211,13 @@ void dev_enable_hotplug(void)
 				      handle_hotplug, NULL, NULL);
 	if (err)
 		die_libusb(err, "failed to register hotplug event callback");
+}
+
+void dev_init(void)
+{
+	init_ctx();
+	setup_pollfd();
+	enable_hotplug();
 }
 
 int dev_enabled(void)
