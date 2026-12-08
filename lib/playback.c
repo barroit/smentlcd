@@ -5,6 +5,7 @@
 
 #include "playback.h"
 
+#include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -12,6 +13,7 @@
 #include "device.h"
 #include "event.h"
 #include "log.h"
+#include "xalloc.h"
 
 struct playback_ctx {
 	struct playback *playback;
@@ -28,8 +30,10 @@ void playback_cleanup(void)
 	if (ctx.playback)
 		munmap(ctx.playback, ctx.nalloc);
 
-	if (ctx.timer)
+	if (ctx.timer) {
 		event_timer_del(ctx.timer);
+		free(ctx.timer);
+	}
 
 	ctx.playback = NULL;
 	ctx.timer = NULL;
@@ -92,6 +96,16 @@ static int loop_frame(void)
 
 int playback_sched_loop(void)
 {
+	int err;
+	void *timer = xmalloc(__event_source_nalloc);
+
 	ctx.index = 0;
-	return event_timer_add(&ctx.timer, 0, loop_frame);
+	err = event_timer_add(timer, 0, loop_frame);
+	if (err) {
+		free(timer);
+		return err;
+	}
+
+	ctx.timer = timer;
+	return 0;
 }

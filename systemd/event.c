@@ -75,10 +75,10 @@ static int timer_cb(sd_event_source *src, uint64_t usec, void *userdata)
 	return fn();
 }
 
-int event_timer_add(void **timer, uint64_t msec, int (*cb)(void))
+int event_timer_add(void *__src, uint64_t msec, int (*cb)(void))
 {
 	int err;
-	sd_event_source *src;
+	struct sd_event_source *src;
 
 	err = sd_event_add_time_relative(ctx.loop, &src, CLOCK_MONOTONIC,
 					 msec * 1000, 1, timer_cb, cb);
@@ -87,28 +87,29 @@ int event_timer_add(void **timer, uint64_t msec, int (*cb)(void))
 		return -1;
 	}
 
-	*timer = src;
+	memcpy(__src, &src, sizeof(src));
 	return 0;
 }
 
-int event_timer_advance(void *timer, uint64_t msec)
+int event_timer_advance(void *__src, uint64_t msec)
 {
 	int err;
 	uint64_t prev;
+	struct sd_event_source *src = *(struct sd_event_source **)__src;
 
-	err = sd_event_source_get_time(timer, &prev);
+	err = sd_event_source_get_time(src, &prev);
 	if (err < 0) {
 		error_errno2(-err, "can't retrieve previous delay from timer");
 		return -1;
 	}
 
-	err = sd_event_source_set_time(timer, prev + msec * 1000);
+	err = sd_event_source_set_time(src, prev + msec * 1000);
 	if (err < 0) {
 		error_errno2(-err, "can't reschedule timer");
 		return -1;
 	}
 
-	err = sd_event_source_set_enabled(timer, SD_EVENT_ONESHOT);
+	err = sd_event_source_set_enabled(src, SD_EVENT_ONESHOT);
 	if (err < 0) {
 		error_errno2(-err, "can't enable timer for next timeout");
 		return -1;
@@ -117,9 +118,9 @@ int event_timer_advance(void *timer, uint64_t msec)
 	return 0;
 }
 
-void event_timer_del(void *timer)
+void event_timer_del(void *src)
 {
-	sd_event_source_disable_unref(timer);
+	sd_event_source_disable_unref(*(struct sd_event_source **)src);
 }
 
 static int io_cb(sd_event_source *src, int fd, uint32_t revents, void *userdata)

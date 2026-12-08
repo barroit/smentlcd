@@ -43,7 +43,7 @@ struct dev_ctx {
 	struct transfer_buffer tb;
 };
 
-struct pollfd_event {
+struct fd_event {
 	int fd;
 	struct list_head list;
 
@@ -86,8 +86,8 @@ static int wakeup_libusb(void)
 static void add_event_fd(int fd, short events, void *userdata)
 {
 	int err;
-	struct pollfd_event *event = xmalloc(sizeof(*event) +
-					     __event_source_nalloc);
+	struct fd_event *event = xmalloc(sizeof(*event) +
+					 __event_source_nalloc);
 
 	err = event_fd_add(event->src, fd, events, wakeup_libusb);
 	if (err) {
@@ -101,7 +101,7 @@ static void add_event_fd(int fd, short events, void *userdata)
 
 static void del_event_fd(int fd, void *userdata)
 {
-	struct pollfd_event *event;
+	struct fd_event *event;
 
 	list_foreach_entry(event, &ctx.events, list) {
 		if (event->fd == fd) {

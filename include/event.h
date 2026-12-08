@@ -19,11 +19,11 @@ void event_loop(void);
 
 int event_defer(void (*cb)(void));
 
-int event_timer_add(void **timer, uint64_t msec, int (*cb)(void));
+int event_timer_add(void *src, uint64_t msec, int (*cb)(void));
 
-int event_timer_advance(void *timer, uint64_t msec);
+int event_timer_advance(void *src, uint64_t msec);
 
-void event_timer_del(void *timer);
+void event_timer_del(void *src);
 
 int event_fd_add(void *src, int fd, short events, int (*cb)(void));
 
