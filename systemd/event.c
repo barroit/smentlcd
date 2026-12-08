@@ -7,11 +7,9 @@
 
 #include <poll.h>
 #include <stddef.h>
-#include <stdlib.h>
 #include <string.h>
 #include <systemd/sd-event.h>
 
-#include "list.h"
 #include "log.h"
 
 struct event_ctx {
@@ -144,8 +142,7 @@ int event_fd_add(void *__src, int fd, short events, int (*cb)(void))
 
 	err = sd_event_add_io(ctx.loop, &src, fd, sd_events, io_cb, cb);
 	if (err) {
-		error_errno2(-err, "can't add libusb fd %d as event source",
-			     fd);
+		error_errno2(-err, "can't add fd %d as I/O event source", fd);
 		return -1;
 	}
 
