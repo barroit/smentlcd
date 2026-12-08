@@ -268,7 +268,7 @@ static unsigned int acquire_transfer_slot(void)
 	return -1;
 }
 
-int dev_submit_frame(uint8_t *buf, unsigned int size, unsigned int idx)
+int dev_submit_frame(const uint8_t *buf, size_t size)
 {
 	int err;
 	unsigned int slot;
@@ -283,10 +283,8 @@ int dev_submit_frame(uint8_t *buf, unsigned int size, unsigned int idx)
 
 	slot = acquire_transfer_slot();
 	if (slot == -1) {
-		warn("frame %u dropped due to transfer buffer slot exhaustion",
-		     idx);
 		libusb_free_transfer(transfer);
-		return 0;
+		return 1;
 	}
 
 	memcpy(ctx.tb.buf[slot], buf, size);

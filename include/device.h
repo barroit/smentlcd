@@ -6,6 +6,7 @@
 #ifndef DEVICE_H
 #define DEVICE_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 struct dev_stat {
@@ -30,7 +31,7 @@ void dev_init(void);
 
 int dev_enabled(void);
 
-int dev_submit_frame(uint8_t *buf, unsigned int size, unsigned int idx);
+int dev_submit_frame(const uint8_t *buf, size_t len);
 
 void dev_stat(struct dev_stat *st);
 

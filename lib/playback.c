@@ -79,9 +79,12 @@ static int loop_frame(void)
 		return -1;
 
 	frame = &ctx.playback->frames[ctx.index];
-	err = dev_submit_frame(frame->buf, frame->size, ctx.index);
-	if (err)
+	err = dev_submit_frame(frame->buf, frame->size);
+	if (err < 0)
 		return -1;
+	else if (err)
+		warn("frame %u dropped due to transfer buffer slot exhaustion",
+		     ctx.index);
 
 	ctx.index = (ctx.index + 1) % ctx.playback->count;
 	return event_resched_timeout(ctx.timer, frame->delay);
