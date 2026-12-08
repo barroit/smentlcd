@@ -18,8 +18,6 @@ struct event_ctx {
 	struct sd_event *loop;
 };
 
-int dev_wake_libusb(void);
-
 static struct event_ctx ctx;
 
 const size_t __event_source_nalloc = sizeof(struct sd_event_source *);
@@ -56,12 +54,12 @@ static int defer_cb(sd_event_source *src, void *userdata)
 	return 0;
 }
 
-int event_defer(void (*fn)(void))
+int event_defer(void (*cb)(void))
 {
 	int err;
 	struct sd_event_source *src;
 
-	err = sd_event_add_defer(ctx.loop, &src, defer_cb, fn);
+	err = sd_event_add_defer(ctx.loop, &src, defer_cb, cb);
 	if (err < 0) {
 		error_errno2(-err, "can't schedule event");
 		return -1;
@@ -77,13 +75,13 @@ static int timer_cb(sd_event_source *src, uint64_t usec, void *userdata)
 	return fn();
 }
 
-int event_timer_add(void **timer, uint64_t msec, int (*fn)(void))
+int event_timer_add(void **timer, uint64_t msec, int (*cb)(void))
 {
 	int err;
 	sd_event_source *src;
 
 	err = sd_event_add_time_relative(ctx.loop, &src, CLOCK_MONOTONIC,
-					 msec * 1000, 1, timer_cb, fn);
+					 msec * 1000, 1, timer_cb, cb);
 	if (err < 0) {
 		error_errno2(-err, "can't schedule event");
 		return -1;
@@ -124,13 +122,14 @@ void event_timer_del(void *timer)
 	sd_event_source_disable_unref(timer);
 }
 
-static int handle_event_io(sd_event_source *src, int fd, uint32_t revents,
-			   void *userdata)
+static int io_cb(sd_event_source *src, int fd, uint32_t revents, void *userdata)
 {
-	return dev_wake_libusb();
+	int (*fn)(void) = userdata;
+
+	return fn();
 }
 
-int event_fd_add(void *__src, int fd, short events)
+int event_fd_add(void *__src, int fd, short events, int (*cb)(void))
 {
 	int err;
 	struct sd_event_source *src;
@@ -142,11 +141,9 @@ int event_fd_add(void *__src, int fd, short events)
 	if (events & POLLOUT)
 		sd_events |= EPOLLOUT;
 
-	err = sd_event_add_io(ctx.loop, &src, fd, sd_events, handle_event_io,
-			      NULL);
+	err = sd_event_add_io(ctx.loop, &src, fd, sd_events, io_cb, cb);
 	if (err) {
-		error_errno2(-err,
-			     "unable to add libusb pollfd %d as I/O event source",
+		error_errno2(-err, "can't add libusb fd %d as event source",
 			     fd);
 		return -1;
 	}

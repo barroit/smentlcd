@@ -50,23 +50,7 @@ struct pollfd_event {
 	alignas(max_align_t) char src[];
 };
 
-int dev_wake_libusb(void);
-
 static struct dev_ctx ctx;
-
-int dev_wake_libusb(void)
-{
-	int err;
-	struct timeval tv = { 0 };
-
-	err = libusb_handle_events_timeout(NULL, &tv);
-	if (err < 0) {
-		error_libusb(err, "libusb can't handle pending events");
-		return -1;
-	}
-
-	return 0;
-}
 
 static void init_ctx(void)
 {
@@ -85,13 +69,27 @@ static void init_ctx(void)
 		die_libusb(err, "unable to init libusb context");
 }
 
-static void watch_pollfd(int fd, short events, void *userdata)
+static int wakeup_libusb(void)
+{
+	int err;
+	struct timeval tv = { 0 };
+
+	err = libusb_handle_events_timeout(NULL, &tv);
+	if (err < 0) {
+		error_libusb(err, "libusb can't handle pending events");
+		return -1;
+	}
+
+	return 0;
+}
+
+static void add_event_fd(int fd, short events, void *userdata)
 {
 	int err;
 	struct pollfd_event *event = xmalloc(sizeof(*event) +
 					     __event_source_nalloc);
 
-	err = event_fd_add(event->src, fd, events);
+	err = event_fd_add(event->src, fd, events, wakeup_libusb);
 	if (err) {
 		free(event);
 		return;
@@ -101,7 +99,7 @@ static void watch_pollfd(int fd, short events, void *userdata)
 	list_add_tail(&event->list, &ctx.events);
 }
 
-static void unwatch_pollfd(int fd, void *userdata)
+static void del_event_fd(int fd, void *userdata)
 {
 	struct pollfd_event *event;
 
@@ -116,7 +114,7 @@ static void unwatch_pollfd(int fd, void *userdata)
 	}
 }
 
-static void setup_pollfd(void)
+static void setup_event_fd(void)
 {
 	const struct libusb_pollfd **__fds;
 	const struct libusb_pollfd **fds;
@@ -129,9 +127,9 @@ static void setup_pollfd(void)
 		die("can't retrieve libusb pollfds");
 
 	for (fds = __fds; *fds; fds++)
-		watch_pollfd((*fds)->fd, (*fds)->events, NULL);
+		add_event_fd((*fds)->fd, (*fds)->events, NULL);
 
-	libusb_set_pollfd_notifiers(NULL, watch_pollfd, unwatch_pollfd, NULL);
+	libusb_set_pollfd_notifiers(NULL, add_event_fd, del_event_fd, NULL);
 
 	libusb_free_pollfds(__fds);
 }
@@ -217,7 +215,7 @@ static void enable_hotplug(void)
 void dev_init(void)
 {
 	init_ctx();
-	setup_pollfd();
+	setup_event_fd();
 	enable_hotplug();
 }
 

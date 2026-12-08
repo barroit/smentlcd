@@ -17,15 +17,15 @@ void event_init(void);
 
 void event_loop(void);
 
-int event_defer(void (*fn)(void));
+int event_defer(void (*cb)(void));
 
-int event_timer_add(void **timer, uint64_t msec, int (*fn)(void));
+int event_timer_add(void **timer, uint64_t msec, int (*cb)(void));
 
 int event_timer_advance(void *timer, uint64_t msec);
 
 void event_timer_del(void *timer);
 
-int event_fd_add(void *src, int fd, short events);
+int event_fd_add(void *src, int fd, short events, int (*cb)(void));
 
 void event_fd_del(void *src);
 
