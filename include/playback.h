@@ -9,8 +9,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "packet.h"
+
 struct frame {
-	uint8_t buf[CONFIG_PACKET_HEADER_SIZE + CONFIG_PACKET_FRAME_SIZE];
+	uint8_t buf[PACKET_HEADER_SIZE + PACKET_PAYLOAD_MAX];
 	size_t size;
 	unsigned int delay;
 };

@@ -6,18 +6,6 @@ config UTF8_LOCALE
 	string "Default LC_CTYPE"
 	default "$(utf8-locale)"
 
-config DEVICE_VID
-	hex "SpaceMouse Enterprice vendor ID"
-	default 0x$(cut,$(first-line,device_info),1)
-
-config DEVICE_PID
-	hex "SpaceMouse Enterprice product ID"
-	default 0x$(cut,$(first-line,device_info),2)
-
-config DEVICE_LCD_ENDPOINT
-	hex "SpaceMouse Enterprice LCD endpoint number"
-	default 0x01
-
 config DEVICE_TRANSFER_TIMEOUT
 	int "SpaceMouse Enterprice bulk transfer timeout (in milliseconds)"
 	default 100
@@ -34,21 +22,9 @@ config LOG_MESSAGE_BUFFER_SIZE
 	int "Message buffer size of logging system"
 	default 2048
 
-config IPC_SOCKET_NAME
-	string "IPC socket name"
-	default "smentlcd.sock"
-
 config IPC_REQ_TIMEOUT
 	int "IPC request timeout"
 	default 39393939
-
-config IMAGE_WIDTH_MAX
-	int "Maximum width of image"
-	default 640
-
-config IMAGE_HEIGHT_MAX
-	int "Maximum height of image"
-	default 150
 
 choice
 	prompt "Image compression level"
@@ -74,13 +50,5 @@ config IMAGE_COMPRESS_LEVEL
 	default 6 if IMAGE_COMPRESS_MEDIUM
 	default 9 if IMAGE_COMPRESS_HIGH
 	default 12 if IMAGE_COMPRESS_MAX
-
-config PACKET_HEADER_SIZE
-	int "Size of packet header"
-	default 512
-
-config PACKET_FRAME_SIZE
-	int "Size of each frame for packet"
-	default 65535
 
 endmenu # Runtime defaults

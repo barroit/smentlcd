@@ -18,14 +18,6 @@ def __first_line(filename):
 cc_features = __read_features('build/probe/cc/features')
 ld_features = __read_features('build/probe/ld/features')
 
-def first_line(kconf, name, file):
-	return __first_line(file)
-
-def cut(kconf, name, line, field):
-	cols = line.split('\t')
-
-	return cols[int(field) - 1]
-
 def warn_off(kconf, name):
 	kconf.warn = False
 	return ''
@@ -55,9 +47,6 @@ def ld_has_feature(kconf, name, feature):
 	return 'y' if f"LD_HAS_{feature}" in ld_features else 'n'
 
 functions = {
-	'first-line': (first_line, 1, 1),
-	'cut': (cut, 2, 2),
-
 	'warn-off': (warn_off, 0, 0),
 
 	'host-id': (host_id, 0, 0),

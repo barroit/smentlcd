@@ -135,8 +135,7 @@ void image_load(struct image *image, const char *filename)
 	if (!image->buf)
 		die_stbi("can't process image");
 
-	if (image->width != CONFIG_IMAGE_WIDTH_MAX ||
-	    image->height != CONFIG_IMAGE_HEIGHT_MAX)
+	if (image->width != 640 || image->height != 150)
 		die("image pixels must be 640 x 150");
 
 	image->channels = STBI_rgb;

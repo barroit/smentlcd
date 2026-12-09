@@ -8,6 +8,9 @@
 
 #include <stddef.h>
 
+#define PACKET_HEADER_SIZE 512U
+#define PACKET_PAYLOAD_MAX 65535U
+
 struct image;
 struct libdeflate_compressor;
 struct playback;

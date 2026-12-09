@@ -75,15 +75,15 @@ void packet_compress_image(struct packet *packet, struct image *image)
 		uint8_t *out;
 
 		frame = &packet->playback->frames[idx];
-		out = &frame->buf[CONFIG_PACKET_HEADER_SIZE];
+		out = &frame->buf[PACKET_HEADER_SIZE];
 		nw = libdeflate_deflate_compress(packet->compressor,
 						 &image->buf[size * idx], size,
-						 out, CONFIG_PACKET_FRAME_SIZE);
+						 out, PACKET_PAYLOAD_MAX);
 		if (!nw)
 			die("frame at %u exceeds %u bytes", idx,
-			    CONFIG_PACKET_FRAME_SIZE);
+			    PACKET_PAYLOAD_MAX);
 
-		frame->size = nw + CONFIG_PACKET_HEADER_SIZE;
+		frame->size = nw + PACKET_HEADER_SIZE;
 		frame->delay = image->delays[idx];
 	}
 }
@@ -99,12 +99,12 @@ void packet_populate_header(struct packet *packet)
 
 		frame = &packet->playback->frames[idx];
 		header = frame->buf;
-		size = frame->size - CONFIG_PACKET_HEADER_SIZE;
+		size = frame->size - PACKET_HEADER_SIZE;
 
 		/*
 		 * Reserved bytes and padding must be zero.
 		 */
-		memset(header, 0, CONFIG_PACKET_HEADER_SIZE);
+		memset(header, 0, PACKET_HEADER_SIZE);
 
 		/*
 		 * Update mode, full framebuffer replacement.

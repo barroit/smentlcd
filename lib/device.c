@@ -238,7 +238,7 @@ static void enable_hotplug(void)
 	err = libusb_hotplug_register_callback(
 		NULL, LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED |
 		      LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT,
-		LIBUSB_HOTPLUG_ENUMERATE, CONFIG_DEVICE_VID, CONFIG_DEVICE_PID,
+		LIBUSB_HOTPLUG_ENUMERATE, 0x256f, 0xc633,
 		LIBUSB_HOTPLUG_MATCH_ANY, hotplug_cb, NULL, NULL);
 	if (err)
 		die_libusb(err, "failed to register hotplug event callback");
@@ -319,9 +319,9 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 	}
 
 	memcpy(ctx.transfer.buf[slot], buf, size);
-	libusb_fill_bulk_transfer(transfer, ctx.dh, CONFIG_DEVICE_LCD_ENDPOINT,
-				  ctx.transfer.buf[slot], size, transfer_complete,
-				  &ctx.transfer.buf[slot],
+	libusb_fill_bulk_transfer(transfer, ctx.dh, 0x01,
+				  ctx.transfer.buf[slot], size,
+				  transfer_complete, &ctx.transfer.buf[slot],
 				  CONFIG_DEVICE_TRANSFER_TIMEOUT);
 
 	err = libusb_submit_transfer(transfer);

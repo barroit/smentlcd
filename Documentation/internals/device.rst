@@ -18,9 +18,9 @@ of this feature or libusb setup failure is fatal.
 Device Lifecycle
 ================
 
-Hotplug monitoring tracks a single device matching CONFIG_DEVICE_VID and
-CONFIG_DEVICE_PID, including one already connected at startup. Additional
-arrivals while a device is plugged in are ignored.
+Hotplug monitoring tracks a single device with vendor ID 0x256f and product ID
+0xc633, including one already connected at startup. Additional arrivals while a
+device is plugged in are ignored.
 
 Only USB interface 0 is claimed for LCD output, leaving the input interface free
 for spacenavd.
@@ -38,8 +38,8 @@ Arrival during cleanup or failure to schedule deferred cleanup is fatal.
 Frame Transfers
 ===============
 
-dev_submit_frame() submits asynchronous bulk transfers to
-CONFIG_DEVICE_LCD_ENDPOINT with timeout CONFIG_DEVICE_TRANSFER_TIMEOUT.
+dev_submit_frame() submits asynchronous bulk transfers to endpoint 0x01 with
+timeout CONFIG_DEVICE_TRANSFER_TIMEOUT.
 
 Transfers draw from a fixed pool of 32 buffers. Frame data is copied into a pool
 slot before returning because the playback snapshot may be replaced while

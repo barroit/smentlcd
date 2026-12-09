@@ -132,8 +132,7 @@ void ipc_init_c(void)
 {
 	int err;
 
-	err = sd_path_lookup(SD_PATH_USER_RUNTIME, CONFIG_IPC_SOCKET_NAME,
-			     &ctx.socket);
+	err = sd_path_lookup(SD_PATH_USER_RUNTIME, "smentlcd.sock", &ctx.socket);
 	if (err < 0)
 		die_errno2(-err, "failed to resolve IPC socket path");
 

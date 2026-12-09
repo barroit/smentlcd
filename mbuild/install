@@ -9,8 +9,11 @@ uninstall: uninstall_$(SERVICE)
 .PHONY: install_systemd uninstall_systemd
 
 install_systemd: install_program
-	printf 'SUBSYSTEM=="usb", ATTR{idVendor}=="%04x", ATTR{idProduct}=="%04x", GROUP:="smentlcd", MODE:="0660"\n' \
-	       $(CONFIG_DEVICE_VID) $(CONFIG_DEVICE_PID) | \
+	printf '%b' 'SUBSYSTEM=="usb", ' \
+		    'ATTR{idVendor}=="256f", ' \
+		    'ATTR{idProduct}=="c633", ' \
+		    'GROUP:="smentlcd", ' \
+		    'MODE:="0660"\n' | \
 	sudo tee /etc/udev/rules.d/39-smentlcd.rules
 
 	sudo groupadd -f smentlcd
