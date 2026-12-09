@@ -1,1 +1,0 @@
-../../ctl/main/version.c
