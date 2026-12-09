@@ -9,6 +9,22 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/**
+ * struct dev_stat - Formatted USB device status strings.
+ * @vendor_id: Hexadecimal USB vendor ID.
+ * @manufacturer: Manufacturer string descriptor, or %NULL on query failure.
+ * @product_id: Hexadecimal USB product ID.
+ * @product: Product string descriptor, or %NULL on query failure.
+ * @device_version: Device release version.
+ * @serial_number: Serial number string descriptor, or %NULL on query failure.
+ * @usb_version: USB specification version.
+ * @bus_number: USB bus number.
+ * @port_path: USB port path from the root hub.
+ * @device_address: USB device address on the bus.
+ * @device_speed: Negotiated link speed, or %NULL if unknown.
+ *
+ * Strings remain valid until the next dev_stat() call.
+ */
 struct dev_stat {
 	const char *vendor_id;
 	const char *manufacturer;
@@ -27,12 +43,39 @@ struct dev_stat {
 	const char *device_speed;
 };
 
+/**
+ * dev_init() - Initialize the USB device subsystem.
+ *
+ * Must be called after event_init().
+ */
 void dev_init(void);
 
+/**
+ * dev_enabled() - Check whether the device is ready for I/O.
+ *
+ * Return: Nonzero if ready, zero otherwise.
+ */
 int dev_enabled(void);
 
+/**
+ * dev_submit_frame() - Submit an asynchronous bulk frame transfer to the LCD.
+ * @buf: Encoded frame packet to transmit.
+ * @len: Packet length in bytes.
+ *
+ * The caller must ensure the device is enabled and @len doesn't exceed a
+ * transfer buffer slot.
+ *
+ * Return: Zero on submission, 1 if transfer buffer slots are busy, or -1 on
+ * failure.
+ */
 int dev_submit_frame(const uint8_t *buf, size_t len);
 
+/**
+ * dev_stat() - Populate USB device status strings.
+ * @st: Destination structure to fill.
+ *
+ * The caller must ensure the device is enabled.
+ */
 void dev_stat(struct dev_stat *st);
 
 #endif /* DEVICE_H */

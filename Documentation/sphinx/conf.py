@@ -32,10 +32,11 @@ html_css_files = [
 
 extensions = [
 	'automarkup',
+	'linuxdoc.cdomain',
 	'linuxdoc.rstKernelDoc',
 	'sphinx.ext.autosectionlabel',
 	'sphinx_copybutton',
-	"sphinx_new_tab_link",
+	'sphinx_new_tab_link',
 	'sphinx_tabs.tabs',
 ]
 
