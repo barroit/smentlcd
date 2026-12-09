@@ -26,21 +26,22 @@
 
 #define DEV_PLUGGED (1 << 0)
 #define DEV_ENABLED (1 << 1)
+#define DEV_CLOSING (1 << 2)
 
-struct transfer_buffer {
+struct transfer {
 	uint8_t (*buf)[sizeof(((struct frame *)0)->buf)];
 	uint32_t used;
 };
 
 struct dev_ctx {
-	uint32_t status;
+	uint64_t status;
 	struct list_head events;
 
 	struct libusb_device *dev;
 	struct libusb_device_handle *dh;
 	struct libusb_device_descriptor dd;
 
-	struct transfer_buffer tb;
+	struct transfer transfer;
 };
 
 struct fd_event {
@@ -50,23 +51,23 @@ struct fd_event {
 	alignas(max_align_t) char src[];
 };
 
-static struct dev_ctx ctx;
+static struct dev_ctx ctx = {
+	.events = LIST_HEAD_INIT(ctx.events),
+};
 
 static void init_ctx(void)
 {
 	int err;
+	size_t nalloc = bitsof(ctx.transfer.used) * sizeof(*ctx.transfer.buf);
 
-	list_head_init(&ctx.events);
-
-	ctx.tb.buf = mmap(NULL, bitsof(ctx.tb.used) * sizeof(*ctx.tb.buf),
-			  PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS,
-			  -1, 0);
-	if (ctx.tb.buf == MAP_FAILED)
+	ctx.transfer.buf = mmap(NULL, nalloc, PROT_READ | PROT_WRITE,
+				MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	if (ctx.transfer.buf == MAP_FAILED)
 		die_errno("can't init transfer buffer");
 
 	err = libusb_init_context(NULL, NULL, 0);
 	if (err < 0)
-		die_libusb(err, "unable to init libusb context");
+		die_libusb(err, "can't init libusb context");
 }
 
 static int wakeup_libusb(void)
@@ -156,30 +157,49 @@ static void claim_lcd_interface(void)
 	}
 }
 
-static int handle_hotplug(struct libusb_context *libusb,
-			  struct libusb_device *dev,
-			  libusb_hotplug_event event, void *userdata)
+static void close_device(void)
+{
+	int err;
+
+	if (ctx.transfer.used) {
+		err = event_defer(close_device);
+		if (err)
+			die("device cleanup can't be done");
+	} else {
+		libusb_close(ctx.dh);
+		ctx.status = 0;
+	}
+}
+
+static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
+		      libusb_hotplug_event event, void *userdata)
 {
 	int err;
 
 	switch (event) {
+	/*
+	 * With LIBUSB_HOTPLUG_ENUMERATE, the callback may be called twice for
+	 * the arrival of the same device, once from
+	 * libusb_hotplug_register_callback() and once from
+	 * libusb_handle_events().
+	 */
 	case LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED:
+		if (ctx.status & DEV_CLOSING)
+			die("device arrived before cleanup is done");
+
 		if (ctx.status & DEV_PLUGGED)
 			break;
-
-		ctx.status |= DEV_PLUGGED;
 
 		ctx.dev = dev;
 		libusb_get_device_descriptor(dev, &ctx.dd);
 
-		record("device %" PRIx16 ":%" PRIx16 " plugged",
-		       ctx.dd.idVendor, ctx.dd.idProduct);
-
 		err = libusb_open(dev, &ctx.dh);
 		if (err) {
 			error_libusb(err, "can't open device for I/O");
-			return 0;
+			break;
 		}
+
+		ctx.status |= DEV_PLUGGED;
 
 		err = event_defer(claim_lcd_interface);
 		if (err) {
@@ -187,11 +207,27 @@ static int handle_hotplug(struct libusb_context *libusb,
 			break;
 		}
 
+		record("device %" PRIx16 ":%" PRIx16 " plugged",
+		       ctx.dd.idVendor, ctx.dd.idProduct);
+
 		break;
 
+	/*
+	 * With LIBUSB_HOTPLUG_ENUMERATE, the callback may be called for the
+	 * removal of a device for which an arrived call was never made.
+	 */
 	case LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT:
-		libusb_close(ctx.dh);
-		exit(39);
+		if (!(ctx.status & DEV_PLUGGED) || dev != ctx.dev)
+			break;
+
+		record("device %" PRIx16 ":%" PRIx16 " unplugged",
+		       ctx.dd.idVendor, ctx.dd.idProduct);
+
+		ctx.status = DEV_CLOSING;
+
+		err = event_defer(close_device);
+		if (err)
+			die("device cleanup can't be done");
 	}
 
 	return 0;
@@ -206,8 +242,8 @@ static void enable_hotplug(void)
 				      LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT,
 				      LIBUSB_HOTPLUG_ENUMERATE,
 				      CONFIG_DEVICE_VID, CONFIG_DEVICE_PID,
-				      LIBUSB_HOTPLUG_MATCH_ANY,
-				      handle_hotplug, NULL, NULL);
+				      LIBUSB_HOTPLUG_MATCH_ANY, hotplug_cb,
+				      NULL, NULL);
 	if (err)
 		die_libusb(err, "failed to register hotplug event callback");
 }
@@ -224,9 +260,9 @@ int dev_enabled(void)
 	return ctx.status & DEV_ENABLED;
 }
 
-static void handle_transfer_done(struct libusb_transfer *transfer)
+static void transfer_complete(struct libusb_transfer *transfer)
 {
-	typeof(ctx.tb.buf) buf;
+	typeof(ctx.transfer.buf) buf;
 	unsigned int slot;
 
 	switch (transfer->status) {
@@ -244,9 +280,9 @@ static void handle_transfer_done(struct libusb_transfer *transfer)
 	}
 
 	buf = transfer->user_data;
-	slot = buf - ctx.tb.buf;
+	slot = buf - ctx.transfer.buf;
 
-	ctx.tb.used &= ~(UINT32_C(1) << slot);
+	ctx.transfer.used &= ~(UINT32_C(1) << slot);
 	libusb_free_transfer(transfer);
 }
 
@@ -254,12 +290,12 @@ static unsigned int acquire_transfer_slot(void)
 {
 	unsigned int idx;
 
-	for (idx = 0; idx < bitsof(ctx.tb.used); idx++) {
+	for (idx = 0; idx < bitsof(ctx.transfer.used); idx++) {
 		uint32_t mask;
 
 		mask = UINT32_C(1) << idx;
-		if (!(ctx.tb.used & mask)) {
-			ctx.tb.used |= mask;
+		if (!(ctx.transfer.used & mask)) {
+			ctx.transfer.used |= mask;
 			return idx;
 		}
 	}
@@ -286,16 +322,16 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 		return 1;
 	}
 
-	memcpy(ctx.tb.buf[slot], buf, size);
+	memcpy(ctx.transfer.buf[slot], buf, size);
 	libusb_fill_bulk_transfer(transfer, ctx.dh, CONFIG_DEVICE_LCD_ENDPOINT,
-				  ctx.tb.buf[slot], size, handle_transfer_done,
-				  &ctx.tb.buf[slot],
+				  ctx.transfer.buf[slot], size, transfer_complete,
+				  &ctx.transfer.buf[slot],
 				  CONFIG_DEVICE_TRANSFER_TIMEOUT);
 
 	err = libusb_submit_transfer(transfer);
 	if (err) {
 		error_libusb(err, "can't submit transfer");
-		ctx.tb.used &= ~(UINT32_C(1) << slot);
+		ctx.transfer.used &= ~(UINT32_C(1) << slot);
 		libusb_free_transfer(transfer);
 		return -1;
 	}
