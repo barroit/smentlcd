@@ -4,14 +4,17 @@
 Installation
 ============
 
-This document describes how to build and install smentlcd on Ubuntu 26.04.
+This document describes how to build and install smentlcd on Ubuntu 26.04,
+including Ubuntu 26.04 Server and Ubuntu 26.04 Server (minimal).
 
 .. caution::
 
-	After installation:
+	After installation, complete these steps before running smentlcdctl:
 
-	- Log out of the current session and log back in.
-	- If the device is already plugged in, unplug and replug it.
+	- Log out and log back in so the ``smentlcd`` group membership takes
+	  effect.
+	- Unplug and replug the device if it's already connected so the udev
+	  rule applies.
 
 Quick Installation
 ==================
@@ -22,16 +25,17 @@ Run all installation commands at once:
 
 	.. code-tab:: shell HTTPS
 
-		sudo apt install autoconf libtool gcc make cmake \
+		sudo apt install git autoconf libtool gcc make cmake \
 				 libudev-dev libsystemd-dev && \
 		git clone https://github.com/barroit/smentlcd.git && \
 		cd smentlcd && \
 		git -c url.https://github.com/.insteadOf=git@github.com: \
 		    -c url.https://gitlab.com/.insteadOf=git@gitlab.com: \
 		    submodule update --init && \
+		cat patch/* | patch -p1 && \
 		./scripts/build-libdeflate.sh && \
 		./scripts/build-libusb.sh && \
-		cat patch/* | patch -p1 && \
+		make bootstrap && \
 		make alldefconfig && \
 		make -j && \
 		make install && \
@@ -40,14 +44,15 @@ Run all installation commands at once:
 
 	.. code-tab:: shell SSH
 
-		sudo apt install autoconf libtool gcc make cmake \
+		sudo apt install git autoconf libtool gcc make cmake \
 				 libudev-dev libsystemd-dev && \
 		git clone git@github.com:barroit/smentlcd.git && \
 		cd smentlcd && \
 		git submodule update --init && \
+		cat patch/* | patch -p1 && \
 		./scripts/build-libdeflate.sh && \
 		./scripts/build-libusb.sh && \
-		cat patch/* | patch -p1 && \
+		make bootstrap && \
 		make alldefconfig && \
 		make -j && \
 		make install && \
@@ -61,7 +66,7 @@ Install the required packages:
 
 .. code-block:: shell
 
-	sudo apt install autoconf libtool gcc make cmake \
+	sudo apt install git autoconf libtool gcc make cmake \
 			 libudev-dev libsystemd-dev
 
 Clone the repository:
@@ -78,7 +83,7 @@ Clone the repository:
 		git clone git@github.com:barroit/smentlcd.git
 		cd smentlcd
 
-Initialize submodules:
+Initialize the submodules:
 
 .. tabs::
 
@@ -92,14 +97,7 @@ Initialize submodules:
 
 		git submodule update --init
 
-Build the libraries:
-
-.. code-block:: shell
-
-	./scripts/build-libdeflate.sh
-	./scripts/build-libusb.sh
-
-Apply the patches:
+Apply the submodule patches:
 
 .. code-block:: shell
 
@@ -107,28 +105,37 @@ Apply the patches:
 
 .. warning::
 
-	Don't skip this step. The build will succeed without these patches, but
-	produce an incorrect binary.
+	Apply these patches before building the libraries and configuring the
+	build. Don't skip this step; the build may still succeed while producing
+	broken binaries.
 
-Generate the release-ready configuration and build the daemon and controller:
+Build the static libraries:
 
 .. code-block:: shell
 
+	./scripts/build-libdeflate.sh
+	./scripts/build-libusb.sh
+
+Bootstrap, configure, and build the daemon and controller:
+
+.. code-block:: shell
+
+	make bootstrap
 	make alldefconfig
 	make -j
 
-Install the daemon and controller:
+Install the binaries, udev rule, and systemd(1) user units:
 
 .. code-block:: shell
 
 	make install
 
-.. note::
+``make install`` copies smentlcdd and smentlcdctl to ``$HOME/.local/bin``,
+installs smentlcd.service and smentlcd.socket under
+``$HOME/.config/systemd/user``, writes /etc/udev/rules.d/39-smentlcd.rules, and
+creates the ``smentlcd`` group using sudo(8).
 
-	By default, the daemon and controller are installed in
-	``$HOME/.local/bin``.
-
-Add the current user to the ``smentlcd`` group created by the *install* target:
+Add your user to the ``smentlcd`` group:
 
 .. code-block:: shell
 
@@ -143,14 +150,14 @@ Enable and start the user socket:
 Verification
 ============
 
-Add ``$HOME/.local/bin`` to PATH so the shell can find the installed smentlcdctl
-executable:
+After logging back in (and replugging the device if it was already connected),
+add ``$HOME/.local/bin`` to PATH if it isn't already included:
 
 .. code-block:: shell
 
 	export PATH=$HOME/.local/bin:$PATH
 
-Check the device status:
+Query the device status:
 
 .. code-block:: shell
 
