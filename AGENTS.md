@@ -20,7 +20,7 @@ Make the smallest possible change to the existing code:
 
 - Identify the primary purpose of the changes before committing.
 - Follow the commit subject style used in this repository's history.
-- Don't use "and" in the commit subject.
+- Don't use "and" or contractions in the commit subject.
 - Write a commit subject only. Don't include a body.
 
 # Python

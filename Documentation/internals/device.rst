@@ -12,8 +12,8 @@ Event Loop Integration
 libusb runs on the daemon event loop, so dev_init() must be called after
 event_init().
 
-libusb timeout handling relies on poll file descriptors signaling timeouts.
-If this isn't supported or if libusb setup fails, the process terminates.
+libusb timeout handling relies on poll file descriptors signaling timeouts. Lack
+of this feature or libusb setup failure is fatal.
 
 Device Lifecycle
 ================
@@ -33,8 +33,7 @@ claim failures leave it disabled.
 On disconnect, the device enters a closing state. Closing the device handle is
 deferred until all in-flight transfers complete.
 
-If a device arrives before cleanup finishes, or if deferred cleanup can't be
-scheduled, the process terminates.
+Arrival during cleanup or failure to schedule deferred cleanup is fatal.
 
 Frame Transfers
 ===============
