@@ -22,8 +22,6 @@
 
 #define USB_PORT_DEPTH 7
 
-#define libusb_hotplug_register libusb_hotplug_register_callback
-
 #define DEV_PLUGGED (1 << 0)
 #define DEV_ENABLED (1 << 1)
 #define DEV_CLOSING (1 << 2)
@@ -34,7 +32,7 @@ struct transfer {
 };
 
 struct dev_ctx {
-	uint64_t status;
+	uint64_t state;
 	struct list_head events;
 
 	struct libusb_device *dev;
@@ -70,7 +68,7 @@ static void init_ctx(void)
 		die_libusb(err, "can't init libusb context");
 }
 
-static int wakeup_libusb(void)
+static int poll_libusb(void)
 {
 	int err;
 	struct timeval tv = { 0 };
@@ -84,13 +82,13 @@ static int wakeup_libusb(void)
 	return 0;
 }
 
-static void add_event_fd(int fd, short events, void *userdata)
+static void add_fd_event(int fd, short events, void *userdata)
 {
 	int err;
 	struct fd_event *event = xmalloc(sizeof(*event) +
 					 __event_source_nalloc);
 
-	err = event_fd_add(event->src, fd, events, wakeup_libusb);
+	err = event_fd_add(event->src, fd, events, poll_libusb);
 	if (err) {
 		free(event);
 		return;
@@ -100,7 +98,7 @@ static void add_event_fd(int fd, short events, void *userdata)
 	list_add_tail(&event->list, &ctx.events);
 }
 
-static void del_event_fd(int fd, void *userdata)
+static void del_fd_event(int fd, void *userdata)
 {
 	struct fd_event *event;
 
@@ -115,7 +113,7 @@ static void del_event_fd(int fd, void *userdata)
 	}
 }
 
-static void setup_event_fd(void)
+static void setup_fd_events(void)
 {
 	const struct libusb_pollfd **__fds;
 	const struct libusb_pollfd **fds;
@@ -128,16 +126,16 @@ static void setup_event_fd(void)
 		die("can't retrieve libusb pollfds");
 
 	for (fds = __fds; *fds; fds++)
-		add_event_fd((*fds)->fd, (*fds)->events, NULL);
+		add_fd_event((*fds)->fd, (*fds)->events, NULL);
 
-	libusb_set_pollfd_notifiers(NULL, add_event_fd, del_event_fd, NULL);
+	libusb_set_pollfd_notifiers(NULL, add_fd_event, del_fd_event, NULL);
 
 	libusb_free_pollfds(__fds);
 }
 
 static void disable_device(void)
 {
-	ctx.status &= ~DEV_ENABLED;
+	ctx.state &= ~DEV_ENABLED;
 	record("device disabled");
 }
 
@@ -145,7 +143,7 @@ static void claim_lcd_interface(void)
 {
 	int err;
 
-	if (!(ctx.status & DEV_PLUGGED))
+	if (!(ctx.state & DEV_PLUGGED))
 		return;
 
 	err = libusb_claim_interface(ctx.dh, 0);
@@ -153,7 +151,7 @@ static void claim_lcd_interface(void)
 		error_libusb(err, "can't claim device interface for LCD I/O");
 		disable_device();
 	} else {
-		ctx.status |= DEV_ENABLED;
+		ctx.state |= DEV_ENABLED;
 	}
 }
 
@@ -167,7 +165,7 @@ static void close_device(void)
 			die("device cleanup can't be done");
 	} else {
 		libusb_close(ctx.dh);
-		ctx.status = 0;
+		ctx.state = 0;
 	}
 }
 
@@ -184,10 +182,10 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 	 * libusb_handle_events().
 	 */
 	case LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED:
-		if (ctx.status & DEV_CLOSING)
+		if (ctx.state & DEV_CLOSING)
 			die("device arrived before cleanup is done");
 
-		if (ctx.status & DEV_PLUGGED)
+		if (ctx.state & DEV_PLUGGED)
 			break;
 
 		ctx.dev = dev;
@@ -199,7 +197,7 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 			break;
 		}
 
-		ctx.status |= DEV_PLUGGED;
+		ctx.state |= DEV_PLUGGED;
 
 		err = event_defer(claim_lcd_interface);
 		if (err) {
@@ -217,13 +215,13 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 	 * removal of a device for which an arrived call was never made.
 	 */
 	case LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT:
-		if (!(ctx.status & DEV_PLUGGED) || dev != ctx.dev)
+		if (!(ctx.state & DEV_PLUGGED) || dev != ctx.dev)
 			break;
 
 		record("device %" PRIx16 ":%" PRIx16 " unplugged",
 		       ctx.dd.idVendor, ctx.dd.idProduct);
 
-		ctx.status = DEV_CLOSING;
+		ctx.state = DEV_CLOSING;
 
 		err = event_defer(close_device);
 		if (err)
@@ -237,13 +235,11 @@ static void enable_hotplug(void)
 {
 	int err;
 
-	err = libusb_hotplug_register(NULL,
-				      LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED |
-				      LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT,
-				      LIBUSB_HOTPLUG_ENUMERATE,
-				      CONFIG_DEVICE_VID, CONFIG_DEVICE_PID,
-				      LIBUSB_HOTPLUG_MATCH_ANY, hotplug_cb,
-				      NULL, NULL);
+	err = libusb_hotplug_register_callback(
+		NULL, LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED |
+		      LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT,
+		LIBUSB_HOTPLUG_ENUMERATE, CONFIG_DEVICE_VID, CONFIG_DEVICE_PID,
+		LIBUSB_HOTPLUG_MATCH_ANY, hotplug_cb, NULL, NULL);
 	if (err)
 		die_libusb(err, "failed to register hotplug event callback");
 }
@@ -251,13 +247,13 @@ static void enable_hotplug(void)
 void dev_init(void)
 {
 	init_ctx();
-	setup_event_fd();
+	setup_fd_events();
 	enable_hotplug();
 }
 
 int dev_enabled(void)
 {
-	return ctx.status & DEV_ENABLED;
+	return ctx.state & DEV_ENABLED;
 }
 
 static void transfer_complete(struct libusb_transfer *transfer)
@@ -286,7 +282,7 @@ static void transfer_complete(struct libusb_transfer *transfer)
 	libusb_free_transfer(transfer);
 }
 
-static unsigned int acquire_transfer_slot(void)
+static unsigned int alloc_transfer_slot(void)
 {
 	unsigned int idx;
 
@@ -316,7 +312,7 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 		return -1;
 	}
 
-	slot = acquire_transfer_slot();
+	slot = alloc_transfer_slot();
 	if (slot == -1) {
 		libusb_free_transfer(transfer);
 		return 1;
@@ -339,7 +335,7 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 	return 0;
 }
 
-static const char *query_vendor_id(void)
+static const char *get_vendor_id(void)
 {
 	static char buf[sizeof("0x3939")];
 
@@ -347,7 +343,7 @@ static const char *query_vendor_id(void)
 	return buf;
 }
 
-static const char *query_manufacturer(void)
+static const char *get_manufacturer(void)
 {
 	int err;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
@@ -363,7 +359,7 @@ static const char *query_manufacturer(void)
 	return buf;
 }
 
-static const char *query_product_id(void)
+static const char *get_product_id(void)
 {
 	static char buf[sizeof("0x3939")];
 
@@ -371,7 +367,7 @@ static const char *query_product_id(void)
 	return buf;
 }
 
-static const char *query_product(void)
+static const char *get_product(void)
 {
 	int err;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
@@ -386,7 +382,7 @@ static const char *query_product(void)
 	return buf;
 }
 
-static const char *query_device_version(void)
+static const char *get_device_version(void)
 {
 	uint8_t major = ctx.dd.bcdDevice >> 8;
 	uint8_t minor = ctx.dd.bcdDevice & 0xff;
@@ -396,7 +392,7 @@ static const char *query_device_version(void)
 	return buf;
 }
 
-static const char *query_serial_number(void)
+static const char *get_serial_number(void)
 {
 	int err;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
@@ -412,7 +408,7 @@ static const char *query_serial_number(void)
 	return buf;
 }
 
-static const char *query_usb_version(void)
+static const char *get_usb_version(void)
 {
 	uint8_t major = ctx.dd.bcdUSB >> 8;
 	uint8_t minor = ctx.dd.bcdUSB & 0xff;
@@ -422,7 +418,7 @@ static const char *query_usb_version(void)
 	return buf;
 }
 
-static const char *query_bus_number(void)
+static const char *get_bus_number(void)
 {
 	uint8_t bus = libusb_get_bus_number(ctx.dev);
 	static char buf[digitsof(bus) + 1];
@@ -431,7 +427,7 @@ static const char *query_bus_number(void)
 	return buf;
 }
 
-static const char *query_port_path(void)
+static const char *get_port_path(void)
 {
 	int depth;
 	unsigned int idx;
@@ -451,7 +447,7 @@ static const char *query_port_path(void)
 	return buf;
 }
 
-static const char *query_device_address(void)
+static const char *get_device_address(void)
 {
 	uint8_t addr = libusb_get_device_address(ctx.dev);
 	static char buf[digitsof(addr) + 1];
@@ -460,7 +456,7 @@ static const char *query_device_address(void)
 	return buf;
 }
 
-static const char *query_device_speed(void)
+static const char *get_device_speed(void)
 {
 	switch (libusb_get_device_speed(ctx.dev)) {
 	case LIBUSB_SPEED_LOW:
@@ -482,19 +478,19 @@ static const char *query_device_speed(void)
 
 void dev_stat(struct dev_stat *st)
 {
-	st->vendor_id = query_vendor_id();
-	st->manufacturer = query_manufacturer();
+	st->vendor_id = get_vendor_id();
+	st->manufacturer = get_manufacturer();
 
-	st->product_id = query_product_id();
-	st->product = query_product();
+	st->product_id = get_product_id();
+	st->product = get_product();
 
-	st->device_version = query_device_version();
-	st->serial_number = query_serial_number();
-	st->usb_version = query_usb_version();
+	st->device_version = get_device_version();
+	st->serial_number = get_serial_number();
+	st->usb_version = get_usb_version();
 
-	st->bus_number = query_bus_number();
-	st->port_path = query_port_path();
+	st->bus_number = get_bus_number();
+	st->port_path = get_port_path();
 
-	st->device_address = query_device_address();
-	st->device_speed = query_device_speed();
+	st->device_address = get_device_address();
+	st->device_speed = get_device_speed();
 }
