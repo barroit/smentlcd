@@ -10,6 +10,7 @@
 #include <string.h>
 #include <systemd/sd-event.h>
 
+#include "calc.h"
 #include "log.h"
 
 struct event_ctx {
@@ -76,10 +77,11 @@ static int timer_cb(sd_event_source *src, uint64_t usec, void *userdata)
 int event_timer_add(void *__src, uint64_t msec, int (*cb)(void))
 {
 	int err;
+	uint64_t usec = mult_or_die(UINT64_C(1000), msec);
 	struct sd_event_source *src;
 
 	err = sd_event_add_time_relative(ctx.loop, &src, CLOCK_MONOTONIC,
-					 msec * 1000, 1, timer_cb, cb);
+					 usec, 1, timer_cb, cb);
 	if (err < 0) {
 		error_errno2(-err, "can't schedule event");
 		return -1;
@@ -93,6 +95,8 @@ int event_timer_advance(void *__src, uint64_t msec)
 {
 	int err;
 	uint64_t prev;
+	uint64_t next;
+	uint64_t usec = mult_or_die(UINT64_C(1000), msec);
 	struct sd_event_source *src = *(struct sd_event_source **)__src;
 
 	err = sd_event_source_get_time(src, &prev);
@@ -101,7 +105,8 @@ int event_timer_advance(void *__src, uint64_t msec)
 		return -1;
 	}
 
-	err = sd_event_source_set_time(src, prev + msec * 1000);
+	next = add_or_die(prev, usec);
+	err = sd_event_source_set_time(src, next);
 	if (err < 0) {
 		error_errno2(-err, "can't reschedule timer");
 		return -1;

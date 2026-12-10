@@ -7,27 +7,26 @@
 #define PACKET_H
 
 #include <stddef.h>
+#include <stdint.h>
 
-#define PACKET_HEADER_SIZE 512U
-#define PACKET_PAYLOAD_MAX 65535U
-
-struct image;
-struct libdeflate_compressor;
-struct playback;
+#define PACKET_HEADER_SIZE      512
+#define PACKET_PAYLOAD_SIZE_MAX UINT16_MAX
+#define PACKET_SIZE_MAX (PACKET_HEADER_SIZE + PACKET_PAYLOAD_SIZE_MAX)
 
 struct packet {
-	int fd;
-	void *buf;
+	uint8_t *buf;
+	size_t len;
 	size_t nalloc;
-
-	struct playback *playback;
-	struct libdeflate_compressor *compressor;
 };
 
-void packet_alloc_buffer(struct packet *packet, struct image *image);
+void packet_encode(struct packet *packet, const uint8_t *src, size_t size,
+		   size_t count);
 
-void packet_compress_image(struct packet *packet, struct image *image);
+void packet_free(struct packet *packet);
 
-void packet_populate_header(struct packet *packet);
+static inline size_t packet_size(const uint8_t *buf)
+{
+	return PACKET_HEADER_SIZE + (buf[0x002] | ((size_t)buf[0x003] << 8));
+}
 
 #endif /* PACKET_H */

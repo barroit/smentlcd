@@ -27,28 +27,28 @@ config IPC_REQ_TIMEOUT
 	default 39393939
 
 choice
-	prompt "Image compression level"
-	default IMAGE_COMPRESS_MEDIUM
+	prompt "Packet compression level"
+	default PACKET_COMPRESS_MEDIUM
 
-config IMAGE_COMPRESS_LOW
+config PACKET_COMPRESS_LOW
 	bool "Low"
 
-config IMAGE_COMPRESS_MEDIUM
+config PACKET_COMPRESS_MEDIUM
 	bool "Medium"
 
-config IMAGE_COMPRESS_HIGH
+config PACKET_COMPRESS_HIGH
 	bool "High"
 
-config IMAGE_COMPRESS_MAX
+config PACKET_COMPRESS_MAX
 	bool "Maximum"
 
 endchoice
 
-config IMAGE_COMPRESS_LEVEL
+config PACKET_COMPRESS_LEVEL
 	int
-	default 1 if IMAGE_COMPRESS_LOW
-	default 6 if IMAGE_COMPRESS_MEDIUM
-	default 9 if IMAGE_COMPRESS_HIGH
-	default 12 if IMAGE_COMPRESS_MAX
+	default 1 if PACKET_COMPRESS_LOW
+	default 6 if PACKET_COMPRESS_MEDIUM
+	default 9 if PACKET_COMPRESS_HIGH
+	default 12 if PACKET_COMPRESS_MAX
 
 endmenu # Runtime defaults

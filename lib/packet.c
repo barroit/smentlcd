@@ -1,133 +1,102 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
+ *
+ * Header Format
+ * =============
+ *
+ * 0x00
+ *	Update mode.
+ *
+ *	0x11
+ *		Full replacement.
+ *
+ *	0x18
+ *		Partial update. Zero pixels retain existing content; non-zero
+ *		pixels overwrite it.
+ *
+ * 0x01
+ *	Unknown; always 0x0f.
+ *
+ * 0x02..0x03
+ *	Raw DEFLATE payload size in bytes (16-bit little-endian), excluding the
+ *	512-byte header. Compressed with fixed Huffman coding.
+ *
+ * 0x0c..0x0f
+ *	Unknown; observed values vary by update mode.
+ *
+ *	Full replacement
+ *		0x00 0x3f 0x01 0xef
+ *
+ *	Partial update
+ *		0x00 0x00 0x00 0x0f
+ *
+ * All other header bytes are 0x00.
  */
 
 #include "packet.h"
 
-#include <fcntl.h>
 #include <string.h>
 #include <sys/mman.h>
-#include <unistd.h>
 
-#include "atexit.h"
-#include "compiler.h"
 #include "libdeflate.h"
-#include "image.h"
 #include "log.h"
-#include "playback.h"
-#include "rio.h"
 #include "xalloc.h"
 
-#define SHM_NAME "/smentlcd_packet"
+/*
+ * Shorten these goddamn names.
+ */
+#define __compressor libdeflate_compressor
+#define __alloc_comp libdeflate_alloc_compressor
+#define __free_comp  libdeflate_free_compressor
+#define __compress   libdeflate_deflate_compress
 
-static void drop_shm(void)
+void packet_encode(struct packet *packet, const uint8_t *src, size_t size,
+		   size_t count)
 {
-	shm_unlink(SHM_NAME);
-}
+	size_t nalloc = PACKET_SIZE_MAX * count;
+	uint8_t *__buf = xmmap(NULL, nalloc, PROT_READ | PROT_WRITE,
+			       MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	struct __compressor *comp = __alloc_comp(CONFIG_PACKET_COMPRESS_LEVEL);
 
-static void packet_open_shm(struct packet *packet, size_t count)
-{
-	int err;
+	uint8_t *buf;
+	size_t idx;
 
-	packet->nalloc = cc_offsetof(struct playback, frames) +
-			 sizeof(struct frame) * count;
+	if (!comp)
+		die("libdeflate_alloc_compressor() failed");
 
-	atexit_push(drop_shm);
-	packet->fd = shm_open(SHM_NAME, O_CREAT | O_EXCL | O_RDWR,
-			      S_IRUSR | S_IWUSR);
-	if (packet->fd == -1)
-		die_errno("can't create %s", SHM_NAME);
+	for (idx = 0, buf = __buf; idx < count; idx++) {
+		uint8_t *payload = &buf[PACKET_HEADER_SIZE];
+		size_t len = __compress(comp, src, size, payload,
+					PACKET_PAYLOAD_SIZE_MAX);
 
-	err = rftruncate(packet->fd, packet->nalloc);
-	if (err)
-		die_errno("can't set size for %s", SHM_NAME);
-}
+		if (!len)
+			die("frame %zu is too large (max %" PRIuMAX " bytes)",
+			    idx + 1, (uintmax_t)PACKET_PAYLOAD_SIZE_MAX);
 
-void packet_alloc_buffer(struct packet *packet, struct image *image)
-{
-	packet_open_shm(packet, image->count);
-	packet->buf = xmmap(NULL, packet->nalloc, PROT_READ | PROT_WRITE,
-			    MAP_SHARED, packet->fd, 0);
+		memset(buf, 0, PACKET_HEADER_SIZE);
 
-	packet->playback = packet->buf;
-	packet->playback->count = image->count;
-}
+		buf[0x00] = 0x11;
+		buf[0x01] = 0x0f;
+		buf[0x02] = len & 0xff;
+		buf[0x03] = len >> 8;
+		buf[0x0c] = 0x00;
+		buf[0x0d] = 0x3f;
+		buf[0x0e] = 0x01;
+		buf[0x0f] = 0xef;
 
-static void alloc_compressor(struct packet *packet)
-{
-	packet->compressor = libdeflate_alloc_compressor(
-		CONFIG_IMAGE_COMPRESS_LEVEL);
-	if (!packet->compressor)
-		die("can't allocate libdeflate compressor");
-}
-
-void packet_compress_image(struct packet *packet, struct image *image)
-{
-	size_t size;
-	unsigned int idx;
-
-	alloc_compressor(packet);
-	size = image_frame_size(image);
-	for (idx = 0; idx < packet->playback->count; idx++) {
-		size_t nw;
-		struct frame *frame;
-		uint8_t *out;
-
-		frame = &packet->playback->frames[idx];
-		out = &frame->buf[PACKET_HEADER_SIZE];
-		nw = libdeflate_deflate_compress(packet->compressor,
-						 &image->buf[size * idx], size,
-						 out, PACKET_PAYLOAD_MAX);
-		if (!nw)
-			die("frame at %u exceeds %u bytes", idx,
-			    PACKET_PAYLOAD_MAX);
-
-		frame->size = nw + PACKET_HEADER_SIZE;
-		frame->delay = image->delays[idx];
+		buf += PACKET_HEADER_SIZE + len;
+		src += size;
 	}
+
+	packet->buf = __buf;
+	packet->len = buf - __buf;
+	packet->nalloc = nalloc;
+
+	__free_comp(comp);
 }
 
-void packet_populate_header(struct packet *packet)
+void packet_free(struct packet *packet)
 {
-	unsigned int idx;
-
-	for (idx = 0; idx < packet->playback->count; idx++) {
-		struct frame *frame;
-		uint8_t *header;
-		size_t size;
-
-		frame = &packet->playback->frames[idx];
-		header = frame->buf;
-		size = frame->size - PACKET_HEADER_SIZE;
-
-		/*
-		 * Reserved bytes and padding must be zero.
-		 */
-		memset(header, 0, PACKET_HEADER_SIZE);
-
-		/*
-		 * Update mode, full framebuffer replacement.
-		 */
-		header[0x000] = 0x11;
-
-		/*
-		 * Required protocol tag.
-		 */
-		header[0x001] = 0x0f;
-
-		/*
-		 * Raw DEFLATE payload size, little-endian.
-		 */
-		header[0x002] = size & 0xff;
-		header[0x003] = size >> 8;
-
-		/*
-		 * Fixed full-update parameters.
-		 */
-		header[0x00c] = 0x00;
-		header[0x00d] = 0x3f;
-		header[0x00e] = 0x01;
-		header[0x00f] = 0xef;
-	}
+	munmap(packet->buf, packet->nalloc);
 }
