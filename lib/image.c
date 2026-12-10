@@ -7,54 +7,56 @@
 
 #include <ctype.h>
 #include <fcntl.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "cpp.h"
 #include "log.h"
 #include "stb_image.h"
 #include "strutil.h"
 #include "xalloc.h"
 
-#define stbi_load     stbi_load_from_memory
-#define stbi_load_gif stbi_load_gif_from_memory
-
-static enum image_type match_image_type_nocase(const char *suffix)
+static enum image_type match_image_type(const char *suffix)
 {
-	unsigned int table_idx;
-	const char *table[] = {
+	unsigned int idx_suffix;
+	const char *suffixes[] = {
 		"png",
 		"jpeg",
 		"jpg",
 		"gif",
 	};
-	enum image_type map[] = {
+	enum image_type types[] = {
 		IMAGE_PNG,
 		IMAGE_JPEG,
 		IMAGE_JPEG,
 		IMAGE_GIF,
 	};
 
-	for (table_idx = 0; table_idx < sizeof_array(table); table_idx++) {
-		unsigned int idx;
+	for (idx_suffix = 0; idx_suffix < sizeof_array(suffixes);
+	     idx_suffix++) {
+		unsigned int idx_char;
 		size_t len;
 
-		len = strlen(table[table_idx]);
-		for (idx = 0; idx < len; idx++) {
-			if (tolower(suffix[idx]) != table[table_idx][idx])
+		len = strlen(suffixes[idx_suffix]);
+		for (idx_char = 0; idx_char < len; idx_char++) {
+			char c = tolower(suffix[idx_char]);
+
+			if (c != suffixes[idx_suffix][idx_char])
 				goto next;
 		}
 
-		if (!suffix[idx])
-			return map[table_idx];
+		if (!suffix[idx_char])
+			return types[idx_suffix];
 next:
 	}
 
 	return IMAGE_UNKNOWN;
 }
 
-static enum image_type resolve_type_nocase(const char *filename)
+static enum image_type parse_image_type(const char *filename)
 {
 	const char *suffix;
 
@@ -62,100 +64,18 @@ static enum image_type resolve_type_nocase(const char *filename)
 	if (suffix) {
 		enum image_type type;
 
-		type = match_image_type_nocase(suffix);
+		type = match_image_type(suffix);
 		if (type != IMAGE_UNKNOWN)
 			return type;
 	}
 
-	die("unable to probe image type for %s", filename);
+	die("can't recognize format of %s", filename);
 }
 
-static void load_single_frame(struct image *image, void *buf, size_t size)
-{
-	int __channels;
-	static unsigned int delays[] = {
-		maxof(typeof(*delays)),
-	};
-
-	image->buf = stbi_load_from_memory(buf, size, (int *)&image->width,
-					   (int *)&image->height, &__channels,
-					   STBI_rgb);
-	image->count = 1;
-	image->delays = delays;
-}
-
-static void load_multi_frame(struct image *image, void *buf, size_t size)
-{
-	int __channels;
-	int *__delays = NULL;
-
-	image->buf = stbi_load_gif_from_memory(buf, size, &__delays,
-					       (int *)&image->width,
-					       (int *)&image->height,
-					       (int *)&image->count,
-					       &__channels, STBI_rgb);
-	image->delays = (unsigned int *)__delays;
-}
-
-void image_load(struct image *image, const char *filename)
-{
-	int err;
-	int fd;
-	struct stat st;
-	void *buf;
-
-	if (image->type == IMAGE_UNKNOWN)
-		image->type = resolve_type_nocase(filename);
-
-	fd = open(filename, O_RDONLY);
-	if (fd == -1)
-		die_errno("can't open image %s", filename);
-
-	err = fstat(fd, &st);
-	if (err)
-		die_errno("can't stat image %s", filename);
-
-	if (!S_ISREG(st.st_mode))
-		die("image %s is not regular file", filename);
-
-	if (st.st_size > maxof(int))
-		die("image %s exceeds %u bytes", filename,
-		    (unsigned int)maxof(int));
-
-	buf = xmmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
-	switch (image->type) {
-	case IMAGE_PNG:
-	case IMAGE_JPEG:
-		load_single_frame(image, buf, st.st_size);
-		break;
-	case IMAGE_GIF:
-		load_multi_frame(image, buf, st.st_size);
-	}
-
-	if (!image->buf)
-		die_stbi("can't process image");
-
-	if (image->width != 640 || image->height != 150)
-		die("image pixels must be 640 x 150");
-
-	image->channels = STBI_rgb;
-
-	close(fd);
-	munmap(buf, st.st_size);
-}
-
-void image_release(struct image *image)
-{
-	stbi_image_free(image->buf);
-
-	if (image->type == IMAGE_GIF)
-		stbi_image_free(image->delays);
-}
-
-void image_rgb888_to_bgr565(struct image *image)
+static void to_bgr565(struct image *image)
 {
 	size_t idx;
-	size_t pixels = image->width * image->height * image->count;
+	size_t pixels = IMAGE_PIXELS * image->count;
 	uint8_t *src = image->buf;
 	uint8_t *dst = image->buf;
 
@@ -175,6 +95,119 @@ void image_rgb888_to_bgr565(struct image *image)
 		src += 3;
 		dst += 2;
 	}
+}
 
-	image->channels = 2;
+static int load_sample(struct image *image, const void *src, size_t size)
+{
+	int width;
+	int height;
+	int __channels;
+
+	static size_t delays[] = {
+		39393939,
+	};
+
+	image->buf = stbi_load_from_memory(src, size, &width, &height,
+					   &__channels, STBI_rgb);
+	if (!image->buf)
+		return -1;
+	if (width != IMAGE_WIDTH || height != IMAGE_HEIGHT)
+		return -2;
+
+	image->count = 1;
+	image->delays = delays;
+
+	to_bgr565(image);
+	return 0;
+}
+
+static int load_samples(struct image *image, const void *src, size_t size)
+{
+	int width;
+	int height;
+	int count;
+	int __channels;
+
+	int *delays;
+	int idx;
+
+	image->buf = stbi_load_gif_from_memory(src, size, &delays, &width,
+					       &height, &count, &__channels,
+					       STBI_rgb);
+	if (!image->buf)
+		return -1;
+	if (width != IMAGE_WIDTH || height != IMAGE_HEIGHT)
+		return -2;
+
+	image->count = count;
+	image->delays = xmalloc(sizeof(*image->delays) * count);
+
+	for (idx = 0; idx < count; idx++)
+		image->delays[idx] = delays[idx];
+
+	to_bgr565(image);
+	stbi_image_free(delays);
+	return 0;
+}
+
+void image_load(struct image *image, const char *filename)
+{
+	int err;
+	int fd;
+	struct stat st;
+	void *buf;
+
+	if (image->type == IMAGE_UNKNOWN)
+		image->type = parse_image_type(filename);
+
+	fd = open(filename, O_RDONLY);
+	if (fd == -1)
+		die_errno("can't open %s", filename);
+
+	err = fstat(fd, &st);
+	if (err)
+		die_errno("can't read info for %s", filename);
+
+	if (S_ISDIR(st.st_mode))
+		die("%s is a directory, not an image file", filename);
+
+	if (!S_ISREG(st.st_mode))
+		die("%s is not a valid image file", filename);
+
+	if (!st.st_size)
+		die("%s is empty", filename);
+
+	if (st.st_size > maxof(int))
+		die("%s is too large (max %" PRIuMAX " MiB)", filename,
+		    (maxof(int) + 1) >> 20);
+
+	buf = xmmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+
+	switch (image->type) {
+	case IMAGE_PNG:
+	case IMAGE_JPEG:
+		err = load_sample(image, buf, st.st_size);
+		break;
+	case IMAGE_GIF:
+		err = load_samples(image, buf, st.st_size);
+	}
+
+	switch (err) {
+	case -1:
+		die_stbi("can't load %s", filename);
+	case -2:
+		die("%s must be " STRINGIFY(IMAGE_WIDTH) "x"
+		    STRINGIFY(IMAGE_HEIGHT) " pixels", filename);
+	}
+
+	close(fd);
+	munmap(buf, st.st_size);
+}
+
+void image_free(struct image *image)
+{
+	stbi_image_free(image->buf);
+
+	if (image->type == IMAGE_GIF)
+		free(image->delays);
 }

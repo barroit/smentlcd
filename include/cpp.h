@@ -60,6 +60,13 @@
 #define __CONCAT(a, b) a ## b
 
 /**
+ * macro STRINGIFY - Expand an argument and turn it into a string literal.
+ * @x: Argument to stringify.
+ */
+#define STRINGIFY(x)   __STRINGIFY(x)
+#define __STRINGIFY(x) #x
+
+/**
  * macro IS_ENABLED - Test whether a Kconfig option is enabled.
  * @x: Kconfig option to check.
  *

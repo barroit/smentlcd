@@ -9,6 +9,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define IMAGE_WIDTH  640
+#define IMAGE_HEIGHT 150
+#define IMAGE_PIXELS (IMAGE_WIDTH * IMAGE_HEIGHT)
+#define IMAGE_SAMPLE_SIZE (IMAGE_PIXELS * 2)
+
 enum image_type {
 	IMAGE_UNKNOWN,
 	IMAGE_PNG,
@@ -20,23 +25,12 @@ struct image {
 	enum image_type type;
 	uint8_t *buf;
 
-	unsigned int width;
-	unsigned int height;
-	unsigned int channels;
-
-	unsigned int count;
-	unsigned int *delays;
+	size_t count;
+	size_t *delays;
 };
 
 void image_load(struct image *image, const char *filename);
 
-void image_release(struct image *image);
-
-static inline size_t image_frame_size(struct image *image)
-{
-	return image->width * image->height * image->channels;
-}
-
-void image_rgb888_to_bgr565(struct image *image);
+void image_free(struct image *image);
 
 #endif /* IMAGE_H */
