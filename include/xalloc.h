@@ -60,8 +60,7 @@
  *
  * Return: Pointer to the resized memory.
  */
-#define xreallocarray(ptr, nmemb, size) \
-	__xalloc(reallocarray, ptr, nmemb, size)
+#define xreallocarray(ptr, nmemb, size) __xalloc(reallocarray, ptr, nmemb, size)
 
 /**
  * macro xstrdup - Duplicate a string or terminate on failure.

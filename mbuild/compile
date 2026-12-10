@@ -22,6 +22,8 @@ obj-lib_daemon += build/lib/device.o \
 		  build/lib/playback.o
 
 ifeq ($(SERVICE),systemd)
+  obj-lib += build/systemd/xsystemd.o
+
   obj-lib_ctl += build/lib/stbi.o \
 		 build/systemd/ipc_ctl.o
 

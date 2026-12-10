@@ -6,13 +6,15 @@
 #ifndef IPC_H
 #define IPC_H
 
-#define IPC_INTERFACE_NAME "sh.barroit." BUILD_REPO_NAME
+#define IPC_INTERFACE "sh.barroit." BUILD_REPO_NAME
 
 struct dev_stat;
+struct playback_frames;
 
 enum ipc_request_type {
-	IPC_REQ_FRAME,
+	IPC_REQ_PLAY,
 	IPC_REQ_STAT,
+
 	__IPC_REQ_MAX,
 };
 
@@ -20,13 +22,14 @@ enum ipc_response_type {
 	IPC_RES_SUCCESS,
 	IPC_RES_ERROR,
 	IPC_RES_STAT,
+
+	__IPC_RES_MAX,
 };
 
 struct ipc_request {
 	enum ipc_request_type type;
-	const char *method;
 	union {
-		int fd;
+		const struct playback_frames *frames;
 	};
 };
 
@@ -38,16 +41,12 @@ struct ipc_response {
 	};
 };
 
-void ipc_init_d(void);
+void ipc_listen(void (*handler)(const struct ipc_request *req,
+				struct ipc_response *res));
 
-void ipc_listen_d(void);
+void ipc_connect(void);
 
-void ipc_init_c(void);
-
-void ipc_push_req(enum ipc_request_type type, ...);
-
-void ipc_send_all(void);
-
-void ipc_wait_all(void);
+void ipc_call(const struct ipc_request *req,
+	      void (*cb)(const struct ipc_response *res));
 
 #endif /* IPC_H */
