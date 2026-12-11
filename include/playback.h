@@ -17,12 +17,14 @@ struct playback_frames {
 	const size_t *delays;
 };
 
-void playback_cleanup(void);
+void playback_snapshot(const struct playback_frames *frames);
 
-int playback_snapshot(const struct playback_frames *frames);
+void playback_start(void);
 
-int playback_sched_loop(void);
+void playback_pause(void);
 
-void playback_stop(void);
+void playback_resume(void);
+
+void playback_reset(void);
 
 #endif /* PLAYBACK_H */

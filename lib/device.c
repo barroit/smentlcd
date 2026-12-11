@@ -17,7 +17,7 @@
 #include "libusb.h"
 #include "list.h"
 #include "log.h"
-#include "playback.h"
+#include "packet.h"
 #include "xalloc.h"
 
 #define USB_PORT_DEPTH 7
@@ -27,7 +27,7 @@
 #define DEV_CLOSING (1 << 2)
 
 struct transfer {
-	uint8_t (*buf)[sizeof(((struct frame *)0)->buf)];
+	uint8_t (*buf)[PACKET_SIZE_MAX];
 	uint32_t used;
 };
 

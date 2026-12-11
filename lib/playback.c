@@ -8,101 +8,131 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
-#include <sys/stat.h>
 
+#include "compiler.h"
 #include "device.h"
 #include "event.h"
 #include "log.h"
+#include "packet.h"
 #include "xalloc.h"
 
+#define PLAYBACK_LOADED  (1 << 0)
+#define PLAYBACK_RUNNING (1 << 1)
+
 struct playback_ctx {
-	struct playback *playback;
+	uint64_t state;
+
+	uint8_t *buf;
 	size_t nalloc;
 
-	unsigned int index;
+	uint8_t *frames;
+	size_t count;
+	size_t *delays;
+
+	uint8_t *frame;
+	size_t idx;
+
 	void *timer;
 };
 
 static struct playback_ctx ctx;
 
-void playback_cleanup(void)
+void playback_snapshot(const struct playback_frames *frames)
 {
-	if (ctx.playback)
-		munmap(ctx.playback, ctx.nalloc);
+	size_t delays_len = sizeof(*ctx.delays) * frames->count;
+	size_t frames_off = cc_align_up(delays_len, cc_alignof(max_align_t));
 
-	if (ctx.timer) {
-		event_timer_del(ctx.timer);
-		free(ctx.timer);
-	}
+	playback_reset();
 
-	ctx.playback = NULL;
-	ctx.timer = NULL;
-}
-
-int playback_snapshot(int fd)
-{
-	int err;
-	struct stat st;
-	void *ptr;
-	void *snapshot;
-
-	err = fstat(fd, &st);
-	if (err) {
-		error_errno("can't read shared memory object");
-		return -1;
-	}
-
-	ptr = mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
-	if (ptr == MAP_FAILED) {
-		error_errno("can't map shared memory object");
-		return -1;
-	}
-
-	snapshot = mmap(NULL, st.st_size, PROT_READ | PROT_WRITE,
+	ctx.nalloc = frames_off + frames->len;
+	ctx.buf = xmmap(NULL, ctx.nalloc, PROT_READ | PROT_WRITE,
 			MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-	if (snapshot == MAP_FAILED) {
-		error_errno("can't allocate playback snapshot");
-		munmap(ptr, st.st_size);
-		return -1;
-	}
+	ctx.delays = (size_t *)ctx.buf;
+	ctx.frames = &ctx.buf[frames_off];
+	ctx.count = frames->count;
 
-	memcpy(snapshot, ptr, st.st_size);
-	munmap(ptr, st.st_size);
+	ctx.frame = ctx.frames;
+	ctx.idx = 0;
 
-	ctx.playback = snapshot;
-	ctx.nalloc = st.st_size;
-	return 0;
+	memcpy(ctx.buf, frames->delays, delays_len);
+	memcpy(&ctx.buf[frames_off], frames->buf, frames->len);
+
+	ctx.state = PLAYBACK_LOADED;
 }
 
 static int loop_frame(void)
 {
 	int err;
-	struct frame *frame;
+	size_t len;
+	size_t delay;
 
-	if (!dev_enabled())
-		return -1;
+	if (!dev_enabled()) {
+		playback_pause();
+		return 0;
+	}
 
-	frame = &ctx.playback->frames[ctx.index];
-	err = dev_submit_frame(frame->buf, frame->size);
-	if (err < 0)
-		return -1;
-	else if (err)
-		warn("frame %u dropped due to transfer buffer slot exhaustion",
-		     ctx.index);
+	len = packet_size(ctx.frame);
+	delay = ctx.delays[ctx.idx];
 
-	ctx.index = (ctx.index + 1) % ctx.playback->count;
-	event_timer_advance(ctx.timer, frame->delay);
+	err = dev_submit_frame(ctx.frame, len);
+	if (err < 0) {
+		playback_pause();
+		return 0;
+	} else if (err) {
+		warn("frame %zu dropped due to transfer buffer slot exhaustion",
+		     ctx.idx);
+	}
+
+	ctx.idx++;
+	if (ctx.idx == ctx.count) {
+		ctx.idx = 0;
+		ctx.frame = ctx.frames;
+	} else {
+		ctx.frame += len;
+	}
+
+	event_timer_advance(ctx.timer, delay);
 	return 0;
 }
 
-int playback_sched_loop(void)
+void playback_start(void)
 {
-	int err;
-	void *timer = xmalloc(__event_source_nalloc);
+	if (ctx.state & PLAYBACK_LOADED) {
+		playback_pause();
 
-	ctx.index = 0;
-	event_timer_add(timer, 0, loop_frame);
+		ctx.idx = 0;
+		ctx.frame = ctx.frames;
 
-	ctx.timer = timer;
-	return 0;
+		playback_resume();
+	}
+}
+
+void playback_pause(void)
+{
+	if (ctx.state & PLAYBACK_RUNNING) {
+		event_timer_del(ctx.timer);
+		free(ctx.timer);
+
+		ctx.state &= ~PLAYBACK_RUNNING;
+	}
+}
+
+void playback_resume(void)
+{
+	if ((ctx.state & PLAYBACK_LOADED) && !(ctx.state & PLAYBACK_RUNNING)) {
+		ctx.timer = xmalloc(__event_source_nalloc);
+		event_timer_add(ctx.timer, 0, loop_frame);
+
+		ctx.state |= PLAYBACK_RUNNING;
+	}
+}
+
+void playback_reset(void)
+{
+	if (ctx.state & PLAYBACK_LOADED) {
+		playback_pause();
+
+		munmap(ctx.buf, ctx.nalloc);
+		ctx.state = 0;
+	}
 }
