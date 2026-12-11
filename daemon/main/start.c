@@ -14,8 +14,9 @@ const char *help_start = "start the daemon process";
 static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 {
 	if (!dev_enabled()) {
-		res->type = IPC_RES_ERROR;
-		res->error = "device unavailable";
+		res->type = IPC_RES_FAILURE;
+		res->failure.type = IPC_FAIL_ERROR;
+		res->failure.mesg = "device unavailable";
 		return;
 	}
 

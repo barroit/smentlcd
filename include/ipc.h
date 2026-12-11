@@ -20,10 +20,16 @@ enum ipc_request_type {
 
 enum ipc_response_type {
 	IPC_RES_SUCCESS,
-	IPC_RES_ERROR,
+	IPC_RES_FAILURE,
 	IPC_RES_STAT,
 
 	__IPC_RES_MAX,
+};
+
+enum ipc_failure_type {
+	IPC_FAIL_WARN,
+	IPC_FAIL_ERROR,
+	IPC_FAIL_FATAL,
 };
 
 struct ipc_request {
@@ -36,7 +42,10 @@ struct ipc_request {
 struct ipc_response {
 	enum ipc_response_type type;
 	union {
-		const char *error;
+		struct {
+			enum ipc_failure_type type;
+			const char *mesg;
+		} failure;
 		struct dev_stat *st;
 	};
 };

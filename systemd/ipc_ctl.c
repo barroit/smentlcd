@@ -119,34 +119,41 @@ static struct sd_json_variant *build_play_params(
 	return params;
 }
 
-static void parse_error(struct ipc_response *res, struct sd_json_variant *reply,
-			const char *failed)
+static void exit_failure(struct sd_json_variant *reply, const char *err_id)
 {
-	struct sd_json_variant *var;
-	const char *mesg = failed;
+	if (!strcmp(err_id, IPC_INTERFACE ".Failure")) {
+		struct sd_json_variant *type_var;
+		struct sd_json_variant *mesg_var;
+		uint64_t type;
+		const char *mesg;
 
-	/*
-	 * - Daemon error: reply is {"error": "device unavailable"}, so var
-	 *   gives us the message.
-	 * - Varlink error: reply can be NULL (no "parameters" field) or
-	 *   non-NULL without an "error" key (e.g. {} or {"parameter": ...}).
-	 */
-	var = sd_json_variant_by_key(reply, "error");
-	if (var)
-		mesg = sd_json_variant_string(var);
+		type_var = sd_json_variant_by_key(reply, "type");
+		type = sd_json_variant_unsigned(type_var);
 
-	res->type = IPC_RES_ERROR;
-	res->error = mesg;
+		mesg_var = sd_json_variant_by_key(reply, "message");
+		mesg = sd_json_variant_string(mesg_var);
+
+		switch (type) {
+		case IPC_FAIL_WARN:
+			warn("%s", mesg);
+			exit(0);
+		case IPC_FAIL_ERROR:
+			error("%s", mesg);
+			exit(128);
+		case IPC_FAIL_FATAL:
+			die("%s", mesg);
+		}
+	} else {
+		int err = sd_varlink_error_to_errno(err_id, reply);
+
+		die_errno2(-err, "IPC failed");
+	}
 }
 
-static void parse_stat(struct ipc_response *res, struct dev_stat *st,
-		       struct sd_json_variant *reply)
+static void parse_stat(struct sd_json_variant *reply, struct ipc_response *res,
+		       struct dev_stat *st)
 {
-	int ret;
-
-	ret = sd_json_dispatch(reply, stat_var_table, 0, st);
-	if (ret < 0)
-		die_errno2(-ret, "can't parse %s reply", methods[IPC_REQ_STAT]);
+	xsd_json_dispatch(reply, stat_var_table, 0, st);
 
 	res->type = IPC_RES_STAT;
 	res->st = st;
@@ -155,10 +162,9 @@ static void parse_stat(struct ipc_response *res, struct dev_stat *st,
 void ipc_call(const struct ipc_request *req,
 	      void (*cb)(const struct ipc_response *res))
 {
-	int ret;
 	struct sd_json_variant *params = NULL;
 	struct sd_json_variant *reply;
-	const char *failed;
+	const char *err_id;
 
 	struct dev_stat st = { 0 };
 	struct ipc_response res = { 0 };
@@ -169,24 +175,20 @@ void ipc_call(const struct ipc_request *req,
 		params = build_play_params(req->frames);
 	}
 
-	ret = sd_varlink_call(ctx.varlink, methods[req->type], params, &reply,
-			      &failed);
-	if (ret < 0)
-		die_errno2(-ret, "can't call method '%s'", methods[req->type]);
-
+	xsd_vl_call(ctx.varlink, methods[req->type], params, &reply, &err_id);
 	sd_json_variant_unref(params);
 
-	if (failed) {
-		parse_error(&res, reply, failed);
-	} else {
-		switch (req->type) {
-		case IPC_REQ_PLAY:
-			res.type = IPC_RES_SUCCESS;
-			break;
-		case IPC_REQ_STAT:
-			parse_stat(&res, &st, reply);
-		}
+	if (err_id)
+		exit_failure(reply, err_id);
+
+	switch (req->type) {
+	case IPC_REQ_PLAY:
+		res.type = IPC_RES_SUCCESS;
+		break;
+	case IPC_REQ_STAT:
+		parse_stat(reply, &res, &st);
 	}
 
-	cb(&res);
+	if (cb)
+		cb(&res);
 }

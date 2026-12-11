@@ -19,12 +19,6 @@ static const char *usage[] = {
 
 const char *help_play = "play the image";
 
-static void ipc_cb(const struct ipc_response *res)
-{
-	if (res->type == IPC_RES_ERROR)
-		die("%s", res->error);
-}
-
 int cmd_play(int argc, const char **argv)
 {
 	struct image image = {
@@ -62,7 +56,7 @@ int cmd_play(int argc, const char **argv)
 	frames.count = image.count;
 	frames.delays = image.delays;
 
-	ipc_call(&req, ipc_cb);
+	ipc_call(&req, NULL);
 
 	exit(0);
 }

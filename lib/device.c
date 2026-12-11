@@ -253,9 +253,8 @@ static void transfer_complete(struct libusb_transfer *transfer)
 		warn("frame transfer timed out");
 		break;
 	case LIBUSB_TRANSFER_STALL:
-		error("device state corrupted");
+		error("LCD endpoint stalled");
 		disable_device();
-		break;
 	}
 
 	buf = transfer->user_data;

@@ -8,18 +8,12 @@
 
 #include "device.h"
 #include "ipc.h"
-#include "log.h"
 
 const char *help_stat = "query device information";
 
 static void ipc_cb(const struct ipc_response *res)
 {
-	const struct dev_stat *st;
-
-	if (res->type == IPC_RES_ERROR)
-		die("%s", res->error);
-
-	st = res->st;
+	const struct dev_stat *st = res->st;
 
 	printf("Vendor ID: %s\n", st->vendor_id);
 	if (st->manufacturer)

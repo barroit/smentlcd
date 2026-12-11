@@ -24,7 +24,7 @@
 #define DEFINE_ERROR     static SD_VARLINK_DEFINE_ERROR
 #define DEFINE_INTERFACE static SD_VARLINK_DEFINE_INTERFACE
 
-#define DEFINE_FIELD SD_VARLINK_DEFINE_FIELD
+#define DEFINE_FIELD  SD_VARLINK_DEFINE_FIELD
 #define DEFINE_INPUT  SD_VARLINK_DEFINE_INPUT
 #define DEFINE_OUTPUT SD_VARLINK_DEFINE_OUTPUT
 
@@ -90,13 +90,14 @@ DEFINE_METHOD(Stat,
 	      DEFINE_OUTPUT(device_speed, SD_VARLINK_STRING,
 			    SD_VARLINK_NULLABLE));
 
-DEFINE_ERROR(Error,
-	     DEFINE_FIELD(error, SD_VARLINK_STRING, 0));
+DEFINE_ERROR(Failure,
+	     DEFINE_FIELD(type, SD_VARLINK_INT, 0),
+	     DEFINE_FIELD(message, SD_VARLINK_STRING, 0));
 
 DEFINE_INTERFACE(scheme, IPC_INTERFACE,
 		 &vl_method_Play,
 		 &vl_method_Stat,
-		 &vl_error_Error);
+		 &vl_error_Failure);
 
 static struct method methods[] = {
 	{ IPC_INTERFACE ".Play", method_play },
@@ -111,6 +112,21 @@ static const struct sd_json_dispatch_field play_var_table[] = {
 		      sd_json_dispatch_variant_noref),
 	{},
 };
+
+static int reply_failure(struct sd_varlink *link, enum ipc_failure_type type,
+			 const char *mesg)
+{
+	int ret;
+	struct sd_json_variant *params = NULL;
+
+	xsd_json_set_u64(&params, "type", type);
+	xsd_json_set_str(&params, "message", mesg);
+
+	ret = sd_varlink_error(link, IPC_INTERFACE ".Failure", params);
+
+	sd_json_variant_unref(params);
+	return ret;
+}
 
 static int reply_stat(struct sd_varlink *link, const struct dev_stat *st)
 {
@@ -138,26 +154,14 @@ static int reply_stat(struct sd_varlink *link, const struct dev_stat *st)
 	return ret;
 }
 
-static int reply_error(struct sd_varlink *link, const char *error)
-{
-	int ret;
-	struct sd_json_variant *params = NULL;
-
-	xsd_json_set_str(&params, "error", error);
-
-	ret = sd_varlink_error(link, IPC_INTERFACE ".Error", params);
-
-	sd_json_variant_unref(params);
-	return ret;
-}
-
 static int reply(struct sd_varlink *link, const struct ipc_response *res)
 {
 	switch (res->type) {
 	case IPC_RES_STAT:
 		return reply_stat(link, res->st);
-	case IPC_RES_ERROR:
-		return reply_error(link, res->error);
+	case IPC_RES_FAILURE:
+		return reply_failure(link, res->failure.type,
+				     res->failure.mesg);
 	default:
 		return sd_varlink_reply(link, NULL);
 	}
@@ -197,7 +201,7 @@ DECLARE_METHOD(play)
 
 	fd = sd_varlink_take_fd(link, 0);
 	if (fd < 0) {
-		error("missing frames file descriptor of "
+		error("missing frames file descriptor for "
 		      IPC_INTERFACE ".Play");
 		goto err_param;
 	}
@@ -206,8 +210,8 @@ DECLARE_METHOD(play)
 				    &__frames, &bad);
 	if (ret < 0) {
 		if (bad)
-			error_errno2(-ret, "can't parse " IPC_INTERFACE
-				     ".Play parameters '%s'", bad);
+			error_errno2(-ret, "bad field '%s' in "
+				     IPC_INTERFACE ".Play parameters", bad);
 		else
 			error_errno2(-ret, "invalid parameters for "
 				     IPC_INTERFACE ".Play");
@@ -234,7 +238,10 @@ DECLARE_METHOD(play)
 	return reply(link, &res);
 
 err_param:
-	return reply_error(link, "invalid 'play' parameters");
+	res.type = IPC_RES_FAILURE;
+	res.failure.type = IPC_FAIL_FATAL;
+	res.failure.mesg = "invalid parameters, check journalctl for details";
+	return reply(link, &res);
 }
 
 DECLARE_METHOD(stat)
