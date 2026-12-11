@@ -5,8 +5,10 @@
 
 #include "ipc.h"
 
-#include <assert.h>
-#include <systemd/sd-daemon.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <sys/mman.h>
 #include <systemd/sd-json.h>
 #include <systemd/sd-varlink.h>
 #include <unistd.h>
@@ -14,184 +16,262 @@
 #include "device.h"
 #include "event.h"
 #include "log.h"
+#include "playback.h"
+#include "xalloc.h"
+#include "xsystemd.h"
 
-void daemon_exec_req(struct ipc_request *req, struct ipc_response *res);
+#define DEFINE_METHOD    static SD_VARLINK_DEFINE_METHOD
+#define DEFINE_ERROR     static SD_VARLINK_DEFINE_ERROR
+#define DEFINE_INTERFACE static SD_VARLINK_DEFINE_INTERFACE
 
-#define DEFINE_METHOD_SCHEME static SD_VARLINK_DEFINE_METHOD
-#define DEFINE_OUTPUT_SCHEME SD_VARLINK_DEFINE_OUTPUT
+#define DEFINE_FIELD SD_VARLINK_DEFINE_FIELD
+#define DEFINE_INPUT  SD_VARLINK_DEFINE_INPUT
+#define DEFINE_OUTPUT SD_VARLINK_DEFINE_OUTPUT
 
-#define DEFINE_ERROR_SCHEME static SD_VARLINK_DEFINE_ERROR
-#define DEFINE_FIELD_SCHEME SD_VARLINK_DEFINE_FIELD
+#define INIT_PLAY_VAR(name, type, dispatch) {		\
+	#name,						\
+	type,						\
+	dispatch,					\
+	offsetof(struct __playback_frames, name),	\
+	SD_JSON_MANDATORY,				\
+}
 
-#define BUILD_PAIR_UNSIGNED   SD_JSON_BUILD_PAIR_UNSIGNED
-#define BUILD_PAIR_STRING     SD_JSON_BUILD_PAIR_STRING
-#define BUILD_PAIR_BYTE_ARRAY SD_JSON_BUILD_PAIR_BYTE_ARRAY
-
-#define DECLARE_METHOD(name)					\
-static int method_ ## name(sd_varlink *link,			\
-			   sd_json_variant *parameters,		\
-			   sd_varlink_method_flags_t flags,	\
+#define DECLARE_METHOD(name)						\
+static int method_ ## name(struct sd_varlink *link,			\
+			   struct sd_json_variant *parameters,		\
+			   enum sd_varlink_method_flags_t flags,	\
 			   void *userdata)
 
-DECLARE_METHOD(frame);
+DECLARE_METHOD(play);
 DECLARE_METHOD(stat);
+
+struct __playback_frames {
+	uint64_t len;
+	uint64_t count;
+	struct sd_json_variant *delays;
+};
 
 struct ipc_ctx {
 	struct sd_varlink_server *server;
+
+	void (*handler)(const struct ipc_request *req,
+			struct ipc_response *res);
 };
 
 static struct ipc_ctx ctx;
 
-struct method_map {
+struct method {
 	const char *name;
-	sd_varlink_method_t method;
+	sd_varlink_method_t cb;
 };
 
-DEFINE_METHOD_SCHEME(Frame);
+DEFINE_METHOD(Play,
+	      DEFINE_INPUT(len, SD_VARLINK_INT, 0),
+	      DEFINE_INPUT(count, SD_VARLINK_INT, 0),
+	      DEFINE_INPUT(delays, SD_VARLINK_INT, SD_VARLINK_ARRAY));
 
-DEFINE_METHOD_SCHEME(Stat,
-		     DEFINE_OUTPUT_SCHEME(vendor_id, SD_VARLINK_STRING, 0),
-		     DEFINE_OUTPUT_SCHEME(manufacturer, SD_VARLINK_STRING,
-					  SD_VARLINK_NULLABLE),
+DEFINE_METHOD(Stat,
+	      DEFINE_OUTPUT(vendor_id, SD_VARLINK_STRING, 0),
+	      DEFINE_OUTPUT(manufacturer, SD_VARLINK_STRING,
+			    SD_VARLINK_NULLABLE),
 
-		     DEFINE_OUTPUT_SCHEME(product_id, SD_VARLINK_STRING, 0),
-		     DEFINE_OUTPUT_SCHEME(product, SD_VARLINK_STRING,
-					  SD_VARLINK_NULLABLE),
+	      DEFINE_OUTPUT(product_id, SD_VARLINK_STRING, 0),
+	      DEFINE_OUTPUT(product, SD_VARLINK_STRING, SD_VARLINK_NULLABLE),
 
-		     DEFINE_OUTPUT_SCHEME(device_version, SD_VARLINK_STRING, 0),
-		     DEFINE_OUTPUT_SCHEME(serial_number, SD_VARLINK_STRING,
-					  SD_VARLINK_NULLABLE),
-		     DEFINE_OUTPUT_SCHEME(usb_version, SD_VARLINK_STRING, 0),
+	      DEFINE_OUTPUT(device_version, SD_VARLINK_STRING, 0),
+	      DEFINE_OUTPUT(serial_number, SD_VARLINK_STRING,
+			    SD_VARLINK_NULLABLE),
+	      DEFINE_OUTPUT(usb_version, SD_VARLINK_STRING, 0),
 
-		     DEFINE_OUTPUT_SCHEME(bus_number, SD_VARLINK_STRING, 0),
-		     DEFINE_OUTPUT_SCHEME(device_address, SD_VARLINK_STRING, 0),
+	      DEFINE_OUTPUT(bus_number, SD_VARLINK_STRING, 0),
+	      DEFINE_OUTPUT(port_path, SD_VARLINK_STRING, 0),
 
-		     DEFINE_OUTPUT_SCHEME(port_path, SD_VARLINK_STRING, 0),
-		     DEFINE_OUTPUT_SCHEME(device_speed, SD_VARLINK_STRING,
-					  SD_VARLINK_NULLABLE)
-);
+	      DEFINE_OUTPUT(device_address, SD_VARLINK_STRING, 0),
+	      DEFINE_OUTPUT(device_speed, SD_VARLINK_STRING,
+			    SD_VARLINK_NULLABLE));
 
-DEFINE_ERROR_SCHEME(Error,
-		    DEFINE_FIELD_SCHEME(error, SD_VARLINK_STRING, 0));
+DEFINE_ERROR(Error,
+	     DEFINE_FIELD(error, SD_VARLINK_STRING, 0));
 
-static SD_VARLINK_DEFINE_INTERFACE(scheme, IPC_INTERFACE_NAME,
-				   &vl_method_Frame,
-				   &vl_method_Stat,
-				   &vl_error_Error);
+DEFINE_INTERFACE(scheme, IPC_INTERFACE,
+		 &vl_method_Play,
+		 &vl_method_Stat,
+		 &vl_error_Error);
 
-static struct method_map methods[] = {
-	{ IPC_INTERFACE_NAME ".Frame", method_frame },
-	{ IPC_INTERFACE_NAME ".Stat",  method_stat  },
-	{ NULL, NULL },
+static struct method methods[] = {
+	{ IPC_INTERFACE ".Play", method_play },
+	{ IPC_INTERFACE ".Stat", method_stat },
+	{},
 };
 
-static int emit_stat_reply(sd_varlink *link, struct dev_stat *stat)
+static const struct sd_json_dispatch_field play_var_table[] = {
+	INIT_PLAY_VAR(len, SD_JSON_VARIANT_UNSIGNED, sd_json_dispatch_uint64),
+	INIT_PLAY_VAR(count, SD_JSON_VARIANT_UNSIGNED, sd_json_dispatch_uint64),
+	INIT_PLAY_VAR(delays, SD_JSON_VARIANT_ARRAY,
+		      sd_json_dispatch_variant_noref),
+	{},
+};
+
+static int reply_stat(struct sd_varlink *link, const struct dev_stat *st)
 {
-	return sd_varlink_replybo(link,
-	BUILD_PAIR_STRING("vendor_id", stat->vendor_id),
-	BUILD_PAIR_STRING("manufacturer", stat->manufacturer),
+	int ret;
+	struct sd_json_variant *params = NULL;
 
-	BUILD_PAIR_STRING("product_id", stat->product_id),
-	BUILD_PAIR_STRING("product", stat->product),
+	xsd_json_set_str(&params, "vendor_id", st->vendor_id);
+	xsd_json_set_str(&params, "manufacturer", st->manufacturer);
 
-	BUILD_PAIR_STRING("device_version", stat->device_version),
-	BUILD_PAIR_STRING("serial_number", stat->serial_number),
-	BUILD_PAIR_STRING("usb_version", stat->usb_version),
+	xsd_json_set_str(&params, "product_id", st->product_id);
+	xsd_json_set_str(&params, "product", st->product);
 
-	BUILD_PAIR_STRING("bus_number", stat->bus_number),
-	BUILD_PAIR_STRING("device_address", stat->device_address),
-	BUILD_PAIR_STRING("port_path", stat->port_path),
+	xsd_json_set_str(&params, "device_version", st->device_version);
+	xsd_json_set_str(&params, "serial_number", st->serial_number);
+	xsd_json_set_str(&params, "usb_version", st->usb_version);
 
-	BUILD_PAIR_STRING("device_speed", stat->device_speed));
+	xsd_json_set_str(&params, "bus_number", st->bus_number);
+	xsd_json_set_str(&params, "device_address", st->device_address);
+	xsd_json_set_str(&params, "port_path", st->port_path);
+	xsd_json_set_str(&params, "device_speed", st->device_speed);
+
+	ret = sd_varlink_reply(link, params);
+
+	sd_json_variant_unref(params);
+	return ret;
 }
 
-static int emit_error_reply(sd_varlink *link, const char *error)
+static int reply_error(struct sd_varlink *link, const char *error)
 {
-	return sd_varlink_errorbo(link, IPC_INTERFACE_NAME ".Error",
-				  SD_JSON_BUILD_PAIR_STRING("error", error));
+	int ret;
+	struct sd_json_variant *params = NULL;
+
+	xsd_json_set_str(&params, "error", error);
+
+	ret = sd_varlink_error(link, IPC_INTERFACE ".Error", params);
+
+	sd_json_variant_unref(params);
+	return ret;
 }
 
-static int emit_reply(sd_varlink *link, struct ipc_response *res)
+static int reply(struct sd_varlink *link, const struct ipc_response *res)
 {
 	switch (res->type) {
 	case IPC_RES_STAT:
-		return emit_stat_reply(link, res->st);
+		return reply_stat(link, res->st);
 	case IPC_RES_ERROR:
-		return emit_error_reply(link, res->error);
+		return reply_error(link, res->error);
 	default:
 		return sd_varlink_reply(link, NULL);
 	}
 }
 
-DECLARE_METHOD(frame)
+static size_t *parse_delays(struct sd_json_variant *var, size_t count)
 {
+	size_t idx;
+	size_t *delays;
+
+	delays = xmalloc(sizeof(*delays) * count);
+	for (idx = 0; idx < count; idx++) {
+		struct sd_json_variant *item = sd_json_variant_by_index(var,
+									idx);
+		delays[idx] = sd_json_variant_unsigned(item);
+	}
+
+	return delays;
+}
+
+DECLARE_METHOD(play)
+{
+	int ret;
+	const char *bad = NULL;
+	int fd;
+	uint8_t *buf;
+	size_t *delays;
+
+	struct __playback_frames __frames;
+	struct playback_frames frames;
+
 	struct ipc_request req = {
-		.type = IPC_REQ_FRAME,
+		.type = IPC_REQ_PLAY,
+		.frames = &frames,
 	};
 	struct ipc_response res = { 0 };
 
-	req.fd = sd_varlink_take_fd(link, 0);
-	if (req.fd < 0)
-		return emit_error_reply(link,
-					"can't receive frame file descriptor");
+	fd = sd_varlink_take_fd(link, 0);
+	if (fd < 0) {
+		error("missing frames file descriptor of "
+		      IPC_INTERFACE ".Play");
+		goto err_param;
+	}
+
+	ret = sd_json_dispatch_full(parameters, play_var_table, NULL, 0,
+				    &__frames, &bad);
+	if (ret < 0) {
+		if (bad)
+			error_errno2(-ret, "can't parse " IPC_INTERFACE
+				     ".Play parameters '%s'", bad);
+		else
+			error_errno2(-ret, "invalid parameters for "
+				     IPC_INTERFACE ".Play");
+
+		close(fd);
+		goto err_param;
+	}
+
+	buf = xmmap(NULL, __frames.len, PROT_READ, MAP_PRIVATE, fd, 0);
+	delays = parse_delays(__frames.delays, __frames.count);
+
+	frames.buf = buf;
+	frames.len = __frames.len;
+	frames.count = __frames.count;
+	frames.delays = delays;
 
 	record("running");
-	daemon_exec_req(&req, &res);
+	ctx.handler(&req, &res);
 
-	close(req.fd);
-	return emit_reply(link, &res);
+	close(fd);
+	free(delays);
+	munmap(buf, __frames.len);
+
+	return reply(link, &res);
+
+err_param:
+	return reply_error(link, "invalid 'play' parameters");
 }
 
 DECLARE_METHOD(stat)
 {
-	struct dev_stat stat;
+	struct dev_stat st;
 
 	struct ipc_request req = {
 		.type = IPC_REQ_STAT,
 	};
-	struct ipc_response res = { .st = &stat };
+	struct ipc_response res = {
+		.st = &st,
+	};
 
 	record("running");
-	daemon_exec_req(&req, &res);
+	ctx.handler(&req, &res);
 
-	return emit_reply(link, &res);
+	return reply(link, &res);
 }
 
-void ipc_init_d(void)
-{
-	int err;
-	struct method_map *entry;
-
-	err = sd_varlink_server_new(&ctx.server,
-				    SD_VARLINK_SERVER_ALLOW_FD_PASSING_INPUT);
-	if (err)
-		die_errno2(-err, "sd_varlink_server_new() failed");
-
-	err = sd_varlink_server_add_interface(ctx.server,
-					      &vl_interface_scheme);
-	if (err)
-		die_errno2(-err, "sd_varlink_server_add_interface() failed");
-
-	for (entry = methods; entry->name; entry++) {
-		err = sd_varlink_server_bind_method(ctx.server, entry->name,
-						    entry->method);
-		if (err)
-			die_errno2(-err,
-				   "sd_varlink_server_bind_method() failed");
-	}
-
-	err = sd_varlink_server_attach_event(ctx.server, __event_loop, 0);
-	if (err)
-		die_errno2(-err, "sd_varlink_server_attach_event() failed");
-}
-
-void ipc_listen_d(void)
+void ipc_listen(void (*handler)(const struct ipc_request *req,
+				struct ipc_response *res))
 {
 	int ret;
+	struct method *method;
 
-	ret = sd_varlink_server_listen_auto(ctx.server);
-	if (ret < 0)
-		die_errno2(-ret, "sd_varlink_server_listen_auto() failed");
-	else if (ret == 0)
-		die("no listening socket acquired");
+	xsd_vl_server_alloc(&ctx.server,
+			    SD_VARLINK_SERVER_ALLOW_FD_PASSING_INPUT);
+
+	xsd_vl_server_add_iface(ctx.server, &vl_interface_scheme);
+
+	ctx.handler = handler;
+	for (method = methods; method->name; method++) 
+		xsd_vl_server_bind_method(ctx.server, method->name, method->cb);
+
+	xsd_vl_server_attach_event(ctx.server, __event_loop, 0);
+
+	ret = xsd_vl_server_listen_auto(ctx.server);
+	if (ret == 0)
+		die("no socket provided (must be started via systemd)");
 }

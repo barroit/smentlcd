@@ -60,34 +60,24 @@ static const struct sd_json_dispatch_field stat_var_table[] = {
 
 void ipc_connect(void)
 {
-	int ret;
-	char *socket;
+	char *__name;
+	const char *name;
 
-	ret = sd_path_lookup(SD_PATH_USER_RUNTIME, "smentlcd.sock", &socket);
-	if (ret < 0)
-		die_errno2(-ret, "failed to resolve IPC socket path");
+	xsd_path_lookup(SD_PATH_USER_RUNTIME, "smentlcd.sock", &__name);
 
-	ret = sd_varlink_connect_address(&ctx.varlink, socket);
-	if (ret < 0)
-		die_errno2(-ret, "can't connect to daemon via socket %s",
-			   socket);
+	name = __name;
+	xsd_vl_connect_addr(&ctx.varlink, name);
 
-	ret = sd_varlink_set_allow_fd_passing_output(ctx.varlink, 1);
-	if (ret < 0)
-		die_errno2(-ret,
-			   "can't enable outgoing file descriptor passing");
+	xsd_vl_allow_fd_out(ctx.varlink, 1);
 
-	ret = sd_varlink_set_relative_timeout(ctx.varlink,
-					      CONFIG_IPC_REQ_TIMEOUT);
-	if (ret < 0)
-		die_errno2(-ret, "can't set IPC request timeout");
+	xsd_vl_set_timeout(ctx.varlink, CONFIG_IPC_REQ_TIMEOUT);
 
-	free(socket);
+	free(__name);
 }
 
 static void push_frames(const struct playback_frames *frames)
 {
-	int ret;
+	int err;
 	int fd;
 	void *buf;
 
@@ -95,8 +85,8 @@ static void push_frames(const struct playback_frames *frames)
 	if (fd == -1)
 		die_errno("can't create memfd");
 
-	ret = rftruncate(fd, frames->len);
-	if (ret != 0)
+	err = rftruncate(fd, frames->len);
+	if (err != 0)
 		die_errno("can't set memfd size");
 
 	buf = xmmap(NULL, frames->len, PROT_READ | PROT_WRITE, MAP_SHARED, fd,
@@ -104,10 +94,7 @@ static void push_frames(const struct playback_frames *frames)
 	memcpy(buf, frames->buf, frames->len);
 	munmap(buf, frames->len);
 
-	ret = sd_varlink_push_fd(ctx.varlink, fd);
-	if (ret < 0)
-		die_errno2(-ret, "can't send file descriptor for %s",
-			   methods[IPC_REQ_PLAY]);
+	xsd_vl_push_fd(ctx.varlink, fd);
 }
 
 static struct sd_json_variant *build_play_params(
@@ -120,12 +107,12 @@ static struct sd_json_variant *build_play_params(
 
 	items = xmalloc(sizeof(*items) * frames->count);
 	for (idx = 0; idx < frames->count; idx++)
-		xjson_alloc_u64(&items[idx], frames->delays[idx]);
-	xjson_alloc_arr(&delays, items, frames->count);
+		xsd_json_alloc_u64(&items[idx], frames->delays[idx]);
+	xsd_json_alloc_arr(&delays, items, frames->count);
 
-	xjson_set_u64(&params, "len", frames->len);
-	xjson_set_u64(&params, "count", frames->count);
-	xjson_set_var(&params, "delays", delays);
+	xsd_json_set_u64(&params, "len", frames->len);
+	xsd_json_set_u64(&params, "count", frames->count);
+	xsd_json_set_var(&params, "delays", delays);
 
 	sd_json_variant_unref_many(items, frames->count);
 	sd_json_variant_unref(delays);
@@ -185,7 +172,7 @@ void ipc_call(const struct ipc_request *req,
 	ret = sd_varlink_call(ctx.varlink, methods[req->type], params, &reply,
 			      &failed);
 	if (ret < 0)
-		die_errno2(-ret, "can't call method %s", methods[req->type]);
+		die_errno2(-ret, "can't call method '%s'", methods[req->type]);
 
 	sd_json_variant_unref(params);
 

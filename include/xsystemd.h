@@ -6,32 +6,73 @@
 #ifndef XSYSTEMD_H
 #define XSYSTEMD_H
 
-#include <systemd/sd-json.h>
+#include <stddef.h>
+#include <stdint.h>
 
-enum __xjson_symbol {
-	__xjson_set_u64,
-	__xjson_set_var,
+enum __xsd_symbol {
+	__xsd_json_set_u64,
+	__xsd_json_set_str,
+	__xsd_json_set_var,
+	__xsd_json_alloc_u64,
+	__xsd_json_alloc_arr,
 
-	__xjson_alloc_u64,
-	__xjson_alloc_arr,
+	__xsd_vl_server_alloc,
+	__xsd_vl_server_add_iface,
+	__xsd_vl_server_bind_method,
+	__xsd_vl_server_attach_event,
+	__xsd_vl_server_listen_auto,
+	__xsd_vl_push_fd,
+	__xsd_vl_set_timeout,
+	__xsd_vl_connect_addr,
+	__xsd_vl_allow_fd_out,
 
-	__XJSON_SYMBOL_MAX,
+	__xsd_path_lookup,
+
+	__XSD_SYMBOL_MAX,
 };
 
-#define xjson_set_u64(v, key, val) \
-	__xjson(json_set_u64, v, key, (uint64_t)(val))
+#define xsd_json_set_u64(v, key, val) \
+	__xsd(json_set_u64, v, key, (uint64_t)(val))
 
-#define xjson_set_var(v, key, val) __xjson(json_set_var, v, key, val)
+#define xsd_json_set_str(v, key, val) __xsd(json_set_str, v, key, val)
 
-#define xjson_alloc_u64(v, val) __xjson(json_alloc_u64, v, (uint64_t)(val))
+#define xsd_json_set_var(v, key, val) __xsd(json_set_var, v, key, val)
 
-#define xjson_alloc_arr(v, arr, n) __xjson(json_alloc_arr, v, arr, (size_t)(n))
+#define xsd_json_alloc_u64(v, val) __xsd(json_alloc_u64, v, (uint64_t)(val))
 
-#define __xjson(name, ...) \
-	__xjson_call(__FILE__, __LINE__, __func__, __x ## name, #name, \
-		     __VA_ARGS__)
+#define xsd_json_alloc_arr(v, arr, n) __xsd(json_alloc_arr, v, arr, (size_t)(n))
 
-int __xjson_call(const char *file, int line, const char *caller,
-		 enum __xjson_symbol symbol, const char *name, ...);
+#define xsd_vl_server_alloc(server, flags) \
+	__xsd(vl_server_alloc, server, (int64_t)(flags))
+
+#define xsd_vl_server_add_iface(server, iface) \
+	__xsd(vl_server_add_iface, server, iface)
+
+#define xsd_vl_server_bind_method(srv, method, cb) \
+	__xsd(vl_server_bind_method, srv, method, cb)
+
+#define xsd_vl_server_attach_event(srv, ev, prio) \
+	__xsd(vl_server_attach_event, srv, ev, (int64_t)(prio))
+
+#define xsd_vl_server_listen_auto(srv) __xsd(vl_server_listen_auto, srv)
+
+#define xsd_vl_push_fd(vl, fd) __xsd(vl_push_fd, vl, fd)
+
+#define xsd_vl_set_timeout(vl, timeout) \
+	__xsd(vl_set_timeout, vl, (uint64_t)(timeout))
+
+#define xsd_path_lookup(type, suffix, path) \
+	__xsd(path_lookup, (uint64_t)(type), suffix, path)
+
+#define xsd_vl_connect_addr(vl, addr) __xsd(vl_connect_addr, vl, addr)
+
+#define xsd_vl_allow_fd_out(vl, enable) __xsd(vl_allow_fd_out, vl, enable)
+
+#define __xsd(name, ...) \
+	__xsd_call(__FILE__, __LINE__, __func__, __xsd_ ## name, "sd_" #name, \
+		   __VA_ARGS__)
+
+int __xsd_call(const char *file, int line, const char *caller,
+	       enum __xsd_symbol symbol, const char *name, ...);
 
 #endif /* XSYSTEMD_H */
