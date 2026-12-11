@@ -19,12 +19,10 @@ struct playback_frames {
 
 void playback_snapshot(const struct playback_frames *frames);
 
-void playback_start(void);
+int playback_start(void);
 
-void playback_pause(void);
+int playback_pause(void);
 
-void playback_resume(void);
-
-void playback_reset(void);
+int playback_resume(void);
 
 #endif /* PLAYBACK_H */
