@@ -3,18 +3,53 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+#include <stdio.h>
 #include <stdlib.h>
 
+#include "device.h"
 #include "ipc.h"
+#include "log.h"
 
 const char *help_stat = "query device information";
 
+static void ipc_cb(const struct ipc_response *res)
+{
+	const struct dev_stat *st;
+
+	if (res->type == IPC_RES_ERROR)
+		die("%s", res->error);
+
+	st = res->st;
+
+	printf("Vendor ID: %s\n", st->vendor_id);
+	if (st->manufacturer)
+		printf("Manufacturer: %s\n", st->manufacturer);
+
+	printf("Product ID: %s\n", st->product_id);
+	if (st->product)
+		printf("Product: %s\n", st->product);
+
+	printf("Device Version: %s\n", st->device_version);
+	if (st->serial_number)
+		printf("Serial Number: %s\n", st->serial_number);
+	printf("USB Version: %s\n", st->usb_version);
+
+	printf("Bus Number: %s\n", st->bus_number);
+	printf("Port Path: %s\n", st->port_path);
+
+	printf("Device Address: %s\n", st->device_address);
+	if (st->device_speed)
+		printf("Device Speed: %s\n", st->device_speed);
+}
+
 int cmd_stat(int argc, const char **argv)
 {
-	ipc_init_c();
-	ipc_push_req(IPC_REQ_STAT);
-	ipc_send_all();
-	ipc_wait_all();
+	struct ipc_request req = {
+		.type = IPC_REQ_STAT,
+	};
+
+	ipc_connect();
+	ipc_call(&req, ipc_cb);
 
 	exit(0);
 }
