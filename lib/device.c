@@ -84,15 +84,10 @@ static int poll_libusb(void)
 
 static void add_fd_event(int fd, short events, void *userdata)
 {
-	int err;
 	struct fd_event *event = xmalloc(sizeof(*event) +
 					 __event_source_nalloc);
 
-	err = event_fd_add(event->src, fd, events, poll_libusb);
-	if (err) {
-		free(event);
-		return;
-	}
+	event_fd_add(event->src, fd, events, poll_libusb);
 
 	event->fd = fd;
 	list_add_tail(&event->list, &ctx.events);
@@ -157,12 +152,8 @@ static void claim_lcd_interface(void)
 
 static void close_device(void)
 {
-	int err;
-
 	if (ctx.transfer.used) {
-		err = event_defer(close_device);
-		if (err)
-			die("device cleanup can't be done");
+		event_defer(close_device);
 	} else {
 		libusb_close(ctx.dh);
 		ctx.state = 0;
@@ -199,12 +190,7 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 
 		ctx.state |= DEV_PLUGGED;
 
-		err = event_defer(claim_lcd_interface);
-		if (err) {
-			disable_device();
-			break;
-		}
-
+		event_defer(claim_lcd_interface);
 		record("device %" PRIx16 ":%" PRIx16 " plugged",
 		       ctx.dd.idVendor, ctx.dd.idProduct);
 
@@ -222,10 +208,7 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 		       ctx.dd.idVendor, ctx.dd.idProduct);
 
 		ctx.state = DEV_CLOSING;
-
-		err = event_defer(close_device);
-		if (err)
-			die("device cleanup can't be done");
+		event_defer(close_device);
 	}
 
 	return 0;

@@ -8,6 +8,7 @@
 #include <errno.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include <systemd/sd-event.h>
 #include <systemd/sd-json.h>
 #include <systemd/sd-path.h>
 #include <systemd/sd-varlink.h>
@@ -145,6 +146,79 @@ static int path_lookup(va_list ap)
 	return sd_path_lookup(type, suffix, path);
 }
 
+static int ev_default(va_list ap)
+{
+	struct sd_event **ev = va_arg(ap, struct sd_event **);
+
+	return sd_event_default(ev);
+}
+
+static int ev_loop(va_list ap)
+{
+	struct sd_event *ev = va_arg(ap, struct sd_event *);
+
+	return sd_event_loop(ev);
+}
+
+static int ev_add_defer(va_list ap)
+{
+	struct sd_event *ev = va_arg(ap, struct sd_event *);
+	struct sd_event_source **src = va_arg(ap, struct sd_event_source **);
+	sd_event_handler_t cb = va_arg(ap, sd_event_handler_t);
+	void *data = va_arg(ap, void *);
+
+	return sd_event_add_defer(ev, src, cb, data);
+}
+
+static int ev_add_timer(va_list ap)
+{
+	struct sd_event *ev = va_arg(ap, struct sd_event *);
+	struct sd_event_source **src = va_arg(ap, struct sd_event_source **);
+	clockid_t clk = va_arg(ap, clockid_t);
+	uint64_t usec = va_arg(ap, uint64_t);
+	uint64_t slack = va_arg(ap, uint64_t);
+	sd_event_time_handler_t cb = va_arg(ap, sd_event_time_handler_t);
+	void *data = va_arg(ap, void *);
+
+	return sd_event_add_time_relative(ev, src, clk, usec, slack, cb, data);
+}
+
+static int ev_add_io(va_list ap)
+{
+	struct sd_event *ev = va_arg(ap, struct sd_event *);
+	struct sd_event_source **src = va_arg(ap, struct sd_event_source **);
+	int fd = va_arg(ap, int);
+	uint32_t events = va_arg(ap, uint32_t);
+	sd_event_io_handler_t cb = va_arg(ap, sd_event_io_handler_t);
+	void *data = va_arg(ap, void *);
+
+	return sd_event_add_io(ev, src, fd, events, cb, data);
+}
+
+static int ev_src_set_enabled(va_list ap)
+{
+	struct sd_event_source *src = va_arg(ap, struct sd_event_source *);
+	int mode = va_arg(ap, int);
+
+	return sd_event_source_set_enabled(src, mode);
+}
+
+static int ev_src_get_time(va_list ap)
+{
+	struct sd_event_source *src = va_arg(ap, struct sd_event_source *);
+	uint64_t *usec = va_arg(ap, uint64_t *);
+
+	return sd_event_source_get_time(src, usec);
+}
+
+static int ev_src_set_time(va_list ap)
+{
+	struct sd_event_source *src = va_arg(ap, struct sd_event_source *);
+	uint64_t usec = va_arg(ap, uint64_t);
+
+	return sd_event_source_set_time(src, usec);
+}
+
 int __xsd_call(const char *file, int line, const char *caller,
 		 enum __xsd_symbol symbol, const char *name, ...)
 {
@@ -166,6 +240,15 @@ int __xsd_call(const char *file, int line, const char *caller,
 		[__xsd_vl_allow_fd_out]        = vl_allow_fd_out,
 
 		[__xsd_path_lookup] = path_lookup,
+
+		[__xsd_ev_default]         = ev_default,
+		[__xsd_ev_loop]            = ev_loop,
+		[__xsd_ev_add_defer]       = ev_add_defer,
+		[__xsd_ev_add_timer]       = ev_add_timer,
+		[__xsd_ev_add_io]          = ev_add_io,
+		[__xsd_ev_src_set_enabled] = ev_src_set_enabled,
+		[__xsd_ev_src_get_time]    = ev_src_get_time,
+		[__xsd_ev_src_set_time]    = ev_src_set_time,
 	};
 
 	int ret;

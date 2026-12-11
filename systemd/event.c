@@ -11,7 +11,7 @@
 #include <systemd/sd-event.h>
 
 #include "calc.h"
-#include "log.h"
+#include "xsystemd.h"
 
 struct event_ctx {
 	struct sd_event *loop;
@@ -25,22 +25,14 @@ void *__event_loop;
 
 void event_init(void)
 {
-	int err;
-
-	err = sd_event_default(&ctx.loop);
-	if (err < 0)
-		die_errno2(-err, "sd_event_default() failed");
+	xsd_ev_default(&ctx.loop);
 
 	__event_loop = ctx.loop;
 }
 
 void event_loop(void)
 {
-	int ret;
-
-	ret = sd_event_loop(ctx.loop);
-	if (ret < 0)
-		die_errno2(-ret, "sd_event_loop() failed");
+	xsd_ev_loop(ctx.loop);
 }
 
 static int defer_cb(sd_event_source *src, void *userdata)
@@ -53,18 +45,11 @@ static int defer_cb(sd_event_source *src, void *userdata)
 	return 0;
 }
 
-int event_defer(void (*cb)(void))
+void event_defer(void (*cb)(void))
 {
-	int err;
 	struct sd_event_source *src;
 
-	err = sd_event_add_defer(ctx.loop, &src, defer_cb, cb);
-	if (err < 0) {
-		error_errno2(-err, "can't schedule event");
-		return -1;
-	}
-
-	return 0;
+	xsd_ev_add_defer(ctx.loop, &src, defer_cb, cb);
 }
 
 static int timer_cb(sd_event_source *src, uint64_t usec, void *userdata)
@@ -74,51 +59,30 @@ static int timer_cb(sd_event_source *src, uint64_t usec, void *userdata)
 	return fn();
 }
 
-int event_timer_add(void *__src, uint64_t msec, int (*cb)(void))
+void event_timer_add(void *__src, uint64_t msec, int (*cb)(void))
 {
-	int err;
 	uint64_t usec = mult_or_die(UINT64_C(1000), msec);
 	struct sd_event_source *src;
 
-	err = sd_event_add_time_relative(ctx.loop, &src, CLOCK_MONOTONIC,
-					 usec, 1, timer_cb, cb);
-	if (err < 0) {
-		error_errno2(-err, "can't schedule event");
-		return -1;
-	}
+	xsd_ev_add_timer(ctx.loop, &src, CLOCK_MONOTONIC, usec, 1, timer_cb,
+			 cb);
 
 	memcpy(__src, &src, sizeof(src));
-	return 0;
 }
 
-int event_timer_advance(void *__src, uint64_t msec)
+void event_timer_advance(void *__src, uint64_t msec)
 {
-	int err;
 	uint64_t prev;
 	uint64_t next;
 	uint64_t usec = mult_or_die(UINT64_C(1000), msec);
 	struct sd_event_source *src = *(struct sd_event_source **)__src;
 
-	err = sd_event_source_get_time(src, &prev);
-	if (err < 0) {
-		error_errno2(-err, "can't retrieve previous delay from timer");
-		return -1;
-	}
+	xsd_ev_src_get_time(src, &prev);
 
 	next = add_or_die(prev, usec);
-	err = sd_event_source_set_time(src, next);
-	if (err < 0) {
-		error_errno2(-err, "can't reschedule timer");
-		return -1;
-	}
+	xsd_ev_src_set_time(src, next);
 
-	err = sd_event_source_set_enabled(src, SD_EVENT_ONESHOT);
-	if (err < 0) {
-		error_errno2(-err, "can't enable timer for next timeout");
-		return -1;
-	}
-
-	return 0;
+	xsd_ev_src_set_enabled(src, SD_EVENT_ONESHOT);
 }
 
 void event_timer_del(void *src)
@@ -133,9 +97,8 @@ static int io_cb(sd_event_source *src, int fd, uint32_t revents, void *userdata)
 	return fn();
 }
 
-int event_fd_add(void *__src, int fd, short events, int (*cb)(void))
+void event_fd_add(void *__src, int fd, short events, int (*cb)(void))
 {
-	int err;
 	struct sd_event_source *src;
 	uint32_t sd_events = 0;
 
@@ -145,14 +108,9 @@ int event_fd_add(void *__src, int fd, short events, int (*cb)(void))
 	if (events & POLLOUT)
 		sd_events |= EPOLLOUT;
 
-	err = sd_event_add_io(ctx.loop, &src, fd, sd_events, io_cb, cb);
-	if (err) {
-		error_errno2(-err, "can't add fd %d as I/O event source", fd);
-		return -1;
-	}
+	xsd_ev_add_io(ctx.loop, &src, fd, sd_events, io_cb, cb);
 
 	memcpy(__src, &src, sizeof(src));
-	return 0;
 }
 
 void event_fd_del(void *src)

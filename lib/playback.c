@@ -91,7 +91,8 @@ static int loop_frame(void)
 		     ctx.index);
 
 	ctx.index = (ctx.index + 1) % ctx.playback->count;
-	return event_timer_advance(ctx.timer, frame->delay);
+	event_timer_advance(ctx.timer, frame->delay);
+	return 0;
 }
 
 int playback_sched_loop(void)
@@ -100,11 +101,7 @@ int playback_sched_loop(void)
 	void *timer = xmalloc(__event_source_nalloc);
 
 	ctx.index = 0;
-	err = event_timer_add(timer, 0, loop_frame);
-	if (err) {
-		free(timer);
-		return err;
-	}
+	event_timer_add(timer, 0, loop_frame);
 
 	ctx.timer = timer;
 	return 0;

@@ -8,6 +8,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <time.h>
 
 enum __xsd_symbol {
 	__xsd_json_set_u64,
@@ -27,6 +28,15 @@ enum __xsd_symbol {
 	__xsd_vl_allow_fd_out,
 
 	__xsd_path_lookup,
+
+	__xsd_ev_default,
+	__xsd_ev_loop,
+	__xsd_ev_add_defer,
+	__xsd_ev_add_timer,
+	__xsd_ev_add_io,
+	__xsd_ev_src_set_enabled,
+	__xsd_ev_src_get_time,
+	__xsd_ev_src_set_time,
 
 	__XSD_SYMBOL_MAX,
 };
@@ -67,6 +77,27 @@ enum __xsd_symbol {
 #define xsd_vl_connect_addr(vl, addr) __xsd(vl_connect_addr, vl, addr)
 
 #define xsd_vl_allow_fd_out(vl, enable) __xsd(vl_allow_fd_out, vl, enable)
+
+#define xsd_ev_default(ev) __xsd(ev_default, ev)
+
+#define xsd_ev_loop(ev) __xsd(ev_loop, ev)
+
+#define xsd_ev_add_defer(ev, src, cb, data) \
+	__xsd(ev_add_defer, ev, src, cb, (void *)(data))
+
+#define xsd_ev_add_timer(ev, src, clk, usec, slack, cb, data) \
+	__xsd(ev_add_timer, ev, src, (clockid_t)(clk), (uint64_t)(usec), \
+	      (uint64_t)(slack), cb, (void *)(data))
+
+#define xsd_ev_add_io(ev, src, fd, events, cb, data) \
+	__xsd(ev_add_io, ev, src, fd, (uint32_t)(events), cb, (void *)(data))
+
+#define xsd_ev_src_set_enabled(src, mode) __xsd(ev_src_set_enabled, src, mode)
+
+#define xsd_ev_src_get_time(src, usec) __xsd(ev_src_get_time, src, usec)
+
+#define xsd_ev_src_set_time(src, usec) \
+	__xsd(ev_src_set_time, src, (uint64_t)(usec))
 
 #define __xsd(name, ...) \
 	__xsd_call(__FILE__, __LINE__, __func__, __xsd_ ## name, "sd_" #name, \

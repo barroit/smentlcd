@@ -50,7 +50,7 @@ static enum image_type match_image_type(const char *suffix)
 
 		if (!suffix[idx_char])
 			return types[idx_suffix];
-next:
+next:;
 	}
 
 	return IMAGE_UNKNOWN;
