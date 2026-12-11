@@ -28,7 +28,7 @@ config IPC_REQ_TIMEOUT
 
 choice
 	prompt "Packet compression level"
-	default PACKET_COMPRESS_MEDIUM
+	default PACKET_COMPRESS_MAX
 
 config PACKET_COMPRESS_LOW
 	bool "Low"

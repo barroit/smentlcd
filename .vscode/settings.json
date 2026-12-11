@@ -2,6 +2,7 @@
 
 {
    "files.associations": {
+      "**/kconfig/*": "plaintext",
       "**/mbuild/*": "makefile",
       "**/patch/*": "plaintext",
       "**/*.awk": "plaintext",
