@@ -17,7 +17,7 @@ CFLAGS += $(CONFIG_CC_OPTIMIZE_LEVEL)
 
 CFLAGS += $(CONFIG_DEBUG_INFO_FORMAT)
 
-ifneq ($(CONFIG_ENABLE_DEBUG),)
+ifneq ($(CONFIG_DEBUG),)
   CFLAGS += -fno-omit-frame-pointer
 endif
 
@@ -29,12 +29,12 @@ else ifneq ($(CONFIG_DEBUG_INFO_COMPRESS_ZSTD),)
   LDFLAGS += -Wl,--compress-debug-sections=zstd
 endif
 
-ifneq ($(CONFIG_ENABLE_SANITIZER),)
+ifneq ($(CONFIG_SANITIZER),)
   CFLAGS += -fsanitize=address,undefined
   LDFLAGS += -fsanitize=address,undefined
 endif
 
-ifneq ($(and $(CONFIG_ENABLE_TEST),$(CC_HAS_TOPLEVEL_REORDER)),)
+ifneq ($(and $(CONFIG_TESTS),$(CC_HAS_TOPLEVEL_REORDER)),)
   CFLAGS += -fno-toplevel-reorder
 endif
 
@@ -67,7 +67,7 @@ CFLAGS += -include include/generated/config.h
 
 CFLAGS += -D_GNU_SOURCE
 
-ifeq ($(CONFIG_ENABLE_DEBUG),)
+ifeq ($(CONFIG_DEBUG),)
   CFLAGS += -DNDEBUG
 endif
 

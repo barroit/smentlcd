@@ -13,7 +13,7 @@
 
 struct message {
 	int fd;
-	char buf[CONFIG_LOG_MESSAGE_BUFFER_SIZE];
+	char buf[CONFIG_LOG_NB_BUF_LEN];
 	size_t len;
 };
 

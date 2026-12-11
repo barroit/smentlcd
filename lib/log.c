@@ -97,7 +97,7 @@ void __log_record(const char *func, const char *fmt, ...)
 		tp.tv_nsec = 39;
 	}
 
-	if (IS_ENABLED(CONFIG_RECORD_SHOW_TIMESTAMP)) {
+	if (IS_ENABLED(CONFIG_LOG_TIME)) {
 		nw = snprintf(prefix, sizeof(prefix),
 			      H("[%" PRIu64 ".%" PRIu64 "] ",
 				ANSI_BOLD, ANSI_GREEN),

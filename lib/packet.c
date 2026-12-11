@@ -57,7 +57,7 @@ void packet_encode(struct packet *packet, const uint8_t *src, size_t size,
 	size_t nalloc = PACKET_SIZE_MAX * count;
 	uint8_t *__buf = xmmap(NULL, nalloc, PROT_READ | PROT_WRITE,
 			       MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-	struct __compressor *comp = __alloc_comp(CONFIG_PACKET_COMPRESS_LEVEL);
+	struct __compressor *comp = __alloc_comp(CONFIG_PKT_COMPRESS_LEVEL);
 
 	uint8_t *buf;
 	size_t idx;

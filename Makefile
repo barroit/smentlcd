@@ -68,7 +68,7 @@ include mbuild/executable
 include mbuild/install
 include mbuild/develop
 
-ifneq ($(or $(print_db),$(CONFIG_ENABLE_TEST)),)
+ifneq ($(or $(print_db),$(CONFIG_TESTS)),)
   include mbuild/testunit
   include mbuild/testcmd
 endif

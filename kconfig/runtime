@@ -3,52 +3,89 @@
 menu "Runtime defaults"
 
 config UTF8_LOCALE
-	string "Default LC_CTYPE"
+	string "Default UTF-8 LC_CTYPE locale"
 	default "$(utf8-locale)"
+	help
+	  Fallback UTF-8 locale used for LC_CTYPE when the LC_CTYPE environment
+	  variable isn't set to a usable UTF-8 locale.
 
-config DEVICE_TRANSFER_TIMEOUT
-	int "SpaceMouse Enterprice bulk transfer timeout (in milliseconds)"
+	  If empty or unusable, runtime initialization falls back to common
+	  C.UTF-8 locale variants.
+
+config DEV_XFER_TIMEOUT
+	int "USB bulk transfer timeout"
 	default 100
+	help
+	  Timeout in milliseconds for each asynchronous USB bulk transfer to
+	  the LCD endpoint.
 
-config RECORD_SHOW_TIMESTAMP
-	bool "Prefix record message with timestamp"
-	default n
+config LOG_TIME
+	bool "Prefix log records with monotonic timestamp"
+	help
+	  Prefixes record log messages with a monotonic timestamp.
 
-config LOG_MESSAGE_RING_SIZE
-	int "Message queue size of logging system"
+config LOG_NB_QUEUE_LEN
+	int "Non-blocking log message ring size"
 	default 512
+	help
+	  Number of message slots in the daemon's non-blocking logging ring
+	  buffer. Each slot reserves LOG_NB_BUF_LEN bytes.
 
-config LOG_MESSAGE_BUFFER_SIZE
-	int "Message buffer size of logging system"
+	  When the ring is full, logging falls back to synchronous writes until
+	  the worker drains the queue.
+
+config LOG_NB_BUF_LEN
+	int "Non-blocking log message buffer size"
 	default 2048
+	help
+	  Maximum byte length of a formatted log line stored in the
+	  non-blocking logging ring buffer. Longer messages are truncated.
 
 config IPC_REQ_TIMEOUT
 	int "IPC request timeout"
 	default 39393939
+	help
+	  Relative timeout in microseconds for controller IPC calls to the
+	  daemon. Calls that don't receive a reply within this interval fail
+	  with a timeout error.
 
 choice
 	prompt "Packet compression level"
-	default PACKET_COMPRESS_MAX
+	default PKT_COMPRESS_MAX
+	help
+	  Sets the raw DEFLATE compression level used when encoding LCD frame
+	  packets.
 
-config PACKET_COMPRESS_LOW
-	bool "Low"
+	  Higher levels spend more CPU time in smentlcdctl to produce smaller
+	  payloads within the 65535-byte hardware payload limit.
 
-config PACKET_COMPRESS_MEDIUM
-	bool "Medium"
+config PKT_COMPRESS_LOW
+	bool "Low (level 1)"
+	help
+	  Uses level 1 for fastest compression and largest payloads.
 
-config PACKET_COMPRESS_HIGH
-	bool "High"
+config PKT_COMPRESS_MEDIUM
+	bool "Medium (level 6)"
+	help
+	  Uses level 6 for balanced compression speed and payload size.
 
-config PACKET_COMPRESS_MAX
-	bool "Maximum"
+config PKT_COMPRESS_HIGH
+	bool "High (level 9)"
+	help
+	  Uses level 9 for stronger compression at higher CPU cost.
 
-endchoice
+config PKT_COMPRESS_MAX
+	bool "Maximum (level 12)"
+	help
+	  Uses level 12 for smallest payloads at the highest CPU cost.
 
-config PACKET_COMPRESS_LEVEL
+endchoice # Packet compression level
+
+config PKT_COMPRESS_LEVEL
 	int
-	default 1 if PACKET_COMPRESS_LOW
-	default 6 if PACKET_COMPRESS_MEDIUM
-	default 9 if PACKET_COMPRESS_HIGH
-	default 12 if PACKET_COMPRESS_MAX
+	default 1 if PKT_COMPRESS_LOW
+	default 6 if PKT_COMPRESS_MEDIUM
+	default 9 if PKT_COMPRESS_HIGH
+	default 12 if PKT_COMPRESS_MAX
 
 endmenu # Runtime defaults

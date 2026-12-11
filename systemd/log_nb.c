@@ -16,15 +16,13 @@
 #include "log.h"
 #include "rio.h"
 
-#define THIS_SYSTEM LOG_NB_SYSTEM_NAME
-
 static int fd;
 
 int __log_nb_init(void)
 {
 	fd = eventfd(0, EFD_NONBLOCK);
 	if (fd == -1) {
-		warn_errno("failed to allocate event fd for " THIS_SYSTEM);
+		warn_errno("failed to allocate event fd for non-blocking logging system");
 		return -1;
 	}
 
@@ -72,7 +70,7 @@ void *__log_nb_worker(void *userdata)
 disable_nb:
 	log_nb_deactivate();
 	warn_errno("%s", err);
-	record(THIS_SYSTEM " disabled");
+	record("non-blocking logging system disabled");
 	return NULL;
 }
 
@@ -83,6 +81,6 @@ void log_nb_wake_up(void)
 	if (rwrite(fd, &val, sizeof(val)) == -1) {
 		log_nb_deactivate();
 		warn_errno("rwrite failed in log_nb_wake_up()");
-		record(THIS_SYSTEM " disabled");
+		record("non-blocking logging system disabled");
 	}
 }

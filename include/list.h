@@ -57,7 +57,7 @@ static inline void __list_add(struct list_head *new,
 			      struct list_head *prev,
 			      struct list_head *next)
 {
-	if (IS_ENABLED(CONFIG_VALIDATE_LIST_MUTATION)) {
+	if (IS_ENABLED(CONFIG_DEBUG_LIST)) {
 		if (unlikely(new == prev || new == next ||
 			     next->prev != prev || prev->next != next))
 			__list_die_add(new, prev, next);
@@ -94,7 +94,7 @@ static inline void __list_del(struct list_head *entry)
 	struct list_head *prev = entry->prev;
 	struct list_head *next = entry->next;
 
-	if (IS_ENABLED(CONFIG_VALIDATE_LIST_MUTATION)) {
+	if (IS_ENABLED(CONFIG_DEBUG_LIST)) {
 		if (unlikely(next->prev != entry || prev->next != entry))
 			__list_die_del(entry);
 	}

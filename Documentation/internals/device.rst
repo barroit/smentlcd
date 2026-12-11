@@ -39,7 +39,7 @@ Frame Transfers
 ===============
 
 dev_submit_frame() submits asynchronous bulk transfers to endpoint 0x01 with
-timeout CONFIG_DEVICE_TRANSFER_TIMEOUT.
+timeout CONFIG_DEV_XFER_TIMEOUT.
 
 Transfers draw from a fixed pool of 32 buffers. Frame data is copied into a pool
 slot before returning because the playback snapshot may be replaced while

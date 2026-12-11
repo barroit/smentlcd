@@ -35,7 +35,7 @@ extern log_vwritef_fn log_vwritef;
  * @fmt: printf-style format string.
  * @...: Format arguments.
  *
- * A %CLOCK_MONOTONIC timestamp is prepended when CONFIG_RECORD_SHOW_TIMESTAMP
+ * A %CLOCK_MONOTONIC timestamp is prepended when CONFIG_LOG_TIME
  * is enabled.
  */
 #define record(fmt, ...) __log_record(__func__, fmt, ##__VA_ARGS__)

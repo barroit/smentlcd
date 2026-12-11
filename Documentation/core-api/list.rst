@@ -16,8 +16,8 @@ structure.
 Mutation Validation
 ===================
 
-When CONFIG_VALIDATE_LIST_MUTATION is enabled, insertion checks for duplicate
-nodes and link corruption, and deletion checks neighboring links.
+When CONFIG_DEBUG_LIST is enabled, insertion checks for duplicate nodes and link
+corruption, and deletion checks neighboring links.
 
 Invalid mutations log a diagnostic message and abort the process.
 

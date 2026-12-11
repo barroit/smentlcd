@@ -4,101 +4,155 @@ menu "Compile options"
 
 choice
 	prompt "Compiler optimization level"
-	default CC_OPTIMIZE_NONE if ENABLE_DEBUG
+	default CC_OPTIMIZE_O0 if DEBUG
 	default CC_OPTIMIZE_O2
+	help
+	  Sets the compiler optimization level for all compiled objects.
 
-config CC_OPTIMIZE_NONE
+config CC_OPTIMIZE_O0
 	bool "Don't optimize (-O0)"
+	help
+	  Disables compiler optimizations for faster builds and accurate
+	  debugging.
 
 config CC_OPTIMIZE_O1
-	bool "Optimize a bit (-O1)"
+	bool "Optimize minimally (-O1)"
+	help
+	  Enables basic optimizations with low impact on build time and
+	  debuggability.
 
 config CC_OPTIMIZE_O2
 	bool "Optimize for performance (-O2)"
+	help
+	  Enables standard performance optimizations.
 
 config CC_OPTIMIZE_O3
-	bool "Optimize more aggressively for performance (-O3)"
+	bool "Optimize aggressively (-O3)"
+	help
+	  Enables aggressive optimizations, trading compile time and binary
+	  size for speed.
 
-endchoice # Compiler optimization
+endchoice # Compiler optimization level
 
 config CC_OPTIMIZE_LEVEL
-	def_string -O0 if CC_OPTIMIZE_NONE
+	def_string -O0 if CC_OPTIMIZE_O0
 	default -O1 if CC_OPTIMIZE_O1
 	default -O2 if CC_OPTIMIZE_O2
 	default -O3 if CC_OPTIMIZE_O3
 
-menuconfig ENABLE_DEBUG
-	bool "Debug program"
+menuconfig DEBUG
+	bool "Enable debugging support"
+	help
+	  Includes debug information, preserves frame pointers, and keeps
+	  runtime assertions enabled.
 
-if ENABLE_DEBUG
+if DEBUG
 
 choice
 	prompt "Debug information format"
 	default DEBUG_INFO_DWARF5
+	help
+	  Sets the DWARF version used for generated debug information.
 
 config DEBUG_INFO_DWARF4
-	bool "Generate DWARF version 4 debug information"
+	bool "Generate DWARF version 4 debuginfo"
+	help
+	  Generates DWARF v4 debug information for compatibility with older
+	  debuggers and profiling tools.
 
 config DEBUG_INFO_DWARF5
-	bool "Generate DWARF version 5 debug information"
+	bool "Generate DWARF version 5 debuginfo"
+	help
+	  Generates DWARF v5 debug information for smaller debug sections on
+	  modern toolchains.
 
-endchoice # Debug information
+endchoice # Debug information format
 
 config DEBUG_INFO_FORMAT
 	def_string -gdwarf-4 if DEBUG_INFO_DWARF4
 	default -gdwarf-5 if DEBUG_INFO_DWARF5
 
 choice
-	prompt "Compress debug information"
+	prompt "Debug information compression"
+	default DEBUG_INFO_COMPRESS_NONE
+	help
+	  Compresses debug sections in object files and linked executables to
+	  reduce disk usage.
 
 config DEBUG_INFO_COMPRESS_NONE
-	bool "Don't compress debug information"
+	bool "Don't compress debuginfo"
+	help
+	  Leaves debug sections uncompressed.
 
 config DEBUG_INFO_COMPRESS_ZLIB
-	bool "Compress debug information with zlib"
+	bool "Compress debuginfo with zlib"
 	depends on $(cc-has-feature,GZ_ZLIB)
 	depends on $(ld-has-feature,COMPRESS_DEBUG_SECTIONS_ZLIB)
+	help
+	  Compresses debug sections with zlib.
 
 config DEBUG_INFO_COMPRESS_ZSTD
-	bool "Compress debug information with zstd"
+	bool "Compress debuginfo with zstd"
 	depends on $(cc-has-feature,GZ_ZSTD)
 	depends on $(ld-has-feature,COMPRESS_DEBUG_SECTIONS_ZSTD)
+	help
+	  Compresses debug sections with zstd for higher compression ratios and
+	  faster decompression than zlib.
 
-endchoice # Compress debug information
+endchoice # Debug information compression
 
-endif # menuconfig ENABLE_DEBUG
+endif # DEBUG
 
 menuconfig WARN_LARGE_ALLOC
-	bool "Warn on large allocations"
-	default ENABLE_DEBUG
+	bool "Warn on large heap allocations"
+	default DEBUG
+	help
+	  Logs a warning whenever a heap allocation reaches or exceeds
+	  LARGE_ALLOC_THRESHOLD bytes.
 
 if WARN_LARGE_ALLOC
 
 config LARGE_ALLOC_THRESHOLD
 	hex "Large allocation warning threshold"
 	default 0x80000
-	depends on WARN_LARGE_ALLOC
+	help
+	  Minimum heap allocation size in bytes that triggers a
+	  large-allocation warning.
 
 endif # WARN_LARGE_ALLOC
 
-config IGNORE_ANNOT_LEAKS
+config IGNORE_ANNOTATED_LEAKS
 	bool "Suppress leak reports for annotated objects"
+	help
+	  Suppresses leak reports for allocations intentionally retained until
+	  process exit.
 
-config ENABLE_SANITIZER
-	bool "Build with sanitizers"
-	select IGNORE_ANNOT_LEAKS
-	default ENABLE_DEBUG
+config SANITIZER
+	bool "Enable AddressSanitizer and UndefinedBehaviorSanitizer"
+	select IGNORE_ANNOTATED_LEAKS
+	default DEBUG
+	help
+	  Builds executables with AddressSanitizer and
+	  UndefinedBehaviorSanitizer enabled, aborting on detected errors.
 
-config ENABLE_TEST
-	bool "Add test targets"
-	default ENABLE_DEBUG
+config TESTS
+	bool "Enable test targets"
+	default DEBUG
+	help
+	  Enables the unit and command test build targets.
 
-config VALIDATE_LIST_MUTATION
-	bool "Validate list modifications"
-	default ENABLE_DEBUG
+config DEBUG_LIST
+	bool "Debug linked list manipulation"
+	default DEBUG
+	help
+	  Checks linked list invariants on insertion and deletion, aborting on
+	  duplicate nodes or link corruption.
 
 config EMBED_CONFIG
 	bool "Embed Kconfig dump in executable"
 	default y
+	help
+	  Embeds the active Kconfig configuration in the linked executables so
+	  it can be inspected from the binary.
 
 endmenu # Compile options

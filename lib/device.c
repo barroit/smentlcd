@@ -304,7 +304,7 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 	libusb_fill_bulk_transfer(transfer, ctx.dh, 0x01,
 				  ctx.transfer.buf[slot], size,
 				  transfer_complete, &ctx.transfer.buf[slot],
-				  CONFIG_DEVICE_TRANSFER_TIMEOUT);
+				  CONFIG_DEV_XFER_TIMEOUT);
 
 	err = libusb_submit_transfer(transfer);
 	if (err) {

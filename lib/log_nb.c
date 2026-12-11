@@ -16,10 +16,8 @@
 #include "compiler.h"
 #include "log.h"
 
-#define THIS_SYSTEM LOG_NB_SYSTEM_NAME
-
 struct ring {
-	struct message messages[CONFIG_LOG_MESSAGE_RING_SIZE];
+	struct message messages[CONFIG_LOG_NB_QUEUE_LEN];
 
 	size_t head;
 	size_t tail;
@@ -46,7 +44,7 @@ int __log_nb_ring_produce(int fd, const char *prefix, const char *hint,
 	if (next == smp_load_acquire(&ring->tail))
 		return -1;
 
-	message = &ring->messages[head % CONFIG_LOG_MESSAGE_RING_SIZE];
+	message = &ring->messages[head % CONFIG_LOG_NB_QUEUE_LEN];
 	message->fd = fd;
 	message->len = __log_format_line(message->buf, sizeof(message->buf),
 					 prefix, hint, fmt, ap);
@@ -66,7 +64,7 @@ int __log_nb_ring_consume(struct message *message)
 	if (tail == smp_load_acquire(&ring->head))
 		return -1;
 
-	tail %= CONFIG_LOG_MESSAGE_RING_SIZE;
+	tail %= CONFIG_LOG_NB_QUEUE_LEN;
 	message->fd = ring->messages[tail].fd;
 	message->len = ring->messages[tail].len;
 	memcpy(message->buf, ring->messages[tail].buf, message->len);
@@ -100,7 +98,8 @@ int log_nb_catch_signal(void)
 
 	err = pthread_create(&waiter, NULL, wait_and_drain, NULL);
 	if (err) {
-		warn_errno2(err, "can't create signal thread for " THIS_SYSTEM);
+		warn_errno2(err,
+			    "can't create signal thread for non-blocking logging system");
 		return -1;
 	}
 
@@ -117,8 +116,7 @@ void log_nb_restore_signal(void)
 	err = pthread_join(waiter, NULL);
 	if (err)
 		warn_errno2(err,
-			    "can't wait for the waiter thread to finish for "
-			    THIS_SYSTEM);
+			    "can't wait for the waiter thread to finish for non-blocking logging system");
 }
 
 int log_nb_init(void)
@@ -127,14 +125,14 @@ int log_nb_init(void)
 
 	err = pthread_create(&worker, NULL, __log_nb_worker, &terminate);
 	if (err) {
-		warn_errno("can't create worker thread for " THIS_SYSTEM);
+		warn_errno("can't create worker thread for non-blocking logging system");
 		return -1;
 	}
 
 	ring = mmap(NULL, sizeof(*ring), PROT_READ | PROT_WRITE,
 		    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	if (ring == MAP_FAILED) {
-		warn_errno("failed to allocate ring buffer for " THIS_SYSTEM);
+		warn_errno("failed to allocate ring buffer for non-blocking logging system");
 		return -1;
 	}
 
@@ -154,8 +152,7 @@ static void __log_nb_terminate(void)
 	err = pthread_join(worker, NULL);
 	if (err)
 		warn_errno2(err,
-			    "can't wait for the worker thread to finish for "
-			    THIS_SYSTEM);
+			    "can't wait for the worker thread to finish for non-blocking logging system");
 }
 
 static void __log_nb_vwritef(int fd, const char *prefix, const char *hint,
