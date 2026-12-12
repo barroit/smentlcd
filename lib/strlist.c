@@ -152,7 +152,7 @@ static size_t __sl_push(struct strlist *sl, const char *str, int forward)
 		return len;
 	}
 
-	return -1;
+	return SIZE_MAX;
 }
 
 size_t sl_push(struct strlist *sl, const char *str)

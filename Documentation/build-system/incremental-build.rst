@@ -20,12 +20,12 @@ Configuration Dependencies
 
 scripts/fixconfig.sh converts Kconfig ``CONFIG_*`` references in the source and
 headers listed in build/%.d (excluding include/generated/config.h) into
-per-option dependencies under include/config/. For example, CONFIG_ENABLE_DEBUG
+per-option dependencies under include/config/. For example, CONFIG_DEBUG
 produces:
 
 .. code-block:: make
 
-	$(wildcard include/config/enable/debug.h)
+	$(wildcard include/config/debug.h)
 
 The script writes these dependencies to build/%.d1 and strips
 include/generated/config.h so unrelated Kconfig changes don't rebuild every

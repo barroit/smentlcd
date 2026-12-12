@@ -27,7 +27,7 @@ void event_loop(void);
 
 /**
  * event_defer() - Schedule a one-shot deferred callback.
- * @cb: Callback to invoke on a later loop iteration. 
+ * @cb: Callback to invoke on a later loop iteration.
  */
 void event_defer(void (*cb)(void));
 

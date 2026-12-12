@@ -31,8 +31,9 @@ logging backend (see :doc:`../core-api/log_nb`) and returns IPC errors instead
 of calling die() during request handling.
 
 Platform-independent subsystems live under lib/, while backends built on
-systemd(1) (event loop, Varlink IPC, and non-blocking logging wakeup) live under
-systemd/. Headers in include/ define the boundary between them.
+systemd(1) (event loop, Varlink IPC, non-blocking logging wakeup, and checked
+libsystemd wrappers) live under systemd/. Headers in include/ define the
+boundary between them.
 
 Daemon
 ======

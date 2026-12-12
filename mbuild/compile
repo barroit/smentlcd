@@ -46,8 +46,7 @@ endif
 -include $(obj-lib_daemon:.o=.d1)
 -include $(obj-cmd:.o=.d1)
 
-build/ctl/main/version.o \
-build/daemon/main/version.o: include/generated/worktree.h
+build/ctl/main/version.o: include/generated/worktree.h
 
 lib/unicode_width.c:
 	./scripts/gen-unicode_width_c.py >$@

@@ -20,7 +20,7 @@ unitest_routine(sl_init_default)
 	sl_init(&sl, 0);
 
 	nr = sl_push(&sl, "miku");
-	uniassert_equal(nr, (size_t)-1);
+	uniassert_equal(nr, SIZE_MAX);
 	uniassert_equal(sl.items, 1);
 
 	str = sl_pop(&sl);

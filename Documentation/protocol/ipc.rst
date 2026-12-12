@@ -48,10 +48,12 @@ Interface Definition
 		bus_number: string,
 		port_path: string,
 		device_address: string,
-		device_speed: ?string,
+		device_speed: ?string
 	)
 
 	error Failure(type: int, message: string)
+
+The interface is shown in the Varlink IDL syntax.
 
 Methods
 =======
@@ -65,7 +67,7 @@ from the first frame, replacing any previously loaded playback.
 Parameters:
 
 len
-	Total byte length of the packet stream in the passed file descriptor.
+	Total byte length of the packets in the passed file descriptor.
 
 count
 	Number of encoded frames.

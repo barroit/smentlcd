@@ -38,7 +38,7 @@
  * macro digitsof - Calculate the maximum number of decimal digits.
  * @x: Integer type or expression.
  *
- * The sign is not counted as a digit.
+ * The sign isn't counted as a digit.
  *
  * Return: Maximum number of decimal digits.
  */

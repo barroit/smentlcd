@@ -110,7 +110,7 @@ void sl_destroy(struct strlist *sl);
  * @sl: Destination list.
  * @str: NUL-terminated string to insert.
  *
- * Return: Length of @str if %SL_RET_LEN is set, or (size_t)-1 otherwise.
+ * Return: Length of @str if %SL_RET_LEN is set, or %SIZE_MAX otherwise.
  */
 size_t sl_push(struct strlist *sl, const char *str);
 
@@ -119,7 +119,7 @@ size_t sl_push(struct strlist *sl, const char *str);
  * @sl: Destination list.
  * @str: NUL-terminated string to insert.
  *
- * Return: Length of @str if %SL_RET_LEN is set, or (size_t)-1 otherwise.
+ * Return: Length of @str if %SL_RET_LEN is set, or %SIZE_MAX otherwise.
  */
 size_t sl_push_back(struct strlist *sl, const char *str);
 

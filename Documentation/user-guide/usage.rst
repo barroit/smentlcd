@@ -61,6 +61,19 @@ Status and Version Commands
 All commands except ``smentlcdctl version`` connect to smentlcdd and require the
 device to be connected and enabled.
 
+Device Reconnection and Recovery
+================================
+
+smentlcdd stays running if the device is unplugged and detects it again
+automatically when plugged back in. The display isn't restored on its own after
+reconnecting. Run ``smentlcdctl restart`` to show the loaded image or GIF again,
+``smentlcdctl resume`` to continue a paused animation, or ``smentlcdctl play``
+to load a new file.
+
+Repeated transfer errors or timeouts disable the device. If commands report the
+device as unavailable or the display stops responding, unplug and replug the
+device before running smentlcdctl again.
+
 Managing the Daemon
 ===================
 

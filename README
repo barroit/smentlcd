@@ -34,16 +34,10 @@ Platform Support
 ================
 
 Developed and tested on Ubuntu 26.04 for personal use. Linux is the only
-supported target. Porting to FreeBSD should be trivial given libusb, though it's
-currently untested.
-
-macOS support was originally planned -- which is why parts of the codebase (such
-as the IPC layer) are more abstracted than a Linux-only daemon strictly needs.
-That effort was dropped. On macOS, Blender relies on the official vendor driver,
-and once that driver is running, the OS refuses to let libusb claim the required
-USB interface. Under the current architecture, coexistence is simply unsolvable.
-I have zero interest in fighting Apple's USB stack or rewriting the design
-around it, and no other platforms are planned.
+supported target. Porting to FreeBSD with libuv should be extremely easy.
+Porting to macOS with libxpc is also easy, but meaningless: once the official
+vendor driver is running, macOS refuses to let libusb claim the LCD USB
+interface.
 
 Documentation
 =============

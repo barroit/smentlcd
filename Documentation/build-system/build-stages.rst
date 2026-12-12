@@ -92,7 +92,7 @@ test object with the specified flags:
 
 Flags use the ``-Wl,<flag>`` format, separated by whitespace.
 
-Repository Specific Constants
+Repository-Specific Constants
 -----------------------------
 
 build/probe/repo/name
@@ -163,7 +163,7 @@ include/config/%.h
 	:ref:`build-system/incremental-build:Configuration Dependencies`.
 
 include/generated/config.h
-	The header file that contains the config dump. It's injected into the
+	The header file that contains the config dump. It's injected into each
 	source file via ``-include include/generated/config.h``.
 
 The root Kconfig reads kconfig/compile and kconfig/runtime.
@@ -189,7 +189,7 @@ Generated Headers
 
 mbuild/compile defines the object compilation rules. All objects compiled by
 these rules include build.h and features.h from the bootstrap results. The
-daemon and controller version commands also include worktree.h.
+controller version command also includes worktree.h.
 
 include/generated/build.h
 	Contains compiler and linker IDs and versions, repository constants, and
