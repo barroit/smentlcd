@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 name := smentlcd
-version := 0.0.0
+version := 0.1.0
 
 ifneq ($(filter extra-prereqs,$(.FEATURES)),extra-prereqs)
   $(error GNU Make >= 4.3 is required. Your Make version is $(MAKE_VERSION))
