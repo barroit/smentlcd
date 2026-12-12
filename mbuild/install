@@ -1,14 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-.PHONY: install uninstall
+.PHONY: install install-program install-systemd install-udev
 
-install: install_$(SERVICE)
+install: install-program install-$(SERVICE)
 
-uninstall: uninstall_$(SERVICE)
+install-program: build/ctl/main/entry build/daemon/main/entry
+	mkdir -p $(HOME)/.local/bin
+	install -m $$(umask -S) $(word 1,$^) $(HOME)/.local/bin/$(name)ctl
+	install -m $$(umask -S) $(word 2,$^) $(HOME)/.local/bin/$(name)d
 
-.PHONY: install_systemd uninstall_systemd
+install-systemd:
+	mkdir -p $(HOME)/.config/systemd/user
+	install -m $$(umask -S),a-x \
+		systemd/smentlcd.service systemd/smentlcd.socket \
+		$(HOME)/.config/systemd/user
+	systemctl --user daemon-reload
 
-install_systemd: install_program
+install-udev:
 	printf '%b' 'SUBSYSTEM=="usb", ' \
 		    'ATTR{idVendor}=="256f", ' \
 		    'ATTR{idProduct}=="c633", ' \
@@ -19,28 +27,22 @@ install_systemd: install_program
 	sudo groupadd -f smentlcd
 	sudo udevadm control --reload-rules
 
-	mkdir -p $(HOME)/.config/systemd/user
-	install -m $$(umask -S),a-x \
-		systemd/smentlcd.service systemd/smentlcd.socket \
-		$(HOME)/.config/systemd/user
-	systemctl --user daemon-reload
+.PHONY: uninstall uninstall-program uninstall-systemd uninstall-udev
 
-uninstall_systemd:
+uninstall: uninstall-program uninstall-$(SERVICE)
+
+uninstall-program:
+	rm -f $(HOME)/.local/bin/$(name)d $(HOME)/.local/bin/$(name)ctl
+
+uninstall-systemd:
 	systemctl --user disable --now smentlcd.socket
 	systemctl --user stop smentlcd.service
 	rm -f $(HOME)/.config/systemd/user/smentlcd.service \
 	      $(HOME)/.config/systemd/user/smentlcd.socket
-	rm -f $(HOME)/.local/bin/$(name)d $(HOME)/.local/bin/$(name)ctl
 	systemctl --user daemon-reload
 
-	sudo rm /etc/udev/rules.d/39-smentlcd.rules
+uninstall-udev:
+	sudo rm -f /etc/udev/rules.d/39-smentlcd.rules
 
 	sudo udevadm control --reload-rules
 	sudo groupdel smentlcd
-
-.PHONY: install_program
-
-install_program: build/ctl/main/entry build/daemon/main/entry
-	mkdir -p $(HOME)/.local/bin
-	install -m $$(umask -S) $(word 1,$^) $(HOME)/.local/bin/$(name)ctl
-	install -m $$(umask -S) $(word 2,$^) $(HOME)/.local/bin/$(name)d
