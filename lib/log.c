@@ -92,10 +92,7 @@ void __log_record(const char *func, const char *fmt, ...)
 	struct timespec tp;
 
 	err = clock_gettime(CLOCK_MONOTONIC, &tp);
-	if (err) {
-		tp.tv_sec = 39;
-		tp.tv_nsec = 39;
-	}
+	assert(!err);
 
 	if (IS_ENABLED(CONFIG_LOG_TIME)) {
 		nw = snprintf(prefix, sizeof(prefix),

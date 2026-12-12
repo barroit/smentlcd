@@ -5,12 +5,14 @@
 
 #include "device.h"
 
+#include <assert.h>
 #include <inttypes.h>
 #include <stdalign.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <time.h>
 
 #include "calc.h"
 #include "event.h"
@@ -31,6 +33,12 @@ struct transfer {
 	uint32_t used;
 };
 
+struct timeout {
+	uint64_t ts[CONFIG_DEV_XFER_TIMEOUT_LIMIT];
+	size_t idx;
+	size_t fill;
+};
+
 struct dev_ctx {
 	uint64_t state;
 	struct list_head events;
@@ -40,6 +48,7 @@ struct dev_ctx {
 	struct libusb_device_descriptor dd;
 
 	struct transfer transfer;
+	struct timeout timeout;
 };
 
 struct fd_event {
@@ -146,6 +155,8 @@ static void claim_lcd_interface(void)
 		error_libusb(err, "can't claim device interface for LCD I/O");
 		disable_device();
 	} else {
+		ctx.timeout.idx = 0;
+		ctx.timeout.fill = 0;
 		ctx.state |= DEV_ENABLED;
 	}
 }
@@ -239,6 +250,40 @@ int dev_enabled(void)
 	return ctx.state & DEV_ENABLED;
 }
 
+static void account_timeout(void)
+{
+	int err;
+	struct timespec ts;
+	uint64_t now;
+	struct timeout *ring = &ctx.timeout;
+
+	if (!dev_enabled()) {
+		warn("in-flight frame transfer timed out");
+		return;
+	} else {
+		warn("frame transfer timed out");
+	}
+
+	err = clock_gettime(CLOCK_MONOTONIC, &ts);
+	assert(!err);
+
+	now = (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+	ring->ts[ring->idx] = now;
+
+	ring->idx = (ring->idx + 1) % CONFIG_DEV_XFER_TIMEOUT_LIMIT;
+	if (ring->fill < CONFIG_DEV_XFER_TIMEOUT_LIMIT)
+		ring->fill++;
+
+	if (ring->fill == CONFIG_DEV_XFER_TIMEOUT_LIMIT &&
+	    now - ring->ts[ring->idx] <= CONFIG_DEV_XFER_TIMEOUT_WINDOW) {
+		error("too many frame transfer timeouts");
+		disable_device();
+
+		ring->idx = 0;
+		ring->fill = 0;
+	}
+}
+
 static void transfer_complete(struct libusb_transfer *transfer)
 {
 	typeof(ctx.transfer.buf) buf;
@@ -250,7 +295,7 @@ static void transfer_complete(struct libusb_transfer *transfer)
 		disable_device();
 		break;
 	case LIBUSB_TRANSFER_TIMED_OUT:
-		warn("frame transfer timed out");
+		account_timeout();
 		break;
 	case LIBUSB_TRANSFER_STALL:
 		error("LCD endpoint stalled");

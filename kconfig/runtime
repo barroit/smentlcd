@@ -19,6 +19,20 @@ config DEV_XFER_TIMEOUT
 	  Timeout in milliseconds for each asynchronous USB bulk transfer to
 	  the LCD endpoint.
 
+config DEV_XFER_TIMEOUT_LIMIT
+	int "USB bulk transfer timeout limit"
+	default 5
+	help
+	  Number of transfer timeouts within DEV_XFER_TIMEOUT_WINDOW
+	  milliseconds that disables the device.
+
+config DEV_XFER_TIMEOUT_WINDOW
+	int "USB bulk transfer timeout window"
+	default 1000
+	help
+	  Sliding window duration in milliseconds used to count transfer
+	  timeouts against DEV_XFER_TIMEOUT_LIMIT.
+
 config LOG_TIME
 	bool "Prefix log records with monotonic timestamp"
 	help
