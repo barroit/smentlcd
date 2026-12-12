@@ -15,8 +15,10 @@
 #include "log_nb.h"
 #include "rio.h"
 #include "ansi.h"
-#include "size.h"
 #include "strbuf.h"
+
+#define PREFIX_BUF_LEN  0x200
+#define MESSAGE_BUF_LEN 0x800
 
 log_vwritef_fn log_vwritef = __log_vwritef;
 log_nb_terminate_fn log_nb_terminate;
@@ -46,7 +48,7 @@ size_t __log_format_line(char *buf, size_t cap, const char *prefix,
 void __log_vwritef(int fd, const char *prefix, const char *hint,
 		   const char *fmt, va_list ap)
 {
-	char buf[SZ_2K];
+	char buf[MESSAGE_BUF_LEN];
 	size_t len = __log_format_line(buf, sizeof(buf), prefix, hint, fmt, ap);
 
 	rwrite(fd, buf, len);
@@ -66,7 +68,7 @@ void log_writef(int fd, const char *prefix, const char *hint,
 void log_vprintf(FILE *stream, const char *prefix, const char *hint,
 		 const char *fmt, va_list ap)
 {
-	char buf[SZ_2K];
+	char buf[MESSAGE_BUF_LEN];
 	size_t len = __log_format_line(buf, sizeof(buf), prefix, hint, fmt, ap);
 
 	fwrite(buf, sizeof(*buf), len, stream);
@@ -88,7 +90,7 @@ void __log_record(const char *func, const char *fmt, ...)
 	int err;
 	int nw = 0;
 	va_list ap;
-	char prefix[SZ_512];
+	char prefix[PREFIX_BUF_LEN];
 	struct timespec tp;
 
 	err = clock_gettime(CLOCK_MONOTONIC, &tp);

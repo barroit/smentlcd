@@ -3,7 +3,6 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include "size.h"
 #include "strbuf.h"
 #include "uniassert.h"
 #include "unitest.h"
@@ -12,7 +11,7 @@ unitest_begin();
 
 unitest_routine(sb_chop_tail)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 
 	sb_write_str(&sb, "Hatsune Miku");
@@ -26,7 +25,7 @@ unitest_routine(sb_chop_tail)
 
 unitest_routine(sb_chop_zero)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 
 	sb_write_str(&sb, "miku");
@@ -40,7 +39,7 @@ unitest_routine(sb_chop_zero)
 
 unitest_routine(sb_chop_all)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 
 	sb_write_str(&sb, "39");
@@ -54,7 +53,7 @@ unitest_routine(sb_chop_all)
 
 unitest_routine(sb_trunc_mid)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 
 	sb_write_str(&sb, "Hatsune Miku");
@@ -68,7 +67,7 @@ unitest_routine(sb_trunc_mid)
 
 unitest_routine(sb_trunc_zero)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 
 	sb_write_str(&sb, "miku");

@@ -9,7 +9,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "size.h"
 #include "strbuf.h"
 #include "xalloc.h"
 

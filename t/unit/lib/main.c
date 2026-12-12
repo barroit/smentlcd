@@ -10,13 +10,12 @@
 #include <sys/stat.h>
 
 #include "atexit.h"
-#include "size.h"
 #include "unitest.h"
 
 static int require_deps(const char *program, const char *dump)
 {
-	char buf[SZ_4K];
-	char cp[SZ_4K];
+	char buf[4096];
+	char cp[4096];
 	size_t cap = sizeof(buf);
 	FILE *stream = fopen(dump, "r");
 	unsigned int missing = 0;

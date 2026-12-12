@@ -9,7 +9,6 @@
 
 #include "log.h"
 #include "rio.h"
-#include "size.h"
 #include "uniassert.h"
 #include "unitest.h"
 
@@ -18,7 +17,7 @@ unitest_begin();
 static int assert_stream_eq(FILE *stream, const char *expect)
 {
 	int fd = fileno(stream);
-	char buf[SZ_4K];
+	char buf[4096];
 	ssize_t nr;
 	size_t len = strlen(expect);
 
@@ -97,9 +96,9 @@ unitest_routine(logf_fd_overflow)
 {
 	FILE *stream = tmpfile();
 	int fd;
-	char expect[SZ_2K];
-	char fill[SZ_2K];
-	char msg[SZ_2K];
+	char expect[2048];
+	char fill[2048];
+	char msg[2048];
 
 	uniassert_is(stream);
 	fd = fileno(stream);
@@ -122,9 +121,9 @@ unitest_routine(logf_fd_prefix_overflow)
 {
 	FILE *stream = tmpfile();
 	int fd;
-	char expect[SZ_2K];
-	char fill[SZ_2K];
-	char msg[SZ_2K];
+	char expect[2048];
+	char fill[2048];
+	char msg[2048];
 
 	uniassert_is(stream);
 	fd = fileno(stream);

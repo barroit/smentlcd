@@ -3,7 +3,6 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include "size.h"
 #include "strbuf.h"
 #include "uniassert.h"
 #include "unitest.h"
@@ -12,7 +11,7 @@ unitest_begin();
 
 unitest_routine(sb_write_str_empty)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
@@ -27,7 +26,7 @@ unitest_routine(sb_write_str_empty)
 
 unitest_routine(sb_write_str_at_head)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
@@ -47,7 +46,7 @@ unitest_routine(sb_write_str_at_head)
 
 unitest_routine(sb_write_str_at_mid)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
@@ -67,7 +66,7 @@ unitest_routine(sb_write_str_at_mid)
 
 unitest_routine(sb_write_str_at_tail)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
@@ -115,7 +114,7 @@ unitest_routine(sb_write_str_at_overflow)
 
 unitest_routine(sb_writef_empty)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
@@ -130,7 +129,7 @@ unitest_routine(sb_writef_empty)
 
 unitest_routine(sb_writef_at_head)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
@@ -150,7 +149,7 @@ unitest_routine(sb_writef_at_head)
 
 unitest_routine(sb_writef_at_mid)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
@@ -170,7 +169,7 @@ unitest_routine(sb_writef_at_mid)
 
 unitest_routine(sb_writef_tail)
 {
-	char buf[SZ_4K];
+	char buf[4096];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
