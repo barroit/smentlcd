@@ -35,6 +35,9 @@ static struct ipc_ctx ctx;
 
 static const char *methods[__IPC_REQ_MAX] = {
 	[IPC_REQ_PLAY] = IPC_INTERFACE ".Play",
+	[IPC_REQ_PAUSE] = IPC_INTERFACE ".Pause",
+	[IPC_REQ_RESUME] = IPC_INTERFACE ".Resume",
+	[IPC_REQ_RESTART] = IPC_INTERFACE ".Restart",
 	[IPC_REQ_STAT] = IPC_INTERFACE ".Stat",
 };
 
@@ -183,6 +186,9 @@ void ipc_call(const struct ipc_request *req,
 
 	switch (req->type) {
 	case IPC_REQ_PLAY:
+	case IPC_REQ_PAUSE:
+	case IPC_REQ_RESUME:
+	case IPC_REQ_RESTART:
 		res.type = IPC_RES_SUCCESS;
 		break;
 	case IPC_REQ_STAT:

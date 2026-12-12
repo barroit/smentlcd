@@ -43,6 +43,9 @@ static int method_ ## name(struct sd_varlink *link,			\
 			   void *userdata)
 
 DECLARE_METHOD(play);
+DECLARE_METHOD(pause);
+DECLARE_METHOD(resume);
+DECLARE_METHOD(restart);
 DECLARE_METHOD(stat);
 
 struct __playback_frames {
@@ -70,6 +73,10 @@ DEFINE_METHOD(Play,
 	      DEFINE_INPUT(count, SD_VARLINK_INT, 0),
 	      DEFINE_INPUT(delays, SD_VARLINK_INT, SD_VARLINK_ARRAY));
 
+DEFINE_METHOD(Pause);
+DEFINE_METHOD(Resume);
+DEFINE_METHOD(Restart);
+
 DEFINE_METHOD(Stat,
 	      DEFINE_OUTPUT(vendor_id, SD_VARLINK_STRING, 0),
 	      DEFINE_OUTPUT(manufacturer, SD_VARLINK_STRING,
@@ -96,11 +103,17 @@ DEFINE_ERROR(Failure,
 
 DEFINE_INTERFACE(scheme, IPC_INTERFACE,
 		 &vl_method_Play,
+		 &vl_method_Pause,
+		 &vl_method_Resume,
+		 &vl_method_Restart,
 		 &vl_method_Stat,
 		 &vl_error_Failure);
 
 static struct method methods[] = {
 	{ IPC_INTERFACE ".Play", method_play },
+	{ IPC_INTERFACE ".Pause", method_pause },
+	{ IPC_INTERFACE ".Resume", method_resume },
+	{ IPC_INTERFACE ".Restart", method_restart },
 	{ IPC_INTERFACE ".Stat", method_stat },
 	{},
 };
@@ -241,6 +254,45 @@ err_param:
 	res.type = IPC_RES_FAILURE;
 	res.failure.type = IPC_FAIL_FATAL;
 	res.failure.mesg = "invalid parameters, check journalctl for details";
+	return reply(link, &res);
+}
+
+DECLARE_METHOD(pause)
+{
+	struct ipc_request req = {
+		.type = IPC_REQ_PAUSE,
+	};
+	struct ipc_response res = { 0 };
+
+	record("running");
+	ctx.handler(&req, &res);
+
+	return reply(link, &res);
+}
+
+DECLARE_METHOD(resume)
+{
+	struct ipc_request req = {
+		.type = IPC_REQ_RESUME,
+	};
+	struct ipc_response res = { 0 };
+
+	record("running");
+	ctx.handler(&req, &res);
+
+	return reply(link, &res);
+}
+
+DECLARE_METHOD(restart)
+{
+	struct ipc_request req = {
+		.type = IPC_REQ_RESTART,
+	};
+	struct ipc_response res = { 0 };
+
+	record("running");
+	ctx.handler(&req, &res);
+
 	return reply(link, &res);
 }
 

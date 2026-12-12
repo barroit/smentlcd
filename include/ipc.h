@@ -13,6 +13,9 @@ struct playback_frames;
 
 enum ipc_request_type {
 	IPC_REQ_PLAY,
+	IPC_REQ_PAUSE,
+	IPC_REQ_RESUME,
+	IPC_REQ_RESTART,
 	IPC_REQ_STAT,
 
 	__IPC_REQ_MAX,

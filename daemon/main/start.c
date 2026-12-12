@@ -20,16 +20,57 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		return;
 	}
 
+	res->type = IPC_RES_SUCCESS;
 	switch (req->type) {
 	case IPC_REQ_PLAY:
 		playback_snapshot(req->frames);
 		playback_start();
-		res->type = IPC_RES_SUCCESS;
 		break;
+
+	case IPC_REQ_PAUSE:
+		if (!playback_loaded())
+			goto err_no_playback;
+		if (!playback_running()) {
+			res->type = IPC_RES_FAILURE;
+			res->failure.type = IPC_FAIL_WARN;
+			res->failure.mesg = "playback isn't running";
+			break;
+		}
+
+		playback_pause();
+		break;
+
+	case IPC_REQ_RESUME:
+		if (!playback_loaded())
+			goto err_no_playback;
+		if (playback_running()) {
+			res->type = IPC_RES_FAILURE;
+			res->failure.type = IPC_FAIL_WARN;
+			res->failure.mesg = "playback is running";
+			break;
+		}
+
+		playback_resume();
+		break;
+
+	case IPC_REQ_RESTART:
+		if (!playback_loaded())
+			goto err_no_playback;
+
+		playback_start();
+		break;
+
 	case IPC_REQ_STAT:
 		res->type = IPC_RES_STAT;
 		dev_stat(res->st);
 	}
+
+	return;
+
+err_no_playback:
+	res->type = IPC_RES_FAILURE;
+	res->failure.type = IPC_FAIL_ERROR;
+	res->failure.mesg = "no playback loaded";
 }
 
 int cmd_start(int argc, const char **argv)

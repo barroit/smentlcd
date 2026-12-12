@@ -43,7 +43,9 @@ void playback_snapshot(const struct playback_frames *frames)
 	size_t frames_off = cc_align_up(delays_len, cc_alignof(max_align_t));
 
 	if (ctx.state & PLAYBACK_LOADED) {
-		playback_pause();
+		if (playback_running())
+			playback_pause();
+
 		munmap(ctx.buf, ctx.nalloc);
 	}
 
@@ -61,6 +63,16 @@ void playback_snapshot(const struct playback_frames *frames)
 	memcpy(&ctx.buf[frames_off], frames->buf, frames->len);
 
 	ctx.state = PLAYBACK_LOADED;
+}
+
+int playback_loaded(void)
+{
+	return ctx.state & PLAYBACK_LOADED;
+}
+
+int playback_running(void)
+{
+	return ctx.state & PLAYBACK_RUNNING;
 }
 
 static int loop_frame(void)
@@ -98,39 +110,29 @@ static int loop_frame(void)
 	return 0;
 }
 
-int playback_start(void)
+void playback_start(void)
 {
-	if (!(ctx.state & PLAYBACK_LOADED))
-		return -1;
-
-	playback_pause();
+	if (playback_running())
+		playback_pause();
 
 	ctx.idx = 0;
 	ctx.frame = ctx.frames;
 
-	return playback_resume();
+	playback_resume();
 }
 
-int playback_pause(void)
+void playback_pause(void)
 {
-	if (!(ctx.state & PLAYBACK_RUNNING))
-		return -1;
-
 	event_timer_del(ctx.timer);
 	free(ctx.timer);
 
 	ctx.state &= ~PLAYBACK_RUNNING;
-	return 0;
 }
 
-int playback_resume(void)
+void playback_resume(void)
 {
-	if (!(ctx.state & PLAYBACK_LOADED) || (ctx.state & PLAYBACK_RUNNING))
-		return -1;
-
 	ctx.timer = xmalloc(__event_source_nalloc);
 	event_timer_add(ctx.timer, 0, loop_frame);
 
 	ctx.state |= PLAYBACK_RUNNING;
-	return 0;
 }
