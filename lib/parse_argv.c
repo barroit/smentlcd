@@ -457,7 +457,7 @@ static enum pa_res parse_option(struct pa_ctx *ctx, const char *option)
 		if (ctx->flags & PA_STOP_UNKNOWN)
 			return PARSE_DONE;
 
-		die("unknown option %s", option);
+		die("unknown option '%s'", option);
 	}
 
 	return PARSE_CONTINUE;

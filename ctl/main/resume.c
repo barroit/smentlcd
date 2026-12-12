@@ -6,14 +6,29 @@
 #include <stdlib.h>
 
 #include "ipc.h"
+#include "log.h"
+#include "parse_argv.h"
+
+static const char *usage[] = {
+	"smentlcdctl resume",
+	NULL,
+};
 
 const char *help_resume = "resume paused playback";
 
 int cmd_resume(int argc, const char **argv)
 {
+	struct pa_opt opts[] = {
+		PA_OPT_END(),
+	};
+
 	struct ipc_request req = {
 		.type = IPC_REQ_RESUME,
 	};
+
+	argc = pa_parse_args(argc, argv, opts, usage, PA_NO_BARE);
+	if (argc)
+		die("unexpected argument '%s'", argv[0]);
 
 	ipc_connect();
 	ipc_call(&req, NULL);
