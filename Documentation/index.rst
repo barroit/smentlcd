@@ -20,13 +20,13 @@ Linux.
 Developer Documentation
 =======================
 
-Protocol specifications, daemon and controller internals, core utility APIs, and
-the build system.
+The build system, core utility APIs, daemon and controller internals, and
+protocol specifications.
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
 
-   protocol/index
-   internals/index
-   core-api/index
    build-system/index
+   core-api/index
+   internals/index
+   protocol/index

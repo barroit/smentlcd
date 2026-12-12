@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 [Unit]
-Description = SpaceMouse LCD Varlink socket
+Description = SpaceMouse Enterprise LCD driver Varlink socket
 
 [Socket]
 ListenStream = %t/smentlcd.sock

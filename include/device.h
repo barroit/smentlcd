@@ -62,8 +62,8 @@ int dev_enabled(void);
  * @buf: Encoded frame packet to transmit.
  * @len: Packet length in bytes.
  *
- * The caller must ensure the device is enabled and @len doesn't exceed a
- * transfer buffer slot.
+ * The caller must ensure the device is enabled and @len doesn't exceed
+ * %PACKET_SIZE_MAX.
  *
  * Return: Zero on submission, 1 if transfer buffer slots are busy, or -1 on
  * failure.

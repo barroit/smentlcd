@@ -13,9 +13,10 @@ Data Flow
 =========
 
 For playback, smentlcdctl decodes the input image, converts pixels to BGR565,
-compresses frames into a POSIX shared-memory object, and passes the file
-descriptor to smentlcdd over IPC. The daemon snapshots the shared memory into
-private storage and drives frame transfers from a periodic timer.
+and encodes the frames into USB LCD packets. It passes the encoded buffer to
+smentlcdd via a file descriptor over IPC. The daemon snapshots the frames into
+private storage and submits them asynchronously on a timer. Playback control
+requests pause, resume, or restart the loaded snapshot.
 
 For status queries, smentlcdctl sends a status request over IPC and smentlcdd
 replies with formatted USB identity, topology, and link fields from the active
@@ -65,3 +66,13 @@ Client and daemon Varlink communication layer.
    :maxdepth: 1
 
    ipc
+
+Systemd
+=======
+
+Checked wrappers around libsystemd APIs.
+
+.. toctree::
+   :maxdepth: 1
+
+   xsystemd

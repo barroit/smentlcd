@@ -10,10 +10,13 @@
 - Keep daemon, controller, protocol, and user docs Linux-only; cover non-Linux branches (e.g., Darwin/macOS) only in general-purpose docs (`build-system/`, `core-api/`) where the code actually handles them.
 - Match the document's abstraction level: omit internal plumbing (guard/dispatch variables, scratch/state files) unless it forms an explicit cross-stage interface.
 - Keep abstract examples as-is instead of hardcoding current repository values.
+- If a design decision, behavior, or rationale isn't clear from the code, stop and ask instead of guessing.
 
 ## Writing Style
 
-- Write prose in a plain, dry, declarative style like Linux `Documentation/kbuild/`. State mechanics directly; avoid imperative instructions, rhetorical emphasis, and filler.- Use parallel grammar across sibling list and definition-list entries.
+- Write prose in a plain, dry, declarative style like Linux `Documentation/kbuild/`. State mechanics directly; avoid imperative instructions, rhetorical emphasis, and filler.
+- Keep sentences short and scannable: don't stack qualifiers before a noun or pack multiple conditions into one clause. Split dense phrasing across separate sentences.
+- Use parallel grammar across sibling list and definition-list entries.
 - End lead-in sentences for lists and code blocks with a colon (`:`).
 - Refer to external commands in manpage notation (`gmake(1)`), never literal markup.
 - Use uppercase for macro, environment, and Makefile placeholders (`NAME=y`); lowercase for mathematical or descriptive ones (`major * 1000 + minor`).

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 [Unit]
-Description = SpaceMouse LCD daemon
+Description = SpaceMouse Enterprise LCD driver daemon
 Requires = smentlcd.socket
 After = smentlcd.socket
 

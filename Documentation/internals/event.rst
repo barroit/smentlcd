@@ -7,13 +7,13 @@ Event Loop
 include/event.h provides the daemon event loop abstraction backed by
 sd-event(3).
 
+All sd-event(3) failures and timer duration overflows are fatal.
+
 Loop Lifecycle
 ==============
 
 event_init() creates the daemon event loop and must be called before registering
 any event sources. event_loop() enters the loop and blocks until exit.
-
-Initialization and event loop failures are fatal.
 
 Event Types
 ===========

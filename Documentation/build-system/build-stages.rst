@@ -240,9 +240,17 @@ Installation Targets
 --------------------
 
 ``install``
-	Installs the executables and their platform integration.
+	Installs the executables and user-level platform integration.
 
 ``uninstall``
-	Removes the executables and their platform integration.
+	Removes the executables and user-level platform integration.
+
+``install-udev``
+	Installs the system-wide udev rule and creates the ``smentlcd`` group
+	using sudo(8).
+
+``uninstall-udev``
+	Removes the system-wide udev rule and deletes the ``smentlcd`` group
+	using sudo(8).
 
 See :doc:`../user-guide/installation`.

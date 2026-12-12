@@ -9,6 +9,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/**
+ * struct playback_frames - Encoded frames and timing metadata.
+ * @buf: Packed buffer of encoded LCD frames.
+ * @len: Total byte length of @buf.
+ * @count: Number of encoded frames.
+ * @delays: Per-frame display durations in milliseconds.
+ */
 struct playback_frames {
 	const uint8_t *buf;
 	size_t len;
@@ -17,16 +24,48 @@ struct playback_frames {
 	const size_t *delays;
 };
 
+/**
+ * playback_loaded() - Check whether a playback snapshot is loaded.
+ *
+ * Return: Nonzero if loaded, zero otherwise.
+ */
 int playback_loaded(void);
 
+/**
+ * playback_running() - Check whether playback is currently running.
+ *
+ * Return: Nonzero if running, zero otherwise.
+ */
 int playback_running(void);
 
+/**
+ * playback_snapshot() - Load a copy of encoded frames for playback.
+ * @frames: Encoded frames to load.
+ *
+ * Replaces any existing snapshot and leaves playback paused.
+ */
 void playback_snapshot(const struct playback_frames *frames);
 
+/**
+ * playback_start() - Start or restart playback from the first frame.
+ *
+ * The caller must ensure a snapshot is loaded and the device is enabled.
+ */
 void playback_start(void);
 
+/**
+ * playback_pause() - Pause active playback at the current frame.
+ *
+ * The caller must ensure playback is running.
+ */
 void playback_pause(void);
 
+/**
+ * playback_resume() - Resume paused playback from the current frame.
+ *
+ * The caller must ensure a snapshot is loaded, playback isn't running, and the
+ * device is enabled.
+ */
 void playback_resume(void);
 
 #endif /* PLAYBACK_H */

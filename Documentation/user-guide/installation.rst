@@ -39,6 +39,7 @@ Run all installation commands at once:
 		make alldefconfig && \
 		make -j && \
 		make install && \
+		make install-udev && \
 		sudo usermod -aG smentlcd $USER && \
 		systemctl --user enable --now smentlcd.socket
 
@@ -56,6 +57,7 @@ Run all installation commands at once:
 		make alldefconfig && \
 		make -j && \
 		make install && \
+		make install-udev && \
 		sudo usermod -aG smentlcd $USER && \
 		systemctl --user enable --now smentlcd.socket
 
@@ -124,16 +126,24 @@ Bootstrap, configure, and build the daemon and controller:
 	make alldefconfig
 	make -j
 
-Install the binaries, udev rule, and systemd(1) user units:
+Install the binaries and systemd(1) user units:
 
 .. code-block:: shell
 
 	make install
 
-``make install`` copies smentlcdd and smentlcdctl to ``$HOME/.local/bin``,
+``make install`` copies smentlcdd and smentlcdctl to ``$HOME/.local/bin`` and
 installs smentlcd.service and smentlcd.socket under
-``$HOME/.config/systemd/user``, writes /etc/udev/rules.d/39-smentlcd.rules, and
-creates the ``smentlcd`` group using sudo(8).
+``$HOME/.config/systemd/user``.
+
+Install the udev rule and create the ``smentlcd`` group:
+
+.. code-block:: shell
+
+	make install-udev
+
+``make install-udev`` writes /etc/udev/rules.d/39-smentlcd.rules, creates the
+``smentlcd`` group, and reloads udev rules using sudo(8).
 
 Add your user to the ``smentlcd`` group:
 
@@ -162,3 +172,20 @@ Query the device status:
 .. code-block:: shell
 
 	smentlcdctl stat
+
+Uninstallation
+==============
+
+From the repository root, disable the socket, stop the service, and remove the
+binaries and systemd(1) user units:
+
+.. code-block:: shell
+
+	make uninstall
+
+Remove /etc/udev/rules.d/39-smentlcd.rules and delete the ``smentlcd`` group
+using sudo(8):
+
+.. code-block:: shell
+
+	make uninstall-udev

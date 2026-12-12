@@ -1,7 +1,17 @@
 smentlcd
 ========
 
-A small daemon that controls SpaceMouse Enterprise LCD.
+A small driver that controls the SpaceMouse Enterprise LCD.
+
+Responsibility
+==============
+
+smentlcd is strictly a LCD driver for the SpaceMouse Enterprise. Its job is to
+send prepared frames to the screen and manage playback.
+
+It doesn't -- and won't -- resize, crop, pad, composite, render text, or
+otherwise format images. Preparing assets to match the LCD's requirements is
+left to external tools or caller scripts.
 
 Motivation
 ==========
@@ -46,7 +56,7 @@ is rendered online at:
 Entry points:
 
 	Documentation/user-guide/	installation and usage
-	Documentation/protocol/		wire and IPC protocol specifications
-	Documentation/internals/	daemon and controller internals
-	Documentation/core-api/		core utility APIs
 	Documentation/build-system/	build system
+	Documentation/core-api/		core utility APIs
+	Documentation/internals/	daemon and controller internals
+	Documentation/protocol/		wire and IPC protocol specifications

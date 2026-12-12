@@ -33,7 +33,7 @@ claim failures leave it disabled.
 On disconnect, the device enters a closing state. Closing the device handle is
 deferred until all in-flight transfers complete.
 
-Arrival during cleanup or failure to schedule deferred cleanup is fatal.
+Arrival during cleanup is fatal.
 
 Frame Transfers
 ===============
@@ -44,6 +44,11 @@ timeout CONFIG_DEV_XFER_TIMEOUT.
 Transfers draw from a fixed pool of 32 buffers. Frame data is copied into a pool
 slot before returning because the playback snapshot may be replaced while
 transfers are still in flight.
+
+A disconnect or endpoint stall during a transfer disables the device. Transfer
+timeouts are tracked in a sliding window; reaching CONFIG_DEV_XFER_TIMEOUT_LIMIT
+timeouts within CONFIG_DEV_XFER_TIMEOUT_WINDOW milliseconds also disables the
+device.
 
 API Reference
 =============
