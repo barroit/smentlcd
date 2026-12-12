@@ -17,11 +17,11 @@ struct playback_frames {
 	const size_t *delays;
 };
 
-void playback_snapshot(const struct playback_frames *frames);
-
 int playback_loaded(void);
 
 int playback_running(void);
+
+void playback_snapshot(const struct playback_frames *frames);
 
 void playback_start(void);
 

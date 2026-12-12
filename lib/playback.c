@@ -37,6 +37,16 @@ struct playback_ctx {
 
 static struct playback_ctx ctx;
 
+int playback_loaded(void)
+{
+	return ctx.state & PLAYBACK_LOADED;
+}
+
+int playback_running(void)
+{
+	return ctx.state & PLAYBACK_RUNNING;
+}
+
 void playback_snapshot(const struct playback_frames *frames)
 {
 	size_t delays_len = sizeof(*ctx.delays) * frames->count;
@@ -65,14 +75,9 @@ void playback_snapshot(const struct playback_frames *frames)
 	ctx.state = PLAYBACK_LOADED;
 }
 
-int playback_loaded(void)
+static inline size_t prev_frame_idx(void)
 {
-	return ctx.state & PLAYBACK_LOADED;
-}
-
-int playback_running(void)
-{
-	return ctx.state & PLAYBACK_RUNNING;
+	return (ctx.idx ?: ctx.count) - 1;
 }
 
 static int loop_frame(void)
@@ -81,22 +86,13 @@ static int loop_frame(void)
 	size_t len;
 	size_t delay;
 
-	if (!dev_enabled()) {
-		playback_pause();
-		return 0;
-	}
-
 	len = packet_size(ctx.frame);
 	delay = ctx.delays[ctx.idx];
 
-	err = dev_submit_frame(ctx.frame, len);
-	if (err < 0) {
-		playback_pause();
-		return 0;
-	} else if (err) {
-		warn("frame %zu dropped due to transfer buffer slot exhaustion",
-		     ctx.idx);
-	}
+	if (dev_enabled())
+		err = dev_submit_frame(ctx.frame, len);
+	else
+		err = -1;
 
 	ctx.idx++;
 	if (ctx.idx == ctx.count) {
@@ -104,6 +100,14 @@ static int loop_frame(void)
 		ctx.frame = ctx.frames;
 	} else {
 		ctx.frame += len;
+	}
+
+	if (err < 0) {
+		playback_pause();
+		return 0;
+	} else if (err) {
+		warn("frame %zu dropped due to transfer buffer exhaustion",
+		     prev_frame_idx());
 	}
 
 	event_timer_advance(ctx.timer, delay);
@@ -121,11 +125,25 @@ void playback_start(void)
 	playback_resume();
 }
 
+static void rewind_frame(void)
+{
+	size_t prev_idx = prev_frame_idx();
+	uint8_t *prev_frame = ctx.frames;
+	size_t idx;
+
+	for (idx = 0; idx < prev_idx; idx++)
+		prev_frame += packet_size(prev_frame);
+
+	ctx.idx = prev_idx;
+	ctx.frame = prev_frame;
+}
+
 void playback_pause(void)
 {
 	event_timer_del(ctx.timer);
 	free(ctx.timer);
 
+	rewind_frame();
 	ctx.state &= ~PLAYBACK_RUNNING;
 }
 
