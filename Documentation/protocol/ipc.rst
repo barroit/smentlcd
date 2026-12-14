@@ -51,6 +51,8 @@ Interface Definition
 		device_speed: ?string
 	)
 
+	method Recover() -> ()
+
 	error Failure(type: int, message: string)
 
 The interface is shown in the Varlink IDL syntax.
@@ -134,6 +136,13 @@ device_speed
 	Negotiated link speed (nullable).
 
 The server omits nullable fields from the reply when unavailable.
+
+Recover
+-------
+
+sh.barroit.smentlcd.Recover takes no parameters and returns an empty reply. It
+re-enables a connected but disabled USB device. The request is rejected if
+transfers are still in flight.
 
 Errors
 ======

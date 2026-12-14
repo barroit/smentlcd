@@ -47,6 +47,7 @@ DECLARE_METHOD(pause);
 DECLARE_METHOD(resume);
 DECLARE_METHOD(restart);
 DECLARE_METHOD(stat);
+DECLARE_METHOD(recover);
 
 struct __playback_frames {
 	uint64_t len;
@@ -97,6 +98,8 @@ DEFINE_METHOD(Stat,
 	      DEFINE_OUTPUT(device_speed, SD_VARLINK_STRING,
 			    SD_VARLINK_NULLABLE));
 
+DEFINE_METHOD(Recover);
+
 DEFINE_ERROR(Failure,
 	     DEFINE_FIELD(type, SD_VARLINK_INT, 0),
 	     DEFINE_FIELD(message, SD_VARLINK_STRING, 0));
@@ -107,6 +110,7 @@ DEFINE_INTERFACE(scheme, IPC_INTERFACE,
 		 &vl_method_Resume,
 		 &vl_method_Restart,
 		 &vl_method_Stat,
+		 &vl_method_Recover,
 		 &vl_error_Failure);
 
 static struct method methods[] = {
@@ -115,6 +119,7 @@ static struct method methods[] = {
 	{ IPC_INTERFACE ".Resume", method_resume },
 	{ IPC_INTERFACE ".Restart", method_restart },
 	{ IPC_INTERFACE ".Stat", method_stat },
+	{ IPC_INTERFACE ".Recover", method_recover },
 	{},
 };
 
@@ -306,6 +311,19 @@ DECLARE_METHOD(stat)
 	struct ipc_response res = {
 		.st = &st,
 	};
+
+	record("running");
+	ctx.handler(&req, &res);
+
+	return reply(link, &res);
+}
+
+DECLARE_METHOD(recover)
+{
+	struct ipc_request req = {
+		.type = IPC_REQ_RECOVER,
+	};
+	struct ipc_response res = { 0 };
 
 	record("running");
 	ctx.handler(&req, &res);

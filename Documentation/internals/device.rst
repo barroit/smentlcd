@@ -50,6 +50,8 @@ timeouts are tracked in a sliding window; reaching CONFIG_DEV_XFER_TIMEOUT_LIMIT
 timeouts within CONFIG_DEV_XFER_TIMEOUT_WINDOW milliseconds also disables the
 device.
 
+A connected but disabled device can be re-enabled through dev_recover().
+
 API Reference
 =============
 

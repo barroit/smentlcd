@@ -13,7 +13,9 @@ const char *help_start = "start the daemon process";
 
 static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 {
-	if (!dev_enabled()) {
+	int err;
+
+	if (req->type != IPC_REQ_RECOVER && !dev_enabled()) {
 		res->type = IPC_RES_FAILURE;
 		res->failure.type = IPC_FAIL_ERROR;
 		res->failure.mesg = "device unavailable";
@@ -63,6 +65,32 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 	case IPC_REQ_STAT:
 		res->type = IPC_RES_STAT;
 		dev_stat(res->st);
+		break;
+
+	case IPC_REQ_RECOVER:
+		if (!dev_plugged()) {
+			res->type = IPC_RES_FAILURE;
+			res->failure.type = IPC_FAIL_ERROR;
+			res->failure.mesg = "device isn't connected";
+			break;
+		}
+		if (dev_enabled()) {
+			res->type = IPC_RES_FAILURE;
+			res->failure.type = IPC_FAIL_WARN;
+			res->failure.mesg = "device is enabled";
+			break;
+		}
+
+		err = dev_recover();
+		if (err < 0) {
+			res->type = IPC_RES_FAILURE;
+			res->failure.type = IPC_FAIL_ERROR;
+			res->failure.mesg = "device recovery failed, check journalctl for details";
+		} else if (err) {
+			res->type = IPC_RES_FAILURE;
+			res->failure.type = IPC_FAIL_ERROR;
+			res->failure.mesg = "transfers are still in flight";
+		}
 	}
 
 	return;

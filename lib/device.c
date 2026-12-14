@@ -24,6 +24,9 @@
 
 #define USB_PORT_DEPTH 7
 
+#define LCD_INTERFACE 0
+#define LCD_ENDPOINT  0x01
+
 #define DEV_PLUGGED (1 << 0)
 #define DEV_ENABLED (1 << 1)
 #define DEV_CLOSING (1 << 2)
@@ -150,7 +153,7 @@ static void claim_lcd_interface(void)
 	if (!(ctx.state & DEV_PLUGGED))
 		return;
 
-	err = libusb_claim_interface(ctx.dh, 0);
+	err = libusb_claim_interface(ctx.dh, LCD_INTERFACE);
 	if (err) {
 		error_libusb(err, "can't claim device interface for LCD I/O");
 		disable_device();
@@ -245,9 +248,42 @@ void dev_init(void)
 	enable_hotplug();
 }
 
+int dev_plugged(void)
+{
+	return ctx.state & DEV_PLUGGED;
+}
+
 int dev_enabled(void)
 {
 	return ctx.state & DEV_ENABLED;
+}
+
+int dev_recover(void)
+{
+	int err;
+
+	if (ctx.xfer.used)
+		return 1;
+
+	err = libusb_claim_interface(ctx.dh, LCD_INTERFACE);
+	if (err) {
+		error_libusb(err, "can't claim device interface for LCD I/O");
+		return -1;
+	}
+
+	err = libusb_clear_halt(ctx.dh, LCD_ENDPOINT);
+	if (err) {
+		error_libusb(err, "can't clear halt on LCD endpoint");
+		return -1;
+	}
+
+	ctx.timeout.idx = 0;
+	ctx.timeout.fill = 0;
+
+	ctx.state |= DEV_ENABLED;
+	record("device enabled");
+
+	return 0;
 }
 
 static void account_timeout(size_t required, size_t actual)
@@ -348,7 +384,7 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 	}
 
 	memcpy(ctx.xfer.buf[slot], buf, size);
-	libusb_fill_bulk_transfer(xfer, ctx.dh, 0x01,
+	libusb_fill_bulk_transfer(xfer, ctx.dh, LCD_ENDPOINT,
 				  ctx.xfer.buf[slot], size,
 				  xfer_complete, &ctx.xfer.buf[slot],
 				  CONFIG_DEV_XFER_TIMEOUT);

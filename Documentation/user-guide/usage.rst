@@ -55,11 +55,15 @@ Status and Version Commands
 ``smentlcdctl stat``
 	Fetches and prints the device information.
 
+``smentlcdctl recover``
+	Re-enables a connected device after it has been disabled.
+
 ``smentlcdctl version``
 	Prints the smentlcd version.
 
-All commands except ``smentlcdctl version`` connect to smentlcdd and require the
-device to be connected and enabled.
+All commands except ``smentlcdctl version`` connect to smentlcdd. Playback
+commands and ``smentlcdctl stat`` require the device to be connected and
+enabled; ``smentlcdctl recover`` requires it to be connected and disabled.
 
 Device Reconnection and Recovery
 ================================
@@ -70,9 +74,10 @@ reconnecting. Run ``smentlcdctl restart`` to show the loaded image or GIF again,
 ``smentlcdctl resume`` to continue a paused animation, or ``smentlcdctl play``
 to load a new file.
 
-Repeated transfer errors or timeouts disable the device. If commands report the
-device as unavailable or the display stops responding, unplug and replug the
-device before running smentlcdctl again.
+Repeated transfer errors or timeouts disable the device. Run
+``smentlcdctl recover`` to re-enable it without replugging. If recovery fails
+or the display stays unresponsive, unplug and replug the device before running
+smentlcdctl again.
 
 Managing the Daemon
 ===================

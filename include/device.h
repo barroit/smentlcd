@@ -51,11 +51,28 @@ struct dev_stat {
 void dev_init(void);
 
 /**
+ * dev_plugged() - Check whether the device is connected.
+ *
+ * Return: Nonzero if connected, zero otherwise.
+ */
+int dev_plugged(void);
+
+/**
  * dev_enabled() - Check whether the device is ready for I/O.
  *
  * Return: Nonzero if ready, zero otherwise.
  */
 int dev_enabled(void);
+
+/**
+ * dev_recover() - Re-enable a disabled device for I/O.
+ *
+ * The caller must ensure the device is connected and disabled.
+ *
+ * Return: Zero on success, 1 if transfers are still in flight, or -1 on
+ * failure.
+ */
+int dev_recover(void);
 
 /**
  * dev_submit_frame() - Submit an asynchronous bulk frame transfer to the LCD.

@@ -21,6 +21,7 @@ struct playback_frames;
  * @IPC_REQ_RESUME: Resume paused playback.
  * @IPC_REQ_RESTART: Restart loaded playback from the first frame.
  * @IPC_REQ_STAT: Query USB device status.
+ * @IPC_REQ_RECOVER: Re-enable a disabled USB device.
  * @__IPC_REQ_MAX: Number of request types.
  */
 enum ipc_request_type {
@@ -29,6 +30,7 @@ enum ipc_request_type {
 	IPC_REQ_RESUME,
 	IPC_REQ_RESTART,
 	IPC_REQ_STAT,
+	IPC_REQ_RECOVER,
 
 	__IPC_REQ_MAX,
 };

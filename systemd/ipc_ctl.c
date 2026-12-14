@@ -39,6 +39,7 @@ static const char *methods[__IPC_REQ_MAX] = {
 	[IPC_REQ_RESUME] = IPC_INTERFACE ".Resume",
 	[IPC_REQ_RESTART] = IPC_INTERFACE ".Restart",
 	[IPC_REQ_STAT] = IPC_INTERFACE ".Stat",
+	[IPC_REQ_RECOVER] = IPC_INTERFACE ".Recover",
 };
 
 static const struct sd_json_dispatch_field stat_var_table[] = {
@@ -189,6 +190,7 @@ void ipc_call(const struct ipc_request *req,
 	case IPC_REQ_PAUSE:
 	case IPC_REQ_RESUME:
 	case IPC_REQ_RESTART:
+	case IPC_REQ_RECOVER:
 		res.type = IPC_RES_SUCCESS;
 		break;
 	case IPC_REQ_STAT:
