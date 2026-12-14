@@ -8,8 +8,6 @@
 #include "log_nb.h"
 #include "parse_argv.h"
 
-#include "stdlib.h"
-
 static const char *usage[] = {
 	"smentlcd <command> [<args>]",
 	NULL,

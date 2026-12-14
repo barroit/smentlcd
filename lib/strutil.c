@@ -3,10 +3,10 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+#include "strutil.h"
+
 #include <stddef.h>
 #include <string.h>
-
-#include "strutil.h"
 
 const char *str_skip(const char *s1, const char *s2)
 {

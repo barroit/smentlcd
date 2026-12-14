@@ -3,6 +3,8 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+#include "parse_argv.h"
+
 #include <assert.h>
 #include <ctype.h>
 #include <stdint.h>
@@ -13,7 +15,6 @@
 #include "compiler.h"
 #include "list.h"
 #include "log.h"
-#include "parse_argv.h"
 #include "patch/strchrnul.h"
 #include "strbuf.h"
 #include "strlist.h"

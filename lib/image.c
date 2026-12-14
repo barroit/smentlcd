@@ -13,6 +13,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "calc.h"
 #include "cpp.h"
 #include "log.h"
 #include "stb_image.h"

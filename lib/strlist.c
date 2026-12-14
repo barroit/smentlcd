@@ -3,6 +3,8 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+#include "strlist.h"
+
 #include <assert.h>
 #include <ctype.h>
 #include <stdlib.h>
@@ -10,8 +12,8 @@
 #include <wctype.h>
 
 #include "compiler.h"
+#include "list.h"
 #include "strbuf.h"
-#include "strlist.h"
 #include "unicode.h"
 #include "xalloc.h"
 

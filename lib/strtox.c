@@ -3,12 +3,12 @@
  * Copyright 2024 Jiamu Sun <barroit@linux.com>
  */
 
+#include "strtox.h"
+
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
 #include <stddef.h>
-
-#include "strtox.h"
 
 static inline int has_hex_prefix(const char *str)
 {

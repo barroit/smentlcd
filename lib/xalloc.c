@@ -3,7 +3,8 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include <errno.h>
+#include "xalloc.h"
+
 #include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,7 +15,6 @@
 #include "cpp.h"
 #include "log.h"
 #include "patch/reallocarray.h"
-#include "xalloc.h"
 
 static inline void __assert_allocated(const char *file, int line,
 				      const char *func, void *ptr,

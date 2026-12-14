@@ -8,7 +8,6 @@
 
 #include <sys/types.h>
 
-#include "attr.h"
 #include "calc.h"
 #include "compiler.h"
 

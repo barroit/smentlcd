@@ -11,7 +11,6 @@
 #include <limits.h>
 #include <stdint.h>
 
-#include "attr.h"
 #include "compiler.h"
 #include "log.h"
 

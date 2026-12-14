@@ -9,7 +9,6 @@
 #include <poll.h>
 #include <stdint.h>
 #include <sys/eventfd.h>
-#include <unistd.h>
 
 #include "barrier.h"
 #include "compiler.h"

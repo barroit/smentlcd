@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <sys/mman.h>
 #include <systemd/sd-json.h>
+#include <systemd/sd-varlink-idl.h>
 #include <systemd/sd-varlink.h>
 #include <unistd.h>
 

@@ -3,12 +3,13 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include <stdlib.h>
+#include "unicode.h"
+
 #include <locale.h>
+#include <stdlib.h>
 
 #include "calc.h"
 #include "log.h"
-#include "unicode.h"
 
 unsigned int _uc_mbctype[] = {
 	[0x00 ... 0x7f] = _UC_9A,

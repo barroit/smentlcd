@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <systemd/sd-json.h>
 #include <systemd/sd-path.h>
 #include <systemd/sd-varlink.h>
 

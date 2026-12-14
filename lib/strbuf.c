@@ -3,13 +3,14 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+#include "strbuf.h"
+
 #include <assert.h>
 #include <stdarg.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-#include "strbuf.h"
 #include "xalloc.h"
 
 void sb_init(struct strbuf *sb, uint64_t mode)

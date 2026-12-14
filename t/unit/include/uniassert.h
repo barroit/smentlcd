@@ -11,8 +11,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "cpp.h"
-
 #define uniassert_ok_or_ret(ok, ...) \
 	__uniassert_ok_or_ret ## __VA_OPT__(_1)(ok, ##__VA_ARGS__)
 

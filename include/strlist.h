@@ -7,8 +7,8 @@
 #ifndef STRLIST_H
 #define STRLIST_H
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "list.h"
 

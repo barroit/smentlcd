@@ -3,10 +3,10 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include "compiler.h"
-#include "log.h"
-
 #include <systemd/sd-id128.h>
+
+#include "attr.h"
+#include "log.h"
 
 static void attr_constructor require_systemd(void)
 {

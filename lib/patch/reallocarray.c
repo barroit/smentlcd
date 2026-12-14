@@ -3,11 +3,12 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+#include "patch/reallocarray.h"
+
 #include <errno.h>
 #include <stdlib.h>
 
 #include "calc.h"
-#include "patch/reallocarray.h"
 
 void *reallocarray(void *ptr, size_t nmemb, size_t size)
 {

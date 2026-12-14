@@ -5,6 +5,8 @@
  */
 
 #include "list.h"
+
+#include "compiler.h"
 #include "log.h"
 
 void __list_die_add(const struct list_head *new,

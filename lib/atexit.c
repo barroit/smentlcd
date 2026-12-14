@@ -4,10 +4,10 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+#include "atexit.h"
+
 #include <stdlib.h>
 
-#include "atexit.h"
-#include "attr.h"
 #include "list.h"
 #include "xalloc.h"
 

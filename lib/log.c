@@ -7,14 +7,17 @@
 
 #include <assert.h>
 #include <inttypes.h>
+#include <stdarg.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
 
+#include "ansi.h"
+#include "cpp.h"
 #include "log_nb.h"
 #include "rio.h"
-#include "ansi.h"
 #include "strbuf.h"
 
 #define PREFIX_BUF_LEN  0x200
