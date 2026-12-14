@@ -104,18 +104,22 @@
 #define unlikely(x) cc_expect(!!(x), 0)
 
 /**
- * macro BUG_ON - Trigger a compilation error if a condition is true.
- * @x: Compile-time condition.
+ * macro cc_bug_on - Trigger a compilation error if a condition is true.
+ * @e: Compile-time condition.
+ * @...: Optional diagnostic message string literal.
  */
-#define BUG_ON(x) if (BUG_ON_EXPR(x))
+#define cc_bug_on(e, ...) ((void)cc_bug_on_zero(e, ##__VA_ARGS__))
 
 /**
- * macro BUG_ON_EXPR - Trigger a compilation error within an expression.
- * @x: Compile-time condition.
+ * macro cc_bug_on_zero - Trigger a compilation error within an expression.
+ * @e: Compile-time condition.
+ * @...: Optional diagnostic message string literal.
  *
- * Return: Zero if @x is false.
+ * Return: Zero if @e is false.
  */
-#define BUG_ON_EXPR(x) (sizeof(struct { int:(-!!(x)); }) & 0)
+#define cc_bug_on_zero(e, ...) __cc_bug_on_zero(e, ##__VA_ARGS__, #e " is true")
+#define __cc_bug_on_zero(e, msg, ...) \
+	((int)sizeof(struct { _Static_assert(!(e), msg); }))
 
 /**
  * macro type_is_same - Test whether two expressions have compatible types.
@@ -139,32 +143,32 @@
  * @a: First expression.
  * @b: Second expression.
  */
-#define assert_same_type(a, b) BUG_ON_EXPR(!type_is_same(a, b))
+#define assert_same_type(a, b) cc_bug_on_zero(!type_is_same(a, b))
 
 /**
  * macro assert_diff_type - Require two expressions to have incompatible types.
  * @a: First expression.
  * @b: Second expression.
  */
-#define assert_diff_type(a, b) BUG_ON_EXPR(type_is_same(a, b))
+#define assert_diff_type(a, b) cc_bug_on_zero(type_is_same(a, b))
 
 /**
  * macro assert_array - Require an expression to be an array.
  * @x: Expression to check.
  */
-#define assert_array(x) BUG_ON_EXPR(type_is_same(x, &x[0]))
+#define assert_array(x) cc_bug_on_zero(type_is_same(x, &x[0]))
 
 /**
  * macro assert_pow2 - Require a nonzero power-of-two constant.
  * @x: Value to check.
  */
-#define assert_pow2(x) BUG_ON_EXPR(!(x) || ((x) & ((x) - 1)))
+#define assert_pow2(x) cc_bug_on_zero(!(x) || ((x) & ((x) - 1)))
 
 /**
  * macro assert_ascii - Require the highest bit of a byte to be clear.
  * @x: Value to check.
  */
-#define assert_ascii(x) BUG_ON_EXPR(((unsigned char)x) & 0x80)
+#define assert_ascii(x) cc_bug_on_zero(((unsigned char)x) & 0x80)
 
 /**
  * macro container_of - Get the containing structure from a member pointer.
@@ -178,8 +182,8 @@
  */
 #define container_of(x, type, memb)				\
 ({								\
-	BUG_ON(!type_is_same(*(x), void) &&			\
-	       !type_is_same(*(x), ((type *)0)->memb));		\
+	cc_bug_on(!type_is_same(*(x), void) &&			\
+		  !type_is_same(*(x), ((type *)0)->memb));	\
 	(type *)((void *)(x) - cc_offsetof(type, memb));	\
 })
 
