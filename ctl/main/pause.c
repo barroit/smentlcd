@@ -6,8 +6,8 @@
 #include <stdlib.h>
 
 #include "ipc.h"
-#include "log.h"
 #include "parse_argv.h"
+#include "print.h"
 
 static const char *usage[] = {
 	"smentlcdctl pause",

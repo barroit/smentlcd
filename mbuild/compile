@@ -2,8 +2,8 @@
 
 obj-lib += build/lib/atexit.o \
 	   build/lib/list.o \
-	   build/lib/log.o \
 	   build/lib/parse_argv.o \
+	   build/lib/print.o \
 	   build/lib/rio.o \
 	   build/lib/sanitizer.o \
 	   build/lib/strbuf.o \
@@ -18,8 +18,8 @@ obj-lib_ctl += build/lib/image.o \
 	       build/lib/packet.o
 
 obj-lib_daemon += build/lib/device.o \
-		  build/lib/log_nb.o \
-		  build/lib/playback.o
+		  build/lib/playback.o \
+		  build/lib/wqueue.o
 
 ifeq ($(SERVICE),systemd)
   obj-lib += build/systemd/xsystemd.o
@@ -29,7 +29,6 @@ ifeq ($(SERVICE),systemd)
 
   obj-lib_daemon += build/systemd/event.o \
 		    build/systemd/ipc_daemon.o \
-		    build/systemd/log_nb.o \
 		    build/systemd/pcheck.o
 endif
 

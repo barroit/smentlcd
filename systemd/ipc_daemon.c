@@ -16,8 +16,8 @@
 
 #include "device.h"
 #include "event.h"
-#include "log.h"
 #include "playback.h"
+#include "print.h"
 #include "xalloc.h"
 #include "xsystemd.h"
 
@@ -220,8 +220,8 @@ DECLARE_METHOD(play)
 
 	fd = sd_varlink_take_fd(link, 0);
 	if (fd < 0) {
-		error("missing frames file descriptor for "
-		      IPC_INTERFACE ".Play");
+		pr_err("missing frames file descriptor for "
+		       IPC_INTERFACE ".Play");
 		goto err_param;
 	}
 
@@ -229,11 +229,11 @@ DECLARE_METHOD(play)
 				    &__frames, &bad);
 	if (ret < 0) {
 		if (bad)
-			error_errno2(-ret, "bad field '%s' in "
-				     IPC_INTERFACE ".Play parameters", bad);
+			pr_err_errno2(-ret, "bad field '%s' in "
+				      IPC_INTERFACE ".Play parameters", bad);
 		else
-			error_errno2(-ret, "invalid parameters for "
-				     IPC_INTERFACE ".Play");
+			pr_err_errno2(-ret, "invalid parameters for "
+				      IPC_INTERFACE ".Play");
 
 		close(fd);
 		goto err_param;
@@ -247,7 +247,7 @@ DECLARE_METHOD(play)
 	frames.count = __frames.count;
 	frames.delays = delays;
 
-	record("running");
+	pr_debug("running");
 	ctx.handler(&req, &res);
 
 	close(fd);
@@ -270,7 +270,7 @@ DECLARE_METHOD(pause)
 	};
 	struct ipc_response res = { 0 };
 
-	record("running");
+	pr_debug("running");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -283,7 +283,7 @@ DECLARE_METHOD(resume)
 	};
 	struct ipc_response res = { 0 };
 
-	record("running");
+	pr_debug("running");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -296,7 +296,7 @@ DECLARE_METHOD(restart)
 	};
 	struct ipc_response res = { 0 };
 
-	record("running");
+	pr_debug("running");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -313,7 +313,7 @@ DECLARE_METHOD(stat)
 		.st = &st,
 	};
 
-	record("running");
+	pr_debug("running");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -326,7 +326,7 @@ DECLARE_METHOD(recover)
 	};
 	struct ipc_response res = { 0 };
 
-	record("running");
+	pr_debug("running");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);

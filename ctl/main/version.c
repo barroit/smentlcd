@@ -6,8 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "log.h"
 #include "parse_argv.h"
+#include "print.h"
 
 static const char *usage[] = {
 	"smentlcdctl version",

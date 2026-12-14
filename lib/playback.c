@@ -12,8 +12,8 @@
 #include "compiler.h"
 #include "device.h"
 #include "event.h"
-#include "log.h"
 #include "packet.h"
+#include "print.h"
 #include "xalloc.h"
 
 struct playback_ctx {
@@ -81,7 +81,7 @@ static int loop_frame(void)
 	if (dev_enabled) {
 		err = dev_submit_frame(ctx.frame, len);
 		if (err)
-			warn("failed to submit frame %zu", ctx.idx);
+			pr_warn("failed to submit frame %zu", ctx.idx);
 	}
 
 	ctx.idx++;

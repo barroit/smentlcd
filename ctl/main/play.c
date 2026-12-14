@@ -7,10 +7,10 @@
 
 #include "image.h"
 #include "ipc.h"
-#include "log.h"
 #include "packet.h"
 #include "parse_argv.h"
 #include "playback.h"
+#include "print.h"
 
 static const char *usage[] = {
 	"smentlcdctl play [<options>] <filename>",

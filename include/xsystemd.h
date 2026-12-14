@@ -20,6 +20,7 @@ enum __xsd_symbol {
 
 	__xsd_ev_default,
 	__xsd_ev_loop,
+	__xsd_ev_add_signal,
 	__xsd_ev_add_defer,
 	__xsd_ev_add_timer,
 	__xsd_ev_add_io,
@@ -106,6 +107,13 @@ enum __xsd_symbol {
  * Return: Exit code returned by sd_event_loop().
  */
 #define xsd_ev_loop(ev) __xsd(ev_loop, ev)
+
+/**
+ * macro xsd_ev_add_signal - Exit the event loop on receipt of a signal.
+ * @ev: Event loop.
+ * @sig: Blocked signal number.
+ */
+#define xsd_ev_add_signal(ev, sig) __xsd(ev_add_signal, ev, sig)
 
 /**
  * macro xsd_ev_add_defer - Wrap sd_event_add_defer().

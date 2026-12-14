@@ -6,7 +6,7 @@
 #include <systemd/sd-id128.h>
 
 #include "attr.h"
-#include "log.h"
+#include "print.h"
 
 static void attr_constructor require_systemd(void)
 {
@@ -21,5 +21,5 @@ static void attr_constructor require_systemd(void)
 		die_errno2(-err, "failed to get invocation id");
 
 	sd_id128_to_uuid_string(id, buf);
-	record("systemd invocation ID is %s", buf);
+	pr_debug("systemd invocation ID is %s", buf);
 }

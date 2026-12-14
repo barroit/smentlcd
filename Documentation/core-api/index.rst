@@ -32,18 +32,18 @@ Data structures, string manipulation, text conversion, and Unicode support.
    strutil
    unicode
 
-Input, Output, and Logging
-==========================
+Input, Output, and Printing
+===========================
 
-Terminal formatting, input and output routines, and logging facilities.
+Terminal formatting, input and output routines, and printing facilities.
 
 .. toctree::
    :maxdepth: 1
 
    ansi
-   log
-   log_nb
+   print
    rio
+   wqueue
 
 General Utilities
 =================

@@ -14,8 +14,8 @@
 
 #include "compiler.h"
 #include "list.h"
-#include "log.h"
 #include "patch/strchrnul.h"
+#include "print.h"
 #include "strbuf.h"
 #include "strlist.h"
 #include "strtox.h"
@@ -203,8 +203,8 @@ static void assign_count(struct pa_opt *opt, const char *arg, uint64_t flags)
 		*p += 1;
 }
 
-#define bug_abuse(opt, flags, abuse) \
-	bug("%s abuses %s", fmt_cli_name(opt, flags), abuse);
+#define BUG_ABUSE(opt, flags, abuse) \
+	BUG("%s abuses %s", fmt_cli_name(opt, flags), abuse);
 
 static void __assign_number(struct pa_opt *opt, const char *str, uint64_t flags)
 {
@@ -237,7 +237,7 @@ static void assign_number(struct pa_opt *opt, const char *arg, uint64_t flags)
 	else if (opt->flags & PA_OPT_LAX_ARG)
 		__assign_number(opt, (const char *)opt->ext, flags);
 	else
-		bug_abuse(opt, flags, "PA_OPT_NO_ARG");
+		BUG_ABUSE(opt, flags, "PA_OPT_NO_ARG");
 }
 
 static void assign_string(struct pa_opt *opt, const char *arg, uint64_t flags)
@@ -251,7 +251,7 @@ static void assign_string(struct pa_opt *opt, const char *arg, uint64_t flags)
 	else if (opt->flags & PA_OPT_LAX_ARG)
 		*p = (const char *)opt->ext;
 	else
-		bug_abuse(opt, flags, "PA_OPT_NO_ARG");
+		BUG_ABUSE(opt, flags, "PA_OPT_NO_ARG");
 }
 
 static void assign_cmdmode(struct pa_opt *opt, const char *arg, uint64_t flags)
@@ -272,7 +272,7 @@ static void assign_pick(struct pa_opt *opt, const char *arg, uint64_t flags)
 	else if (opt->flags & PA_OPT_LAX_ARG)
 		*p = *options;
 	else
-		bug_abuse(opt, flags, "PA_OPT_NO_ARG");
+		BUG_ABUSE(opt, flags, "PA_OPT_NO_ARG");
 
 	if (!*p)
 		return;
@@ -502,7 +502,7 @@ static enum pa_res parse_cli_arg(struct pa_ctx *ctx)
 		if (str[0] == 0) {
 			if (ctx->flags & __PA_HAS_CMD &&
 			    !(ctx->flags & PA_LAX_CMD)) {
-				error("'%s' requires a command", path.buf);
+				pr_err("'%s' requires a command", path.buf);
 				param_show_help(ctx, stderr);
 			}
 
@@ -584,7 +584,7 @@ out:
 
 	if (ctx.flags & __PA_HAS_CMD && !(ctx.flags & PA_LAX_CMD) && !ret) {
 		if (argc > 1)
-			error("'%s' requires a command", path.buf);
+			pr_err("'%s' requires a command", path.buf);
 
 		param_show_help(&ctx, argc > 1 ? stderr : stdout);
 	}

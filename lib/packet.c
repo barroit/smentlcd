@@ -40,7 +40,7 @@
 #include <sys/mman.h>
 
 #include "libdeflate.h"
-#include "log.h"
+#include "print.h"
 #include "xalloc.h"
 
 /*

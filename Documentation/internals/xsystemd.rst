@@ -11,9 +11,8 @@ error checks at every call site.
 Failure Handling
 ================
 
-Out-of-memory failures (-ENOMEM) abort the process. Other negative errors
-terminate via die_errno2(). Diagnostics include the call-site file, line number,
-and function name.
+All negative errors terminate the process. Diagnostics include the call-site
+file, line number, and function name.
 
 API Reference
 =============

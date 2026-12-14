@@ -15,7 +15,7 @@
 
 #include "calc.h"
 #include "cpp.h"
-#include "log.h"
+#include "print.h"
 #include "stb_image.h"
 #include "strutil.h"
 #include "xalloc.h"

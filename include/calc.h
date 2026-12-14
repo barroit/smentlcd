@@ -12,7 +12,7 @@
 #include <stdint.h>
 
 #include "compiler.h"
-#include "log.h"
+#include "print.h"
 
 /**
  * macro sizeof_array - Count the elements of an array.
@@ -91,7 +91,7 @@
 #define mult_or_die(a, b)			\
 ({						\
 	if (unlikely(mult_is_overflow(a, b)))	\
-		bug("%" PRIuMAX " * %" PRIuMAX	\
+		BUG("%" PRIuMAX " * %" PRIuMAX	\
 		    " overflows in %zu-byte",	\
 		    (a), (b), sizeof(a));	\
 	(a) * (b);				\
@@ -110,7 +110,7 @@
 #define add_or_die(a, b)			\
 ({						\
 	if (unlikely(add_is_overflow(a, b)))	\
-		bug("%" PRIuMAX " + %" PRIuMAX	\
+		BUG("%" PRIuMAX " + %" PRIuMAX	\
 		    " overflows in %zu-byte",	\
 		    (a), (b), sizeof(a));	\
 	(a) + (b);				\

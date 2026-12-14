@@ -5,17 +5,14 @@
 
 #include "xsystemd.h"
 
-#include <errno.h>
 #include <stdarg.h>
-#include <stdlib.h>
 #include <systemd/sd-event.h>
 #include <systemd/sd-json.h>
 #include <systemd/sd-path.h>
 #include <systemd/sd-varlink.h>
-#include <unistd.h>
 
 #include "compiler.h"
-#include "log.h"
+#include "print.h"
 
 static int json_set_u64(va_list ap)
 {
@@ -85,6 +82,14 @@ static int ev_loop(va_list ap)
 	struct sd_event *ev = va_arg(ap, struct sd_event *);
 
 	return sd_event_loop(ev);
+}
+
+static int ev_add_signal(va_list ap)
+{
+	struct sd_event *ev = va_arg(ap, struct sd_event *);
+	int sig = va_arg(ap, int);
+
+	return sd_event_add_signal(ev, NULL, sig, NULL, NULL);
 }
 
 static int ev_add_defer(va_list ap)
@@ -255,6 +260,7 @@ int __xsd_call(const char *file, int line, const char *caller,
 
 		[__xsd_ev_default]         = ev_default,
 		[__xsd_ev_loop]            = ev_loop,
+		[__xsd_ev_add_signal]      = ev_add_signal,
 		[__xsd_ev_add_defer]       = ev_add_defer,
 		[__xsd_ev_add_timer]       = ev_add_timer,
 		[__xsd_ev_add_io]          = ev_add_io,
@@ -286,12 +292,6 @@ int __xsd_call(const char *file, int line, const char *caller,
 
 	if (ret >= 0)
 		return ret;
-
-	if (ret == -ENOMEM) {
-		log_writef(STDERR_FILENO, NULL, NULL,
-			   "%s:%d,%s(): out of memory", file, line, caller);
-		abort();
-	}
 
 	die_errno2(-ret, "%s:%d,%s(): %s() failed", file, line, caller, name);
 }

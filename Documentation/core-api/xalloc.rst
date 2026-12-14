@@ -13,14 +13,13 @@ diagnostics.
 Failure Handling
 ================
 
-Allocation and mapping failures produce a diagnostic message and abort the
-process.
+Allocation and mapping failures terminate the process.
 
 xcalloc() and xreallocarray() also check for allocation size overflow.
 
 When CONFIG_WARN_LARGE_ALLOC is enabled, xmalloc(), xcalloc(), xrealloc(), and
 xreallocarray() report allocations greater than or equal to
-CONFIG_LARGE_ALLOC_THRESHOLD without aborting.
+CONFIG_LARGE_ALLOC_THRESHOLD.
 
 API Reference
 =============

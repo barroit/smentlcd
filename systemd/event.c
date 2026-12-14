@@ -5,7 +5,9 @@
 
 #include "event.h"
 
+#include <assert.h>
 #include <poll.h>
+#include <signal.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -26,7 +28,17 @@ void *__event_loop;
 
 void event_init(void)
 {
+	sigset_t mask;
+	int err;
+
+	sigemptyset(&mask);
+	sigaddset(&mask, SIGTERM);
+
+	err = sigprocmask(SIG_BLOCK, &mask, NULL);
+	assert(!err);
+
 	xsd_ev_default(&ctx.loop);
+	xsd_ev_add_signal(ctx.loop, SIGTERM);
 
 	__event_loop = ctx.loop;
 }

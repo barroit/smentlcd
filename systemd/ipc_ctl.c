@@ -14,8 +14,8 @@
 #include <systemd/sd-varlink.h>
 
 #include "device.h"
-#include "log.h"
 #include "playback.h"
+#include "print.h"
 #include "rio.h"
 #include "xalloc.h"
 #include "xsystemd.h"
@@ -140,11 +140,11 @@ static void exit_failure(struct sd_json_variant *reply, const char *err_id)
 
 		switch (type) {
 		case IPC_FAIL_WARN:
-			warn("%s", msg);
-			exit(0);
+			pr_warn("%s", msg);
+			exit(EXIT_SUCCESS);
 		case IPC_FAIL_ERROR:
-			error("%s", msg);
-			exit(128);
+			pr_err("%s", msg);
+			exit(EXIT_FAILURE);
 		case IPC_FAIL_FATAL:
 			die("%s", msg);
 		}

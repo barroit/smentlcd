@@ -3,11 +3,14 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include "compiler.h"
+#include <stdlib.h>
+
 #include "device.h"
 #include "event.h"
 #include "ipc.h"
 #include "playback.h"
+#include "print.h"
+#include "wqueue.h"
 
 const char *help_start = "start the daemon process";
 
@@ -99,7 +102,13 @@ err_no_playback:
 
 int cmd_start(int argc, const char **argv)
 {
+	int err;
+
 	event_init();
+
+	err = wq_init();
+	if (!err)
+		pr_set_sink(wq_write, wq_exit);
 
 	dev_init();
 
@@ -107,5 +116,8 @@ int cmd_start(int argc, const char **argv)
 
 	event_loop();
 
-	cc_trap();
+	if (!err)
+		wq_exit();
+
+	exit(0);
 }

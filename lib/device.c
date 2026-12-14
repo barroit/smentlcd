@@ -19,8 +19,8 @@
 #include "event.h"
 #include "libusb.h"
 #include "list.h"
-#include "log.h"
 #include "packet.h"
+#include "print.h"
 #include "xalloc.h"
 
 #define USB_PORT_DEPTH 7
@@ -88,7 +88,7 @@ static int poll_libusb(void)
 
 	err = libusb_handle_events_timeout(NULL, &tv);
 	if (err) {
-		error_libusb(err, "libusb can't handle pending events");
+		pr_err_libusb(err, "libusb can't handle pending events");
 		return -1;
 	}
 
@@ -144,7 +144,7 @@ static void setup_fd_events(void)
 static void disable_device(void)
 {
 	ctx.state &= ~DEV_ENABLED;
-	record("device disabled");
+	pr_info("device disabled");
 }
 
 static void claim_lcd_interface(void)
@@ -156,7 +156,7 @@ static void claim_lcd_interface(void)
 
 	err = libusb_claim_interface(ctx.dh, LCD_INTERFACE);
 	if (err) {
-		error_libusb(err, "can't claim device interface for LCD I/O");
+		pr_err_libusb(err, "can't claim device interface for LCD I/O");
 		disable_device();
 	} else {
 		ctx.timeout.idx = 0;
@@ -199,15 +199,15 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 
 		err = libusb_open(dev, &ctx.dh);
 		if (err) {
-			error_libusb(err, "can't open device for I/O");
+			pr_err_libusb(err, "can't open device for I/O");
 			break;
 		}
 
 		ctx.state |= DEV_PLUGGED;
 
 		event_defer(claim_lcd_interface);
-		record("device %" PRIx16 ":%" PRIx16 " plugged",
-		       ctx.dd.idVendor, ctx.dd.idProduct);
+		pr_info("device %" PRIx16 ":%" PRIx16 " plugged",
+			ctx.dd.idVendor, ctx.dd.idProduct);
 
 		break;
 
@@ -219,8 +219,8 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 		if (!(ctx.state & DEV_PLUGGED) || dev != ctx.dev)
 			break;
 
-		record("device %" PRIx16 ":%" PRIx16 " unplugged",
-		       ctx.dd.idVendor, ctx.dd.idProduct);
+		pr_info("device %" PRIx16 ":%" PRIx16 " unplugged",
+			ctx.dd.idVendor, ctx.dd.idProduct);
 
 		ctx.state = DEV_CLOSING;
 		event_defer(close_device);
@@ -254,19 +254,20 @@ int dev_recover(void)
 	int err;
 
 	if (ctx.xfer.used) {
-		error("can't recover device while transfers are still in flight");
+		pr_err("can't recover device while transfers are still in "
+		       "flight");
 		return -1;
 	}
 
 	err = libusb_claim_interface(ctx.dh, LCD_INTERFACE);
 	if (err) {
-		error_libusb(err, "can't claim device interface for LCD I/O");
+		pr_err_libusb(err, "can't claim device interface for LCD I/O");
 		return -1;
 	}
 
 	err = libusb_clear_halt(ctx.dh, LCD_ENDPOINT);
 	if (err) {
-		error_libusb(err, "can't clear halt on LCD endpoint");
+		pr_err_libusb(err, "can't clear halt on LCD endpoint");
 		return -1;
 	}
 
@@ -274,7 +275,7 @@ int dev_recover(void)
 	ctx.timeout.fill = 0;
 
 	ctx.state |= DEV_ENABLED;
-	record("device enabled");
+	pr_info("device enabled");
 
 	return 0;
 }
@@ -287,12 +288,12 @@ static void account_timeout(size_t required, size_t actual)
 	struct timeout *ring = &ctx.timeout;
 
 	if (!dev_enabled) {
-		warn("in-flight frame transfer timed out (sent %zu/%zu bytes)",
-		     actual, required);
+		pr_warn("in-flight frame transfer timed out "
+			"(sent %zu/%zu bytes)", actual, required);
 		return;
 	} else {
-		warn("frame transfer timed out (sent %zu/%zu bytes)",
-		     actual, required);
+		pr_warn("frame transfer timed out (sent %zu/%zu bytes)",
+			actual, required);
 	}
 
 	err = clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -307,7 +308,7 @@ static void account_timeout(size_t required, size_t actual)
 
 	if (ring->fill == CONFIG_DEV_XFER_TIMEOUT_LIMIT &&
 	    now - ring->ts[ring->idx] <= CONFIG_DEV_XFER_TIMEOUT_WINDOW) {
-		error("too many frame transfer timeouts");
+		pr_err("too many frame transfer timeouts");
 		disable_device();
 
 		ring->idx = 0;
@@ -322,14 +323,14 @@ static void xfer_complete(struct libusb_transfer *xfer)
 
 	switch (xfer->status) {
 	case LIBUSB_TRANSFER_NO_DEVICE:
-		error("device disconnected during frame transfer");
+		pr_err("device disconnected during frame transfer");
 		disable_device();
 		break;
 	case LIBUSB_TRANSFER_TIMED_OUT:
 		account_timeout(xfer->length, xfer->actual_length);
 		break;
 	case LIBUSB_TRANSFER_STALL:
-		error("LCD endpoint stalled");
+		pr_err("LCD endpoint stalled");
 		disable_device();
 	}
 
@@ -365,14 +366,14 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 
 	xfer = libusb_alloc_transfer(0);
 	if (!xfer) {
-		error_libusb(LIBUSB_ERROR_NO_MEM,
-			     "can't allocate USB transfer");
+		pr_err_libusb(LIBUSB_ERROR_NO_MEM,
+			      "can't allocate USB transfer");
 		return -1;
 	}
 
 	slot = alloc_xfer_slot();
 	if (slot == -1) {
-		error("transfer buffer exhausted");
+		pr_err("transfer buffer exhausted");
 		libusb_free_transfer(xfer);
 		return -1;
 	}
@@ -385,7 +386,7 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 
 	err = libusb_submit_transfer(xfer);
 	if (err) {
-		error_libusb(err, "can't submit transfer");
+		pr_err_libusb(err, "can't submit transfer");
 		ctx.xfer.used &= ~(UINT32_C(1) << slot);
 		libusb_free_transfer(xfer);
 		return -1;
@@ -411,7 +412,7 @@ static const char *get_manufacturer(void)
 				       LIBUSB_DEVICE_STRING_MANUFACTURER, buf,
 				       sizeof(buf));
 	if (ret < 0) {
-		warn_libusb(ret, "failed to query manufacturer name");
+		pr_warn_libusb(ret, "failed to query manufacturer name");
 		return NULL;
 	}
 
@@ -434,7 +435,7 @@ static const char *get_product(void)
 	ret = libusb_get_device_string(ctx.dev, LIBUSB_DEVICE_STRING_PRODUCT,
 				       buf, sizeof(buf));
 	if (ret < 0) {
-		warn_libusb(ret, "failed to query product name");
+		pr_warn_libusb(ret, "failed to query product name");
 		return NULL;
 	}
 
@@ -460,7 +461,7 @@ static const char *get_serial_number(void)
 				       LIBUSB_DEVICE_STRING_SERIAL_NUMBER, buf,
 				       sizeof(buf));
 	if (ret < 0) {
-		warn_libusb(ret, "failed to query serial number");
+		pr_warn_libusb(ret, "failed to query serial number");
 		return NULL;
 	}
 

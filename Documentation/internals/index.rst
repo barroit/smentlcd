@@ -26,14 +26,13 @@ Runtime Model
 =============
 
 smentlcdctl is short-lived and terminates via die() on fatal errors. smentlcdd
-is a long-lived systemd(1) service. It routes logs through the non-blocking
-logging backend (see :doc:`../core-api/log_nb`) and returns IPC errors instead
-of calling die() during request handling.
+is a long-lived systemd(1) service. It routes output through the asynchronous
+write queue (see :doc:`../core-api/wqueue`) and returns IPC errors instead of
+calling die() during request handling.
 
 Platform-independent subsystems live under lib/, while backends built on
-systemd(1) (event loop, Varlink IPC, non-blocking logging wakeup, and checked
-libsystemd wrappers) live under systemd/. Headers in include/ define the
-boundary between them.
+systemd(1) (event loop, Varlink IPC, and checked libsystemd wrappers) live
+under systemd/. Headers in include/ define the boundary between them.
 
 Daemon
 ======

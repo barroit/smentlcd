@@ -12,8 +12,10 @@ All sd-event(3) failures and timer duration overflows are fatal.
 Loop Lifecycle
 ==============
 
-event_init() creates the daemon event loop and must be called before registering
-any event sources. event_loop() enters the loop and blocks until exit.
+event_init() creates the daemon event loop, blocks SIGTERM, and registers a
+SIGTERM handler so event_loop() returns on termination. It must be called before
+registering any event sources. event_loop() enters the loop and blocks until
+exit.
 
 Event Types
 ===========

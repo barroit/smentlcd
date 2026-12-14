@@ -9,7 +9,7 @@
 #include <stdlib.h>
 
 #include "calc.h"
-#include "log.h"
+#include "print.h"
 
 unsigned int _uc_mbctype[] = {
 	[0x00 ... 0x7f] = _UC_9A,
@@ -59,7 +59,7 @@ void uc_force_utf8_ctype(void)
 
 	if (ctype) {
 		if (!setlocale(LC_CTYPE, ctype))
-			warn("invalid 'LC_CTYPE' found in env");
+			pr_warn("invalid 'LC_CTYPE' found in env");
 		else
 			return;
 	}
@@ -70,8 +70,7 @@ void uc_force_utf8_ctype(void)
 	if (!try_c_locales())
 		return;
 
-	__log_die("either install one, or specify a valid one via LC_CTYPE",
-		  "can't set locale to UTF-8");
+	die("can't set locale to UTF-8; either install one, or specify a valid one via LC_CTYPE");
 }
 
 size_t uc_mbslen(const char *s)

@@ -33,27 +33,27 @@ config DEV_XFER_TIMEOUT_WINDOW
 	  Sliding window duration in milliseconds used to count transfer
 	  timeouts against DEV_XFER_TIMEOUT_LIMIT.
 
-config LOG_TIME
-	bool "Prefix log records with monotonic timestamp"
+config PR_TIME
+	bool "Prefix debug messages with a monotonic timestamp"
 	help
-	  Prefixes record log messages with a monotonic timestamp.
+	  Prefixes pr_debug() output with a monotonic timestamp.
 
-config LOG_NB_QUEUE_LEN
-	int "Non-blocking log message ring size"
-	default 512
-	help
-	  Number of message slots in the daemon's non-blocking logging ring
-	  buffer. Each slot reserves LOG_NB_BUF_LEN bytes.
-
-	  When the ring is full, logging falls back to synchronous writes until
-	  the worker drains the queue.
-
-config LOG_NB_BUF_LEN
-	int "Non-blocking log message buffer size"
+config PR_BUF_SIZE
+	int "Print formatting buffer size"
 	default 2048
 	help
-	  Maximum byte length of a formatted log line stored in the
-	  non-blocking logging ring buffer. Longer messages are truncated.
+	  Maximum number of bytes for a formatted output line and each write
+	  queue slot.
+
+config WQ_QUEUE_LEN
+	int "Write queue length"
+	default 512
+	help
+	  Number of message slots in the daemon's write queue.
+	  Each slot reserves PR_BUF_SIZE bytes.
+
+	  When the ring is full, writes are synchronous until
+	  the worker drains the queue.
 
 config IPC_REQ_TIMEOUT
 	int "IPC request timeout"
