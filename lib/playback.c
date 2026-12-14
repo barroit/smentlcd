@@ -71,17 +71,18 @@ static inline size_t prev_frame_idx(void)
 
 static int loop_frame(void)
 {
-	int err;
+	int err = -1;
 	size_t len;
 	size_t delay;
 
 	len = packet_size(ctx.frame);
 	delay = ctx.delays[ctx.idx];
 
-	if (dev_enabled)
+	if (dev_enabled) {
 		err = dev_submit_frame(ctx.frame, len);
-	else
-		err = -1;
+		if (err)
+			warn("failed to submit frame %zu", ctx.idx);
+	}
 
 	ctx.idx++;
 	if (ctx.idx == ctx.count) {
@@ -91,12 +92,9 @@ static int loop_frame(void)
 		ctx.frame += len;
 	}
 
-	if (err < 0) {
+	if (err) {
 		playback_pause();
 		return 0;
-	} else if (err) {
-		warn("frame %zu dropped due to transfer buffer exhaustion",
-		     prev_frame_idx());
 	}
 
 	event_timer_advance(ctx.timer, delay);

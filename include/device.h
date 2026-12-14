@@ -74,8 +74,7 @@ void dev_init(void);
  *
  * The caller must ensure the device is connected and disabled.
  *
- * Return: Zero on success, 1 if transfers are still in flight, or -1 on
- * failure.
+ * Return: Zero on success, or -1 on failure.
  */
 int dev_recover(void);
 
@@ -87,8 +86,7 @@ int dev_recover(void);
  * The caller must ensure the device is enabled and @len doesn't exceed
  * %PACKET_SIZE_MAX.
  *
- * Return: Zero on submission, 1 if transfer buffer slots are busy, or -1 on
- * failure.
+ * Return: Zero on success, or -1 on failure.
  */
 int dev_submit_frame(const uint8_t *buf, size_t len);
 

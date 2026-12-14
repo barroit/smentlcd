@@ -30,9 +30,8 @@ frame is submitted asynchronously to the device, and the frame cursor moves to
 the next frame, wrapping to the first after the last. The timer is then re-armed
 for the submitted frame's delay.
 
-If all transfer buffer slots are busy, the frame is dropped with a warning and
-playback continues. If the device is disabled or frame submission fails,
-playback pauses while keeping the snapshot loaded at the current frame.
+If the device is disabled or frame submission fails, playback pauses while
+keeping the snapshot loaded at the current frame.
 
 API Reference
 =============

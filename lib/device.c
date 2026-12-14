@@ -77,7 +77,7 @@ static void init_ctx(void)
 		die_errno("can't init transfer buffer");
 
 	err = libusb_init_context(NULL, NULL, 0);
-	if (err < 0)
+	if (err)
 		die_libusb(err, "can't init libusb context");
 }
 
@@ -87,7 +87,7 @@ static int poll_libusb(void)
 	struct timeval tv = { 0 };
 
 	err = libusb_handle_events_timeout(NULL, &tv);
-	if (err < 0) {
+	if (err) {
 		error_libusb(err, "libusb can't handle pending events");
 		return -1;
 	}
@@ -253,8 +253,10 @@ int dev_recover(void)
 {
 	int err;
 
-	if (ctx.xfer.used)
-		return 1;
+	if (ctx.xfer.used) {
+		error("can't recover device while transfers are still in flight");
+		return -1;
+	}
 
 	err = libusb_claim_interface(ctx.dh, LCD_INTERFACE);
 	if (err) {
@@ -370,8 +372,9 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 
 	slot = alloc_xfer_slot();
 	if (slot == -1) {
+		error("transfer buffer exhausted");
 		libusb_free_transfer(xfer);
-		return 1;
+		return -1;
 	}
 
 	memcpy(ctx.xfer.buf[slot], buf, size);
@@ -401,14 +404,14 @@ static const char *get_vendor_id(void)
 
 static const char *get_manufacturer(void)
 {
-	int err;
+	int ret;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
 
-	err = libusb_get_device_string(ctx.dev,
+	ret = libusb_get_device_string(ctx.dev,
 				       LIBUSB_DEVICE_STRING_MANUFACTURER, buf,
 				       sizeof(buf));
-	if (err < 0) {
-		warn_libusb(err, "failed to query manufacturer name");
+	if (ret < 0) {
+		warn_libusb(ret, "failed to query manufacturer name");
 		return NULL;
 	}
 
@@ -425,13 +428,13 @@ static const char *get_product_id(void)
 
 static const char *get_product(void)
 {
-	int err;
+	int ret;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
 
-	err = libusb_get_device_string(ctx.dev, LIBUSB_DEVICE_STRING_PRODUCT,
+	ret = libusb_get_device_string(ctx.dev, LIBUSB_DEVICE_STRING_PRODUCT,
 				       buf, sizeof(buf));
-	if (err < 0) {
-		warn_libusb(err, "failed to query product name");
+	if (ret < 0) {
+		warn_libusb(ret, "failed to query product name");
 		return NULL;
 	}
 
@@ -450,14 +453,14 @@ static const char *get_device_version(void)
 
 static const char *get_serial_number(void)
 {
-	int err;
+	int ret;
 	static char buf[LIBUSB_DEVICE_STRING_BYTES_MAX];
 
-	err = libusb_get_device_string(ctx.dev,
+	ret = libusb_get_device_string(ctx.dev,
 				       LIBUSB_DEVICE_STRING_SERIAL_NUMBER, buf,
 				       sizeof(buf));
-	if (err < 0) {
-		warn_libusb(err, "failed to query serial number");
+	if (ret < 0) {
+		warn_libusb(ret, "failed to query serial number");
 		return NULL;
 	}
 

@@ -82,14 +82,10 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		}
 
 		err = dev_recover();
-		if (err < 0) {
+		if (err) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_ERROR;
 			res->failure.mesg = "device recovery failed, check journalctl for details";
-		} else if (err) {
-			res->type = IPC_RES_FAILURE;
-			res->failure.type = IPC_FAIL_ERROR;
-			res->failure.mesg = "transfers are still in flight";
 		}
 	}
 

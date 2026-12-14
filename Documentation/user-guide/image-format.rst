@@ -48,8 +48,8 @@ gradients may show banding on the display.
 GIF Limitations
 ===============
 
-Frames with zero or very short delays may outpace USB transfers and get dropped
-by the daemon.
+Frames with zero or very short delays may outpace USB transfers and cause
+playback to pause.
 
 Some GIFs trigger USB transfer timeouts on the device even after
 ``smentlcdctl play`` accepts them. Repeated timeouts disable the device, and the
