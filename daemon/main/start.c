@@ -18,7 +18,7 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 	if (req->type != IPC_REQ_RECOVER && !dev_enabled) {
 		res->type = IPC_RES_FAILURE;
 		res->failure.type = IPC_FAIL_ERROR;
-		res->failure.mesg = "device unavailable";
+		res->failure.msg = "device unavailable";
 		return;
 	}
 
@@ -35,7 +35,7 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		if (!playback_running) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_WARN;
-			res->failure.mesg = "playback isn't running";
+			res->failure.msg = "playback isn't running";
 			break;
 		}
 
@@ -48,7 +48,7 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		if (playback_running) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_WARN;
-			res->failure.mesg = "playback is running";
+			res->failure.msg = "playback is running";
 			break;
 		}
 
@@ -71,13 +71,13 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		if (!dev_plugged) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_ERROR;
-			res->failure.mesg = "device isn't connected";
+			res->failure.msg = "device isn't connected";
 			break;
 		}
 		if (dev_enabled) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_WARN;
-			res->failure.mesg = "device is enabled";
+			res->failure.msg = "device is enabled";
 			break;
 		}
 
@@ -85,7 +85,7 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		if (err) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_ERROR;
-			res->failure.mesg = "device recovery failed, check journalctl for details";
+			res->failure.msg = "device recovery failed, check journalctl for details";
 		}
 	}
 
@@ -94,7 +94,7 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 err_no_playback:
 	res->type = IPC_RES_FAILURE;
 	res->failure.type = IPC_FAIL_ERROR;
-	res->failure.mesg = "no playback loaded";
+	res->failure.msg = "no playback loaded";
 }
 
 int cmd_start(int argc, const char **argv)

@@ -128,25 +128,25 @@ static void exit_failure(struct sd_json_variant *reply, const char *err_id)
 {
 	if (!strcmp(err_id, IPC_INTERFACE ".Failure")) {
 		struct sd_json_variant *type_var;
-		struct sd_json_variant *mesg_var;
+		struct sd_json_variant *msg_var;
 		uint64_t type;
-		const char *mesg;
+		const char *msg;
 
 		type_var = sd_json_variant_by_key(reply, "type");
 		type = sd_json_variant_unsigned(type_var);
 
-		mesg_var = sd_json_variant_by_key(reply, "message");
-		mesg = sd_json_variant_string(mesg_var);
+		msg_var = sd_json_variant_by_key(reply, "message");
+		msg = sd_json_variant_string(msg_var);
 
 		switch (type) {
 		case IPC_FAIL_WARN:
-			warn("%s", mesg);
+			warn("%s", msg);
 			exit(0);
 		case IPC_FAIL_ERROR:
-			error("%s", mesg);
+			error("%s", msg);
 			exit(128);
 		case IPC_FAIL_FATAL:
-			die("%s", mesg);
+			die("%s", msg);
 		}
 	} else {
 		int err = sd_varlink_error_to_errno(err_id, reply);

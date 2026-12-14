@@ -79,7 +79,7 @@ struct ipc_request {
  * @type: Response type.
  * @failure: Failure details for %IPC_RES_FAILURE.
  * @failure.type: Failure severity.
- * @failure.mesg: Diagnostic message.
+ * @failure.msg: Diagnostic message.
  * @st: Pre-allocated device status buffer for %IPC_RES_STAT.
  */
 struct ipc_response {
@@ -87,7 +87,7 @@ struct ipc_response {
 	union {
 		struct {
 			enum ipc_failure_type type;
-			const char *mesg;
+			const char *msg;
 		} failure;
 		struct dev_stat *st;
 	};

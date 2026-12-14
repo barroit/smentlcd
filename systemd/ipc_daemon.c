@@ -133,13 +133,13 @@ static const struct sd_json_dispatch_field play_var_table[] = {
 };
 
 static int reply_failure(struct sd_varlink *link, enum ipc_failure_type type,
-			 const char *mesg)
+			 const char *msg)
 {
 	int ret;
 	struct sd_json_variant *params = NULL;
 
 	xsd_json_set_u64(&params, "type", type);
-	xsd_json_set_str(&params, "message", mesg);
+	xsd_json_set_str(&params, "message", msg);
 
 	ret = sd_varlink_error(link, IPC_INTERFACE ".Failure", params);
 
@@ -180,7 +180,7 @@ static int reply(struct sd_varlink *link, const struct ipc_response *res)
 		return reply_stat(link, res->st);
 	case IPC_RES_FAILURE:
 		return reply_failure(link, res->failure.type,
-				     res->failure.mesg);
+				     res->failure.msg);
 	default:
 		return sd_varlink_reply(link, NULL);
 	}
@@ -259,7 +259,7 @@ DECLARE_METHOD(play)
 err_param:
 	res.type = IPC_RES_FAILURE;
 	res.failure.type = IPC_FAIL_FATAL;
-	res.failure.mesg = "invalid parameters, check journalctl for details";
+	res.failure.msg = "invalid parameters, check journalctl for details";
 	return reply(link, &res);
 }
 
