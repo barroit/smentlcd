@@ -28,7 +28,7 @@
 #define DEV_ENABLED (1 << 1)
 #define DEV_CLOSING (1 << 2)
 
-struct transfer {
+struct xfer {
 	uint8_t (*buf)[PACKET_SIZE_MAX];
 	uint32_t used;
 };
@@ -47,7 +47,7 @@ struct dev_ctx {
 	struct libusb_device_handle *dh;
 	struct libusb_device_descriptor dd;
 
-	struct transfer transfer;
+	struct xfer xfer;
 	struct timeout timeout;
 };
 
@@ -65,11 +65,11 @@ static struct dev_ctx ctx = {
 static void init_ctx(void)
 {
 	int err;
-	size_t nalloc = bitsof(ctx.transfer.used) * sizeof(*ctx.transfer.buf);
+	size_t nalloc = bitsof(ctx.xfer.used) * sizeof(*ctx.xfer.buf);
 
-	ctx.transfer.buf = mmap(NULL, nalloc, PROT_READ | PROT_WRITE,
+	ctx.xfer.buf = mmap(NULL, nalloc, PROT_READ | PROT_WRITE,
 				MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-	if (ctx.transfer.buf == MAP_FAILED)
+	if (ctx.xfer.buf == MAP_FAILED)
 		die_errno("can't init transfer buffer");
 
 	err = libusb_init_context(NULL, NULL, 0);
@@ -163,7 +163,7 @@ static void claim_lcd_interface(void)
 
 static void close_device(void)
 {
-	if (ctx.transfer.used) {
+	if (ctx.xfer.used) {
 		event_defer(close_device);
 	} else {
 		libusb_close(ctx.dh);
@@ -250,7 +250,7 @@ int dev_enabled(void)
 	return ctx.state & DEV_ENABLED;
 }
 
-static void account_timeout(void)
+static void account_timeout(size_t required, size_t actual)
 {
 	int err;
 	struct timespec ts;
@@ -258,10 +258,12 @@ static void account_timeout(void)
 	struct timeout *ring = &ctx.timeout;
 
 	if (!dev_enabled()) {
-		warn("in-flight frame transfer timed out");
+		warn("in-flight frame transfer timed out (sent %zu/%zu bytes)",
+		     actual, required);
 		return;
 	} else {
-		warn("frame transfer timed out");
+		warn("frame transfer timed out (sent %zu/%zu bytes)",
+		     actual, required);
 	}
 
 	err = clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -284,41 +286,41 @@ static void account_timeout(void)
 	}
 }
 
-static void transfer_complete(struct libusb_transfer *transfer)
+static void xfer_complete(struct libusb_transfer *xfer)
 {
-	typeof(ctx.transfer.buf) buf;
+	typeof(ctx.xfer.buf) buf;
 	unsigned int slot;
 
-	switch (transfer->status) {
+	switch (xfer->status) {
 	case LIBUSB_TRANSFER_NO_DEVICE:
 		error("device disconnected during frame transfer");
 		disable_device();
 		break;
 	case LIBUSB_TRANSFER_TIMED_OUT:
-		account_timeout();
+		account_timeout(xfer->length, xfer->actual_length);
 		break;
 	case LIBUSB_TRANSFER_STALL:
 		error("LCD endpoint stalled");
 		disable_device();
 	}
 
-	buf = transfer->user_data;
-	slot = buf - ctx.transfer.buf;
+	buf = xfer->user_data;
+	slot = buf - ctx.xfer.buf;
 
-	ctx.transfer.used &= ~(UINT32_C(1) << slot);
-	libusb_free_transfer(transfer);
+	ctx.xfer.used &= ~(UINT32_C(1) << slot);
+	libusb_free_transfer(xfer);
 }
 
-static unsigned int alloc_transfer_slot(void)
+static unsigned int alloc_xfer_slot(void)
 {
 	unsigned int idx;
 
-	for (idx = 0; idx < bitsof(ctx.transfer.used); idx++) {
+	for (idx = 0; idx < bitsof(ctx.xfer.used); idx++) {
 		uint32_t mask;
 
 		mask = UINT32_C(1) << idx;
-		if (!(ctx.transfer.used & mask)) {
-			ctx.transfer.used |= mask;
+		if (!(ctx.xfer.used & mask)) {
+			ctx.xfer.used |= mask;
 			return idx;
 		}
 	}
@@ -330,32 +332,32 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 {
 	int err;
 	unsigned int slot;
-	struct libusb_transfer *transfer;
+	struct libusb_transfer *xfer;
 
-	transfer = libusb_alloc_transfer(0);
-	if (!transfer) {
+	xfer = libusb_alloc_transfer(0);
+	if (!xfer) {
 		error_libusb(LIBUSB_ERROR_NO_MEM,
 			     "can't allocate USB transfer");
 		return -1;
 	}
 
-	slot = alloc_transfer_slot();
+	slot = alloc_xfer_slot();
 	if (slot == -1) {
-		libusb_free_transfer(transfer);
+		libusb_free_transfer(xfer);
 		return 1;
 	}
 
-	memcpy(ctx.transfer.buf[slot], buf, size);
-	libusb_fill_bulk_transfer(transfer, ctx.dh, 0x01,
-				  ctx.transfer.buf[slot], size,
-				  transfer_complete, &ctx.transfer.buf[slot],
+	memcpy(ctx.xfer.buf[slot], buf, size);
+	libusb_fill_bulk_transfer(xfer, ctx.dh, 0x01,
+				  ctx.xfer.buf[slot], size,
+				  xfer_complete, &ctx.xfer.buf[slot],
 				  CONFIG_DEV_XFER_TIMEOUT);
 
-	err = libusb_submit_transfer(transfer);
+	err = libusb_submit_transfer(xfer);
 	if (err) {
 		error_libusb(err, "can't submit transfer");
-		ctx.transfer.used &= ~(UINT32_C(1) << slot);
-		libusb_free_transfer(transfer);
+		ctx.xfer.used &= ~(UINT32_C(1) << slot);
+		libusb_free_transfer(xfer);
 		return -1;
 	}
 
