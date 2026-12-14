@@ -18,9 +18,9 @@ decoupling playback from the IPC transport lifecycle (see :doc:`ipc`).
 Playback State
 ==============
 
-Playback tracks two state flags: loaded (playback_loaded()) and running
-(playback_running()). Callers enforce preconditions through these predicates and
-dev_enabled(), keeping playback's internal state management minimal.
+Playback tracks two state flags: loaded (playback_loaded) and running
+(playback_running). Callers enforce preconditions through these predicates and
+dev_enabled, keeping playback's internal state management minimal.
 
 Playback Loop
 =============

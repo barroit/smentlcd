@@ -9,6 +9,25 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define DEV_PLUGGED (1 << 0)
+#define DEV_ENABLED (1 << 1)
+
+extern const uint64_t *__dev_state;
+
+/**
+ * macro dev_plugged - Check whether the device is connected.
+ *
+ * Return: Nonzero if connected, zero otherwise.
+ */
+#define dev_plugged (*__dev_state & DEV_PLUGGED)
+
+/**
+ * macro dev_enabled - Check whether the device is ready for I/O.
+ *
+ * Return: Nonzero if ready, zero otherwise.
+ */
+#define dev_enabled (*__dev_state & DEV_ENABLED)
+
 /**
  * struct dev_stat - Formatted USB device status strings.
  * @vendor_id: Hexadecimal USB vendor ID.
@@ -49,20 +68,6 @@ struct dev_stat {
  * Must be called after event_init().
  */
 void dev_init(void);
-
-/**
- * dev_plugged() - Check whether the device is connected.
- *
- * Return: Nonzero if connected, zero otherwise.
- */
-int dev_plugged(void);
-
-/**
- * dev_enabled() - Check whether the device is ready for I/O.
- *
- * Return: Nonzero if ready, zero otherwise.
- */
-int dev_enabled(void);
 
 /**
  * dev_recover() - Re-enable a disabled device for I/O.

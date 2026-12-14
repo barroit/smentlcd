@@ -9,6 +9,25 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define PLAYBACK_LOADED  (1 << 0)
+#define PLAYBACK_RUNNING (1 << 1)
+
+extern const uint64_t *__playback_state;
+
+/**
+ * macro playback_loaded - Check whether a playback snapshot is loaded.
+ *
+ * Return: Nonzero if loaded, zero otherwise.
+ */
+#define playback_loaded (*__playback_state & PLAYBACK_LOADED)
+
+/**
+ * macro playback_running - Check whether playback is currently running.
+ *
+ * Return: Nonzero if running, zero otherwise.
+ */
+#define playback_running (*__playback_state & PLAYBACK_RUNNING)
+
 /**
  * struct playback_frames - Encoded frames and timing metadata.
  * @buf: Packed buffer of encoded LCD frames.
@@ -23,20 +42,6 @@ struct playback_frames {
 	size_t count;
 	const size_t *delays;
 };
-
-/**
- * playback_loaded() - Check whether a playback snapshot is loaded.
- *
- * Return: Nonzero if loaded, zero otherwise.
- */
-int playback_loaded(void);
-
-/**
- * playback_running() - Check whether playback is currently running.
- *
- * Return: Nonzero if running, zero otherwise.
- */
-int playback_running(void);
 
 /**
  * playback_snapshot() - Load a copy of encoded frames for playback.

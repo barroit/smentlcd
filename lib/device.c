@@ -28,8 +28,6 @@
 #define LCD_INTERFACE 0
 #define LCD_ENDPOINT  0x01
 
-#define DEV_PLUGGED (1 << 0)
-#define DEV_ENABLED (1 << 1)
 #define DEV_CLOSING (1 << 2)
 
 struct xfer {
@@ -65,6 +63,8 @@ struct fd_event {
 static struct dev_ctx ctx = {
 	.events = LIST_HEAD_INIT(ctx.events),
 };
+
+const uint64_t *__dev_state = &ctx.state;
 
 static void init_ctx(void)
 {
@@ -249,16 +249,6 @@ void dev_init(void)
 	enable_hotplug();
 }
 
-int dev_plugged(void)
-{
-	return ctx.state & DEV_PLUGGED;
-}
-
-int dev_enabled(void)
-{
-	return ctx.state & DEV_ENABLED;
-}
-
 int dev_recover(void)
 {
 	int err;
@@ -294,7 +284,7 @@ static void account_timeout(size_t required, size_t actual)
 	uint64_t now;
 	struct timeout *ring = &ctx.timeout;
 
-	if (!dev_enabled()) {
+	if (!dev_enabled) {
 		warn("in-flight frame transfer timed out (sent %zu/%zu bytes)",
 		     actual, required);
 		return;

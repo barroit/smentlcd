@@ -16,9 +16,6 @@
 #include "packet.h"
 #include "xalloc.h"
 
-#define PLAYBACK_LOADED  (1 << 0)
-#define PLAYBACK_RUNNING (1 << 1)
-
 struct playback_ctx {
 	uint64_t state;
 
@@ -37,15 +34,7 @@ struct playback_ctx {
 
 static struct playback_ctx ctx;
 
-int playback_loaded(void)
-{
-	return ctx.state & PLAYBACK_LOADED;
-}
-
-int playback_running(void)
-{
-	return ctx.state & PLAYBACK_RUNNING;
-}
+const uint64_t *__playback_state = &ctx.state;
 
 void playback_snapshot(const struct playback_frames *frames)
 {
@@ -53,7 +42,7 @@ void playback_snapshot(const struct playback_frames *frames)
 	size_t frames_off = cc_align_up(delays_len, cc_alignof(max_align_t));
 
 	if (ctx.state & PLAYBACK_LOADED) {
-		if (playback_running())
+		if (playback_running)
 			playback_pause();
 
 		munmap(ctx.buf, ctx.nalloc);
@@ -89,7 +78,7 @@ static int loop_frame(void)
 	len = packet_size(ctx.frame);
 	delay = ctx.delays[ctx.idx];
 
-	if (dev_enabled())
+	if (dev_enabled)
 		err = dev_submit_frame(ctx.frame, len);
 	else
 		err = -1;
@@ -116,7 +105,7 @@ static int loop_frame(void)
 
 void playback_start(void)
 {
-	if (playback_running())
+	if (playback_running)
 		playback_pause();
 
 	ctx.idx = 0;
