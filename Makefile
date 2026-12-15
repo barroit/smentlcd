@@ -11,7 +11,8 @@ MAKEFLAGS += -rRL
 
 build_targets := build/.flags.% build/%.o include/%/cmdtab.h \
 		 build/%/entry build/$(name)% build/t/unit/% \
-		 dev_% .dev_% install% uninstall% miku
+		 install install-program uninstall uninstall-program \
+		 dev_% .dev_% miku
 current_targets := $(or $(MAKECMDGOALS),miku)
 
 print_db := $(findstring p,$(firstword $(MAKEFLAGS)))
