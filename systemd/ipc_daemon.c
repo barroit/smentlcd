@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <sys/mman.h>
+#include <systemd/sd-id128.h>
 #include <systemd/sd-json.h>
 #include <systemd/sd-varlink-idl.h>
 #include <systemd/sd-varlink.h>
@@ -332,11 +333,29 @@ DECLARE_METHOD(recover)
 	return reply(link, &res);
 }
 
+static void require_systemd(void)
+{
+	int err;
+	sd_id128_t id;
+	char buf[SD_ID128_UUID_STRING_MAX];
+
+	err = sd_id128_get_invocation(&id);
+	if (err == -ENXIO)
+		die("must be started via systemd(1)");
+	else if (err < 0)
+		die_errno2(-err, "failed to get invocation ID");
+
+	sd_id128_to_uuid_string(id, buf);
+	pr_debug("invocation ID %s", buf);
+}
+
 void ipc_listen(void (*handler)(const struct ipc_request *req,
 				struct ipc_response *res))
 {
 	int ret;
 	struct method *method;
+
+	require_systemd();
 
 	xsd_vl_server_alloc(&ctx.server,
 			    SD_VARLINK_SERVER_ALLOW_FD_PASSING_INPUT);
