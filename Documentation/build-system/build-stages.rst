@@ -171,8 +171,8 @@ The root Kconfig reads kconfig/compile and kconfig/runtime.
 Building
 ========
 
-Compilation, linking, test, development, and installation targets activate this
-stage. The building stage requires a generated configuration.
+Compilation, linking, test, development, and program installation targets
+activate this stage. The building stage requires a generated configuration.
 
 The build system reads the probed compiler and linker features,
 include/config/auto.conf, and the generated command trees in
@@ -242,15 +242,26 @@ Installation Targets
 ``install``
 	Installs the executables and user-level platform integration.
 
+``install-program``
+	Builds and installs the executables.
+
+``install-systemd``
+	Installs and reloads the systemd(1) user units.
+
+``install-udev``
+	Installs and applies the system-wide udev rule and creates the
+	``smentlcd`` group.
+
 ``uninstall``
 	Removes the executables and user-level platform integration.
 
-``install-udev``
-	Installs the system-wide udev rule and creates the ``smentlcd`` group
-	using sudo(8).
+``uninstall-program``
+	Removes the executables.
+
+``uninstall-systemd``
+	Stops, disables, and removes the systemd(1) user units.
 
 ``uninstall-udev``
-	Removes the system-wide udev rule and deletes the ``smentlcd`` group
-	using sudo(8).
+	Removes the system-wide udev rule and deletes the ``smentlcd`` group.
 
 See :doc:`../user-guide/installation`.

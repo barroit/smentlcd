@@ -26,6 +26,9 @@ install-udev:
 
 	sudo groupadd -f smentlcd
 	sudo udevadm control --reload-rules
+	sudo udevadm trigger --action=add --settle --subsystem-match=usb \
+			     --attr-match=idVendor=256f \
+			     --attr-match=idProduct=c633
 
 .PHONY: uninstall uninstall-program uninstall-systemd uninstall-udev
 
@@ -44,5 +47,9 @@ uninstall-systemd:
 uninstall-udev:
 	sudo rm -f /etc/udev/rules.d/39-smentlcd.rules
 
+	sudo find /dev/bus/usb -group smentlcd -exec chgrp root {} +
 	sudo udevadm control --reload-rules
 	sudo groupdel smentlcd
+	sudo udevadm trigger --action=add --settle --subsystem-match=usb \
+			     --attr-match=idVendor=256f \
+			     --attr-match=idProduct=c633
