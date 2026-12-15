@@ -28,8 +28,7 @@ ifeq ($(SERVICE),systemd)
 		 build/systemd/ipc_ctl.o
 
   obj-lib_daemon += build/systemd/event.o \
-		    build/systemd/ipc_daemon.o \
-		    build/systemd/pcheck.o
+		    build/systemd/ipc_daemon.o
 endif
 
 ifeq ($(CC_HAS_REALLOCARRAY),)
