@@ -88,13 +88,13 @@
  *
  * Return: Product of @a and @b.
  */
-#define mult_or_die(a, b)			\
-({						\
-	if (unlikely(mult_is_overflow(a, b)))	\
-		BUG("%" PRIuMAX " * %" PRIuMAX	\
-		    " overflows in %zu-byte",	\
-		    (a), (b), sizeof(a));	\
-	(a) * (b);				\
+#define mult_or_die(a, b)						\
+({									\
+	if (unlikely(mult_is_overflow(a, b)))				\
+		BUG("%" PRIuMAX " * %" PRIuMAX				\
+		    " overflows %zu-byte integer",			\
+		    (uintmax_t)(a), (uintmax_t)(b), sizeof(a));		\
+	(a) * (b);							\
 })
 
 /**
@@ -107,13 +107,13 @@
  *
  * Return: Sum of @a and @b.
  */
-#define add_or_die(a, b)			\
-({						\
-	if (unlikely(add_is_overflow(a, b)))	\
-		BUG("%" PRIuMAX " + %" PRIuMAX	\
-		    " overflows in %zu-byte",	\
-		    (a), (b), sizeof(a));	\
-	(a) + (b);				\
+#define add_or_die(a, b)						\
+({									\
+	if (unlikely(add_is_overflow(a, b)))				\
+		BUG("%" PRIuMAX " + %" PRIuMAX				\
+		    " overflows %zu-byte integer",			\
+		    (uintmax_t)(a), (uintmax_t)(b), sizeof(a));		\
+	(a) + (b);							\
 })
 
 /**

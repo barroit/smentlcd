@@ -63,7 +63,7 @@ void packet_encode(struct packet *packet, const uint8_t *src, size_t size,
 	size_t idx;
 
 	if (!comp)
-		die("libdeflate_alloc_compressor() failed");
+		die("failed to initialize image compressor");
 
 	for (idx = 0, buf = __buf; idx < count; idx++) {
 		uint8_t *payload = &buf[PACKET_HEADER_SIZE];
@@ -71,8 +71,9 @@ void packet_encode(struct packet *packet, const uint8_t *src, size_t size,
 					PACKET_PAYLOAD_SIZE_MAX);
 
 		if (!len)
-			die("frame %zu is too large (max %" PRIuMAX " bytes)",
-			    idx + 1, (uintmax_t)PACKET_PAYLOAD_SIZE_MAX);
+			die("compressed frame %zu exceeds %" PRIuMAX
+			    "-byte limit", idx + 1,
+			    (uintmax_t)PACKET_PAYLOAD_SIZE_MAX);
 
 		memset(buf, 0, PACKET_HEADER_SIZE);
 

@@ -173,7 +173,7 @@ void image_load(struct image *image, const char *filename)
 		die("%s is a directory, not an image file", filename);
 
 	if (!S_ISREG(st.st_mode))
-		die("%s is not a valid image file", filename);
+		die("%s is not a regular file", filename);
 
 	if (!st.st_size)
 		die("%s is empty", filename);

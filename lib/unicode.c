@@ -59,7 +59,7 @@ void uc_force_utf8_ctype(void)
 
 	if (ctype) {
 		if (!setlocale(LC_CTYPE, ctype))
-			pr_warn("invalid 'LC_CTYPE' found in env");
+			pr_warn("ignoring invalid LC_CTYPE '%s'", ctype);
 		else
 			return;
 	}
@@ -70,7 +70,7 @@ void uc_force_utf8_ctype(void)
 	if (!try_c_locales())
 		return;
 
-	die("can't set locale to UTF-8; either install one, or specify a valid one via LC_CTYPE");
+	die("no UTF-8 locale available; install one or set LC_CTYPE");
 }
 
 size_t uc_mbslen(const char *s)

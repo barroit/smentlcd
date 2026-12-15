@@ -14,16 +14,16 @@ void __list_die_add(const struct list_head *new,
 		    const struct list_head *next)
 {
 	if (new == prev || new == next)
-		BUG("list_add double add; new=%px, prev=%px, next=%px",
+		BUG("list_add double add; new=%p, prev=%p, next=%p",
 		    new, prev, next);
 	else if (prev == NULL || next == NULL)
-		BUG("list_add corruption; prev=%px, next=%px", prev, next);
+		BUG("list_add corruption; prev=%p, next=%p", prev, next);
 	else if (next->prev != prev)
-		BUG("list_add corruption; next->prev should be prev (%px), "
-		    "but was %px", prev, next->prev);
+		BUG("list_add corruption; next->prev should be prev (%p), "
+		    "but was %p", prev, next->prev);
 	else if (prev->next != next)
-		BUG("list_add corruption; prev->next should be next (%px), "
-		    "but was %px", next, prev->next);
+		BUG("list_add corruption; prev->next should be next (%p), "
+		    "but was %p", next, prev->next);
 
 	cc_unreachable();
 }
@@ -35,13 +35,13 @@ void __list_die_del(const struct list_head *entry)
 
 	if (prev == NULL || next == NULL ||
 	    next == POISON_ADDR_1 || prev == POISON_ADDR_2)
-		BUG("list_del corruption; prev=%px, next=%px", prev, next);
+		BUG("list_del corruption; prev=%p, next=%p", prev, next);
 	else if (next->prev != prev)
-		BUG("list_del corruption; next->prev should be prev (%px), "
-		    "but was %px", prev, next->prev);
+		BUG("list_del corruption; next->prev should be prev (%p), "
+		    "but was %p", prev, next->prev);
 	else if (prev->next != next)
-		BUG("list_del corruption; prev->next should be next (%px), "
-		    "but was %px", next, prev->next);
+		BUG("list_del corruption; prev->next should be next (%p), "
+		    "but was %p", next, prev->next);
 
 	cc_unreachable();
 }

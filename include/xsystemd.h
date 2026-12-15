@@ -33,11 +33,9 @@ enum __xsd_symbol {
 	__xsd_vl_server_bind_method,
 	__xsd_vl_server_attach_event,
 	__xsd_vl_server_listen_auto,
-	__xsd_vl_connect_addr,
 	__xsd_vl_set_timeout,
 	__xsd_vl_allow_fd_out,
 	__xsd_vl_push_fd,
-	__xsd_vl_call,
 
 	__xsd_path_lookup,
 
@@ -216,13 +214,6 @@ enum __xsd_symbol {
 #define xsd_vl_server_listen_auto(srv) __xsd(vl_server_listen_auto, srv)
 
 /**
- * macro xsd_vl_connect_addr - Wrap sd_varlink_connect_address().
- * @vl: Pointer to receive the Varlink connection.
- * @addr: Socket address path.
- */
-#define xsd_vl_connect_addr(vl, addr) __xsd(vl_connect_addr, vl, addr)
-
-/**
  * macro xsd_vl_set_timeout - Wrap sd_varlink_set_relative_timeout().
  * @vl: Varlink connection.
  * @timeout: Relative timeout in microseconds.
@@ -243,17 +234,6 @@ enum __xsd_symbol {
  * @fd: File descriptor to attach to the next call.
  */
 #define xsd_vl_push_fd(vl, fd) __xsd(vl_push_fd, vl, fd)
-
-/**
- * macro xsd_vl_call - Wrap sd_varlink_call().
- * @vl: Varlink connection.
- * @method: Fully qualified method name.
- * @params: Request parameters variant, or %NULL.
- * @reply: Pointer to receive the reply variant.
- * @err_id: Pointer to receive the error identifier, or %NULL on success.
- */
-#define xsd_vl_call(vl, method, params, reply, err_id) \
-	__xsd(vl_call, vl, method, params, reply, err_id)
 
 /**
  * macro xsd_path_lookup - Wrap sd_path_lookup().

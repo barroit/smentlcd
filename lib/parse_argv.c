@@ -156,7 +156,7 @@ static const char *default_command(struct pa_opt *opts)
 
 static void die_no_bare(const char *s)
 {
-	die("'%s' takes no bare arguments, but got '%s'", path.buf, s);
+	die("'%s' takes no arguments, got '%s'", path.buf, s);
 }
 
 static enum pa_res parse_command(struct pa_ctx *ctx, const char *name)
@@ -289,7 +289,7 @@ static void assign_pick(struct pa_opt *opt, const char *arg, uint64_t flags)
 
 	sb_write_ch_at(&sb, sb.len - 1, 0);
 
-	die("invalid pick on '%s' for %s, valid options are:\n%s", *p,
+	die("invalid value '%s' for %s, valid choices are:\n%s", *p,
 	    fmt_cli_name(opt, flags), sb.buf);
 }
 
@@ -409,7 +409,7 @@ static enum pa_res parse_option(struct pa_ctx *ctx, const char *option)
 	sep = strchrnul(cli_name, '=');
 
 	if (sep == cli_name)
-		die("option --%s is invalid", sep);
+		die("invalid option '--%s'", option);
 
 	__foreach_opt(opt, ctx->opts) {
 		const char *opt_name = opt->name;
@@ -458,7 +458,7 @@ static enum pa_res parse_option(struct pa_ctx *ctx, const char *option)
 		if (ctx->flags & PA_STOP_UNKNOWN)
 			return PARSE_DONE;
 
-		die("unknown option '%s'", option);
+		die("unknown option '--%s'", option);
 	}
 
 	return PARSE_CONTINUE;

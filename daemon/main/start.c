@@ -18,10 +18,17 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 {
 	int err;
 
+	if (!dev_plugged) {
+		res->type = IPC_RES_FAILURE;
+		res->failure.type = IPC_FAIL_ERROR;
+		res->failure.msg = "device is not connected";
+		return;
+	}
+
 	if (req->type != IPC_REQ_RECOVER && !dev_enabled) {
 		res->type = IPC_RES_FAILURE;
 		res->failure.type = IPC_FAIL_ERROR;
-		res->failure.msg = "device unavailable";
+		res->failure.msg = "device is disabled; run 'smentlcdctl recover'";
 		return;
 	}
 
@@ -38,7 +45,7 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		if (!playback_running) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_WARN;
-			res->failure.msg = "playback isn't running";
+			res->failure.msg = "playback is not running";
 			break;
 		}
 
@@ -51,7 +58,7 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		if (playback_running) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_WARN;
-			res->failure.msg = "playback is running";
+			res->failure.msg = "playback is already running";
 			break;
 		}
 
@@ -71,16 +78,10 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		break;
 
 	case IPC_REQ_RECOVER:
-		if (!dev_plugged) {
-			res->type = IPC_RES_FAILURE;
-			res->failure.type = IPC_FAIL_ERROR;
-			res->failure.msg = "device isn't connected";
-			break;
-		}
 		if (dev_enabled) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_WARN;
-			res->failure.msg = "device is enabled";
+			res->failure.msg = "device is already enabled";
 			break;
 		}
 
@@ -88,7 +89,7 @@ static void ipc_cb(const struct ipc_request *req, struct ipc_response *res)
 		if (err) {
 			res->type = IPC_RES_FAILURE;
 			res->failure.type = IPC_FAIL_ERROR;
-			res->failure.msg = "device recovery failed, check journalctl for details";
+			res->failure.msg = "device recovery failed; check journalctl for details";
 		}
 	}
 

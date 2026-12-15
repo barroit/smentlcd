@@ -39,8 +39,9 @@ static inline void warn_large_alloc(const char *file, int line,
 	if (n < CONFIG_LARGE_ALLOC_THRESHOLD)
 		return;
 
-	pr_warn("%s:%d,%s(): allocated %" PRIuMAX " bytes exceeds %" PRIuMAX,
-		file, line, func, n, (uintmax_t)CONFIG_LARGE_ALLOC_THRESHOLD);
+	pr_warn("%s:%d,%s(): allocation of %" PRIuMAX
+		" bytes exceeds %" PRIuMAX, file, line, func, n,
+		(uintmax_t)CONFIG_LARGE_ALLOC_THRESHOLD);
 }
 #else
 # define warn_large_alloc NOOP

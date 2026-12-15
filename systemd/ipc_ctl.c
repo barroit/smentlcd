@@ -65,13 +65,16 @@ static const struct sd_json_dispatch_field stat_var_table[] = {
 
 void ipc_connect(void)
 {
+	int err;
 	char *__name;
 	const char *name;
 
 	xsd_path_lookup(SD_PATH_USER_RUNTIME, "smentlcd.sock", &__name);
 
 	name = __name;
-	xsd_vl_connect_addr(&ctx.varlink, name);
+	err = sd_varlink_connect_address(&ctx.varlink, name);
+	if (err < 0)
+		die_errno2(-err, "failed to connect to daemon");
 
 	xsd_vl_allow_fd_out(ctx.varlink, 1);
 
@@ -88,11 +91,11 @@ static void push_frames(const struct playback_frames *frames)
 
 	fd = memfd_create("smentlcd_frames", MFD_CLOEXEC);
 	if (fd == -1)
-		die_errno("can't create memfd");
+		die_errno("failed to allocate frame buffer");
 
 	err = rftruncate(fd, frames->len);
 	if (err != 0)
-		die_errno("can't set memfd size");
+		die_errno("failed to resize frame buffer");
 
 	buf = xmmap(NULL, frames->len, PROT_READ | PROT_WRITE, MAP_SHARED, fd,
 		    0);
@@ -151,7 +154,7 @@ static void exit_failure(struct sd_json_variant *reply, const char *err_id)
 	} else {
 		int err = sd_varlink_error_to_errno(err_id, reply);
 
-		die_errno2(-err, "IPC failed");
+		die_errno2(-err, "daemon request failed");
 	}
 }
 
@@ -167,6 +170,7 @@ static void parse_stat(struct sd_json_variant *reply, struct ipc_response *res,
 void ipc_call(const struct ipc_request *req,
 	      void (*cb)(const struct ipc_response *res))
 {
+	int err;
 	struct sd_json_variant *params = NULL;
 	struct sd_json_variant *reply;
 	const char *err_id;
@@ -180,7 +184,10 @@ void ipc_call(const struct ipc_request *req,
 		params = build_play_params(req->frames);
 	}
 
-	xsd_vl_call(ctx.varlink, methods[req->type], params, &reply, &err_id);
+	err = sd_varlink_call(ctx.varlink, methods[req->type], params, &reply,
+			      &err_id);
+	if (err < 0)
+		die_errno2(-err, "daemon request failed");
 	sd_json_variant_unref(params);
 
 	if (err_id)

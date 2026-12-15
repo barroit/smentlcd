@@ -43,8 +43,10 @@ int cmd_play(int argc, const char **argv)
 	};
 
 	argc = pa_parse_args(argc, argv, opts, usage, 0);
-	if (argc != 1)
-		die("single image filename expected");
+	if (argc == 0)
+		die("missing image filename");
+	else if (argc > 1)
+		die("unexpected argument '%s'", argv[1]);
 
 	ipc_connect();
 

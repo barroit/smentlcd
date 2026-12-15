@@ -195,14 +195,6 @@ static int vl_server_listen_auto(va_list ap)
 	return sd_varlink_server_listen_auto(srv);
 }
 
-static int vl_connect_addr(va_list ap)
-{
-	struct sd_varlink **vl = va_arg(ap, struct sd_varlink **);
-	const char *addr = va_arg(ap, const char *);
-
-	return sd_varlink_connect_address(vl, addr);
-}
-
 static int vl_set_timeout(va_list ap)
 {
 	struct sd_varlink *vl = va_arg(ap, struct sd_varlink *);
@@ -225,17 +217,6 @@ static int vl_push_fd(va_list ap)
 	int fd = va_arg(ap, int);
 
 	return sd_varlink_push_fd(vl, fd);
-}
-
-static int vl_call(va_list ap)
-{
-	struct sd_varlink *vl = va_arg(ap, struct sd_varlink *);
-	const char *method = va_arg(ap, const char *);
-	struct sd_json_variant *params = va_arg(ap, struct sd_json_variant *);
-	struct sd_json_variant **reply = va_arg(ap, struct sd_json_variant **);
-	const char **err_id = va_arg(ap, const char **);
-
-	return sd_varlink_call(vl, method, params, reply, err_id);
 }
 
 static int path_lookup(va_list ap)
@@ -273,11 +254,9 @@ int __xsd_call(const char *file, int line, const char *caller,
 		[__xsd_vl_server_bind_method]  = vl_server_bind_method,
 		[__xsd_vl_server_attach_event] = vl_server_attach_event,
 		[__xsd_vl_server_listen_auto]  = vl_server_listen_auto,
-		[__xsd_vl_connect_addr]        = vl_connect_addr,
 		[__xsd_vl_set_timeout]         = vl_set_timeout,
 		[__xsd_vl_allow_fd_out]        = vl_allow_fd_out,
 		[__xsd_vl_push_fd]             = vl_push_fd,
-		[__xsd_vl_call]                = vl_call,
 
 		[__xsd_path_lookup] = path_lookup,
 	};

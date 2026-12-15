@@ -74,11 +74,11 @@ static void init_ctx(void)
 	ctx.xfer.buf = mmap(NULL, nalloc, PROT_READ | PROT_WRITE,
 				MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	if (ctx.xfer.buf == MAP_FAILED)
-		die_errno("can't init transfer buffer");
+		die_errno("failed to allocate transfer buffer");
 
 	err = libusb_init_context(NULL, NULL, 0);
 	if (err)
-		die_libusb(err, "can't init libusb context");
+		die_libusb(err, "failed to init libusb context");
 }
 
 static int poll_libusb(void)
@@ -88,7 +88,7 @@ static int poll_libusb(void)
 
 	err = libusb_handle_events_timeout(NULL, &tv);
 	if (err) {
-		pr_err_libusb(err, "libusb can't handle pending events");
+		pr_err_libusb(err, "failed to handle USB events");
 		return -1;
 	}
 
@@ -127,11 +127,11 @@ static void setup_fd_events(void)
 	const struct libusb_pollfd **fds;
 
 	if (!libusb_pollfds_handle_timeouts(NULL))
-		die("platform doesn't support automatically waking up when a USB transfer timeout expires");
+		die("libusb pollfds don't support transfer timeouts");
 
 	__fds = libusb_get_pollfds(NULL);
 	if (!__fds)
-		die("can't retrieve libusb pollfds");
+		die("failed to get libusb pollfds");
 
 	for (fds = __fds; *fds; fds++)
 		add_fd_event((*fds)->fd, (*fds)->events, NULL);
@@ -156,7 +156,7 @@ static void claim_lcd_interface(void)
 
 	err = libusb_claim_interface(ctx.dh, LCD_INTERFACE);
 	if (err) {
-		pr_err_libusb(err, "can't claim device interface for LCD I/O");
+		pr_err_libusb(err, "failed to claim LCD interface");
 		disable_device();
 	} else {
 		ctx.timeout.idx = 0;
@@ -189,7 +189,7 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 	 */
 	case LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED:
 		if (ctx.state & DEV_CLOSING)
-			die("device arrived before cleanup is done");
+			die("device arrived during cleanup");
 
 		if (ctx.state & DEV_PLUGGED)
 			break;
@@ -199,14 +199,14 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 
 		err = libusb_open(dev, &ctx.dh);
 		if (err) {
-			pr_err_libusb(err, "can't open device for I/O");
+			pr_err_libusb(err, "failed to open device");
 			break;
 		}
 
 		ctx.state |= DEV_PLUGGED;
 
 		event_defer(claim_lcd_interface);
-		pr_info("device %" PRIx16 ":%" PRIx16 " plugged",
+		pr_info("device %04" PRIx16 ":%04" PRIx16 " plugged",
 			ctx.dd.idVendor, ctx.dd.idProduct);
 
 		break;
@@ -219,7 +219,7 @@ static int hotplug_cb(struct libusb_context *libusb, struct libusb_device *dev,
 		if (!(ctx.state & DEV_PLUGGED) || dev != ctx.dev)
 			break;
 
-		pr_info("device %" PRIx16 ":%" PRIx16 " unplugged",
+		pr_info("device %04" PRIx16 ":%04" PRIx16 " unplugged",
 			ctx.dd.idVendor, ctx.dd.idProduct);
 
 		ctx.state = DEV_CLOSING;
@@ -254,20 +254,19 @@ int dev_recover(void)
 	int err;
 
 	if (ctx.xfer.used) {
-		pr_err("can't recover device while transfers are still in "
-		       "flight");
+		pr_err("failed to recover device; transfers in flight");
 		return -1;
 	}
 
 	err = libusb_claim_interface(ctx.dh, LCD_INTERFACE);
 	if (err) {
-		pr_err_libusb(err, "can't claim device interface for LCD I/O");
+		pr_err_libusb(err, "failed to claim LCD interface");
 		return -1;
 	}
 
 	err = libusb_clear_halt(ctx.dh, LCD_ENDPOINT);
 	if (err) {
-		pr_err_libusb(err, "can't clear halt on LCD endpoint");
+		pr_err_libusb(err, "failed to clear halt on LCD endpoint");
 		return -1;
 	}
 
@@ -367,7 +366,7 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 	xfer = libusb_alloc_transfer(0);
 	if (!xfer) {
 		pr_err_libusb(LIBUSB_ERROR_NO_MEM,
-			      "can't allocate USB transfer");
+			      "failed to allocate USB transfer");
 		return -1;
 	}
 
@@ -386,7 +385,7 @@ int dev_submit_frame(const uint8_t *buf, size_t size)
 
 	err = libusb_submit_transfer(xfer);
 	if (err) {
-		pr_err_libusb(err, "can't submit transfer");
+		pr_err_libusb(err, "failed to submit transfer");
 		ctx.xfer.used &= ~(UINT32_C(1) << slot);
 		libusb_free_transfer(xfer);
 		return -1;

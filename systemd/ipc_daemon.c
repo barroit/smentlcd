@@ -248,7 +248,7 @@ DECLARE_METHOD(play)
 	frames.count = __frames.count;
 	frames.delays = delays;
 
-	pr_debug("running");
+	pr_debug("invoked");
 	ctx.handler(&req, &res);
 
 	close(fd);
@@ -271,7 +271,7 @@ DECLARE_METHOD(pause)
 	};
 	struct ipc_response res = { 0 };
 
-	pr_debug("running");
+	pr_debug("invoked");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -284,7 +284,7 @@ DECLARE_METHOD(resume)
 	};
 	struct ipc_response res = { 0 };
 
-	pr_debug("running");
+	pr_debug("invoked");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -297,7 +297,7 @@ DECLARE_METHOD(restart)
 	};
 	struct ipc_response res = { 0 };
 
-	pr_debug("running");
+	pr_debug("invoked");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -314,7 +314,7 @@ DECLARE_METHOD(stat)
 		.st = &st,
 	};
 
-	pr_debug("running");
+	pr_debug("invoked");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -327,7 +327,7 @@ DECLARE_METHOD(recover)
 	};
 	struct ipc_response res = { 0 };
 
-	pr_debug("running");
+	pr_debug("invoked");
 	ctx.handler(&req, &res);
 
 	return reply(link, &res);
@@ -370,5 +370,5 @@ void ipc_listen(void (*handler)(const struct ipc_request *req,
 
 	ret = xsd_vl_server_listen_auto(ctx.server);
 	if (ret == 0)
-		die("no socket provided (must be started via systemd)");
+		die("no varlink socket inherited");
 }
