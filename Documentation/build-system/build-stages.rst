@@ -189,7 +189,7 @@ Generated Headers
 
 mbuild/compile defines the object compilation rules. All objects compiled by
 these rules include build.h and features.h from the bootstrap results. The
-controller version command also includes worktree.h.
+version commands also include worktree.h.
 
 include/generated/build.h
 	Contains compiler and linker IDs and versions, repository constants, and

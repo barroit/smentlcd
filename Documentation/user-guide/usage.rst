@@ -83,8 +83,9 @@ Managing the Daemon
 ===================
 
 smentlcdd runs as a systemd(1) user service (smentlcd.service) activated on
-demand by smentlcd.socket. It requires a systemd(1) invocation context and
-refuses to start directly from a shell.
+demand by smentlcd.socket. ``smentlcdd start`` requires a systemd(1) invocation
+context and refuses to run directly from a shell. ``smentlcdd version`` prints
+the daemon version directly.
 
 Check socket and service status with systemctl(1):
 

@@ -11,6 +11,7 @@
 
 static const char *usage[] = {
 	"smentlcdctl version",
+	"smentlcdd version",
 	NULL,
 };
 
