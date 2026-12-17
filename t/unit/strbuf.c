@@ -4,79 +4,104 @@
  */
 
 #include "strbuf.h"
-#include "uniassert.h"
-#include "unitest.h"
 
-unitest_begin();
+#include "assert.h"
+#include "test.h"
 
-unitest_routine(sb_chop_tail)
+#define BUF_SIZE 512
+
+TEST_DEFINE_CASE(sb_chop_tail)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_chop removes trailing bytes";
 
 	sb_write_str(&sb, "Hatsune Miku");
 	sb_chop(&sb, 5);
 
-	uniassert_equal(sb.len, 7);
-	uniassert_equal(sb.buf[7], 0);
-	uniassert_strequal(sb.buf, "Hatsune");
+	ASSERT_EQ(sb.len, 7);
+	ASSERT_EQ(sb.buf[7], 0);
+	ASSERT_STREQ(sb.buf, "Hatsune");
 	return 0;
 }
 
-unitest_routine(sb_chop_zero)
+TEST_DEFINE_CASE(sb_chop_zero)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_chop leaves the buffer unchanged for zero bytes";
 
 	sb_write_str(&sb, "miku");
 	sb_chop(&sb, 0);
 
-	uniassert_equal(sb.len, 4);
-	uniassert_equal(sb.buf[4], 0);
-	uniassert_strequal(sb.buf, "miku");
+	ASSERT_EQ(sb.len, 4);
+	ASSERT_EQ(sb.buf[4], 0);
+	ASSERT_STREQ(sb.buf, "miku");
 	return 0;
 }
 
-unitest_routine(sb_chop_all)
+TEST_DEFINE_CASE(sb_chop_all)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_chop clears the buffer at full length";
 
 	sb_write_str(&sb, "39");
 	sb_chop(&sb, sb.len);
 
-	uniassert_equal(sb.len, 0);
-	uniassert_equal(sb.buf[0], 0);
-	uniassert_strequal(sb.buf, "");
+	ASSERT_EQ(sb.len, 0);
+	ASSERT_EQ(sb.buf[0], 0);
+	ASSERT_STREQ(sb.buf, "");
 	return 0;
 }
 
-unitest_routine(sb_trunc_mid)
+TEST_DEFINE_CASE(sb_trunc_mid)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_trunc shortens the buffer to the given length";
 
 	sb_write_str(&sb, "Hatsune Miku");
 	sb_trunc(&sb, 7);
 
-	uniassert_equal(sb.len, 7);
-	uniassert_equal(sb.buf[7], 0);
-	uniassert_strequal(sb.buf, "Hatsune");
+	ASSERT_EQ(sb.len, 7);
+	ASSERT_EQ(sb.buf[7], 0);
+	ASSERT_STREQ(sb.buf, "Hatsune");
 	return 0;
 }
 
-unitest_routine(sb_trunc_zero)
+TEST_DEFINE_CASE(sb_trunc_zero)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_trunc clears the buffer at zero length";
 
 	sb_write_str(&sb, "miku");
 	sb_trunc(&sb, 0);
 
-	uniassert_equal(sb.len, 0);
-	uniassert_equal(sb.buf[0], 0);
-	uniassert_strequal(sb.buf, "");
+	ASSERT_EQ(sb.len, 0);
+	ASSERT_EQ(sb.buf[0], 0);
+	ASSERT_STREQ(sb.buf, "");
 	return 0;
 }
 
-unitest_end();
+TEST_DEFINE_CASE(sb_trunc_current)
+{
+	char buf[BUF_SIZE];
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_trunc leaves the buffer unchanged at its length";
+
+	sb_write_str(&sb, "miku");
+	sb_trunc(&sb, sb.len);
+
+	ASSERT_EQ(sb.len, 4);
+	ASSERT_EQ(sb.buf[4], 0);
+	ASSERT_STREQ(sb.buf, "miku");
+	return 0;
+}

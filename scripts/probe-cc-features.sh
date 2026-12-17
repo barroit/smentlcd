@@ -88,7 +88,7 @@ ssize_t a = 0;
 EOF
 
 probe_feature <<'EOF' &
-CC_HAS_VARIABLE_NO_SANITIZE
+CC_HAS_NO_OBJECT_ASAN
 -fsanitize=address,undefined
 
 extern int *var;

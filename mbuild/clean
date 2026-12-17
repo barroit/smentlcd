@@ -7,5 +7,5 @@ distclean:
 
 clean:
 	rm -rf build/lib build/systemd build/ctl build/daemon build/$(name)* \
-	       include/generated/ctl include/generated/daemon
+	       build/t include/generated/ctl include/generated/daemon
 	find daemon ctl -name '*_entry.c' -exec rm -f {} +

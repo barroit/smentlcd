@@ -70,8 +70,8 @@ include mbuild/install
 include mbuild/develop
 
 ifneq ($(or $(print_db),$(CONFIG_TESTS)),)
-  include mbuild/testunit
-  include mbuild/testcmd
+  include mbuild/test_unit
+  include mbuild/test_cmd
 endif
 
 include mbuild/clean

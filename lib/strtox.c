@@ -59,7 +59,7 @@ static int __parse_integer(const char *__str, int base, size_t limit,
 		if (val >= base)
 			break;
 
-		if (res & (-1ull << 60)) {
+		if (res & (-1ull << 58)) {
 			if (res > (ULLONG_MAX - val) / base) {
 				errno = ERANGE;
 				return -1;

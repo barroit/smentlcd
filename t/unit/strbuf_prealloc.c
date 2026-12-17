@@ -4,215 +4,307 @@
  */
 
 #include "strbuf.h"
-#include "uniassert.h"
-#include "unitest.h"
 
-unitest_begin();
+#include "assert.h"
+#include "test.h"
 
-unitest_routine(sb_write_str_empty)
+#define BUF_SIZE 512
+
+TEST_DEFINE_CASE(sb_write_ch_append)
 {
-	char buf[4096];
+	char buf[5] = { [4] = 'x' };
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_write_ch appends a character";
+
+	ASSERT_EQ(sb_write_str(&sb, "mik"), 3);
+	ASSERT_EQ(sb_write_ch(&sb, 'u'), 1);
+	ASSERT_EQ(sb.len, 4);
+	ASSERT_MEMEQ(sb.buf, "miku", sizeof(buf));
+	return 0;
+}
+
+TEST_DEFINE_CASE(sb_write_ch_at_mid)
+{
+	char buf[BUF_SIZE];
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_write_ch_at overwrites and truncates the rest";
+
+	ASSERT_EQ(sb_write_str(&sb, "miku"), 4);
+	ASSERT_EQ(sb_write_ch_at(&sb, 1, 'e'), 1);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_EQ(sb.buf[2], 0);
+	ASSERT_STREQ(sb.buf, "me");
+	return 0;
+}
+
+TEST_DEFINE_CASE(sb_write_ch_append_overflow)
+{
+	char buf[3];
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_write_ch rejects overflow on append";
+
+	ASSERT_EQ(sb_write_str(&sb, "39"), 2);
+	ASSERT_EQ(sb_write_ch(&sb, 'x'), 0);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_EQ(sb.cap, sizeof(buf));
+	ASSERT_PTR_EQ(sb.buf, buf);
+	ASSERT_MEMEQ(sb.buf, "39", sizeof(buf));
+	return 0;
+}
+
+TEST_DEFINE_CASE(sb_write_str_empty)
+{
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
+
+	tap->description = "sb_write_str handles an empty string";
 
 	nr = sb_write_str(&sb, "");
-	uniassert_equal(sb.len, 0);
-	uniassert_equal(sb.buf[0], 0);
-	uniassert_equal(nr, 0);
+	ASSERT_EQ(sb.len, 0);
+	ASSERT_EQ(sb.buf[0], 0);
+	ASSERT_EQ(nr, 0);
 
-	uniassert_strequal(sb.buf, "");
+	ASSERT_STREQ(sb.buf, "");
 	return 0;
 }
 
-unitest_routine(sb_write_str_at_head)
+TEST_DEFINE_CASE(sb_write_str_at_head)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
+
+	tap->description = "sb_write_str_at replaces the string at offset zero";
 
 	nr = sb_write_str(&sb, "miku");
-	uniassert_equal(sb.len, 4);
-	uniassert_equal(sb.buf[4], 0);
-	uniassert_equal(nr, 4);
+	ASSERT_EQ(sb.len, 4);
+	ASSERT_EQ(sb.buf[4], 0);
+	ASSERT_EQ(nr, 4);
 
 	nr = sb_write_str_at(&sb, 0, "39");
-	uniassert_equal(sb.len, 2);
-	uniassert_equal(sb.buf[2], 0);
-	uniassert_equal(nr, 2);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_EQ(sb.buf[2], 0);
+	ASSERT_EQ(nr, 2);
 
-	uniassert_strequal(sb.buf, "39");
+	ASSERT_STREQ(sb.buf, "39");
 	return 0;
 }
 
-unitest_routine(sb_write_str_at_mid)
+TEST_DEFINE_CASE(sb_write_str_at_mid)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
+
+	tap->description = "sb_write_str_at overwrites from the middle";
 
 	nr = sb_write_str(&sb, "HatsuneMiku");
-	uniassert_equal(sb.len, 11);
-	uniassert_equal(sb.buf[11], 0);
-	uniassert_equal(nr, 11);
+	ASSERT_EQ(sb.len, 11);
+	ASSERT_EQ(sb.buf[11], 0);
+	ASSERT_EQ(nr, 11);
 
 	nr = sb_write_str_at(&sb, 7, " Miku");
-	uniassert_equal(sb.len, 12);
-	uniassert_equal(sb.buf[12], 0);
-	uniassert_equal(nr, 5);
+	ASSERT_EQ(sb.len, 12);
+	ASSERT_EQ(sb.buf[12], 0);
+	ASSERT_EQ(nr, 5);
 
-	uniassert_strequal(sb.buf, "Hatsune Miku");
+	ASSERT_STREQ(sb.buf, "Hatsune Miku");
 	return 0;
 }
 
-unitest_routine(sb_write_str_at_tail)
+TEST_DEFINE_CASE(sb_write_str_at_tail)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
+
+	tap->description = "sb_write_str_at appends at the current length";
 
 	nr = sb_write_str(&sb, "mi");
-	uniassert_equal(sb.len, 2);
-	uniassert_equal(sb.buf[2], 0);
-	uniassert_equal(nr, 2);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_EQ(sb.buf[2], 0);
+	ASSERT_EQ(nr, 2);
 
 	nr = sb_write_str_at(&sb, sb.len, "ku");
-	uniassert_equal(sb.len, 4);
-	uniassert_equal(sb.buf[4], 0);
-	uniassert_equal(nr, 2);
+	ASSERT_EQ(sb.len, 4);
+	ASSERT_EQ(sb.buf[4], 0);
+	ASSERT_EQ(nr, 2);
 
-	uniassert_strequal(sb.buf, "miku");
+	ASSERT_STREQ(sb.buf, "miku");
 	return 0;
 }
 
-unitest_routine(sb_write_str_at_overflow)
+TEST_DEFINE_CASE(sb_write_str_exact_fit)
 {
-	char buf1[2];
-	char buf2[4];
-	struct strbuf sb = SB_INIT_PREALLOC(buf1, sizeof(buf1));
-	size_t nr;
+	char buf[3] = { [2] = 'x' };
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 
-	nr = sb_write_str(&sb, "39");
-	uniassert_equal(sb.len, 0);
-	uniassert_equal(nr, 0);
+	tap->description = "sb_write_str writes a string that fills the buffer";
 
-	sb.buf = buf2;
-	sb.cap = sizeof(buf2);
-
-	nr = sb_write_str(&sb, "39");
-	uniassert_equal(sb.len, 2);
-	uniassert_equal(sb.buf[2], 0);
-	uniassert_equal(nr, 2);
-
-	nr = sb_write_str(&sb, "39");
-	uniassert_equal(sb.len, 2);
-	uniassert_equal(sb.buf[2], 0);
-	uniassert_equal(nr, 0);
-
-	uniassert_strequal(sb.buf, "39");
+	ASSERT_EQ(sb_write_str(&sb, "39"), 2);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_MEMEQ(sb.buf, "39", sizeof(buf));
 	return 0;
 }
 
-unitest_routine(sb_writef_empty)
+TEST_DEFINE_CASE(sb_write_str_empty_overflow)
 {
-	char buf[4096];
+	char buf[2] = { 0, 'x' };
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_write_str rejects overflow on an empty buffer";
+
+	ASSERT_EQ(sb_write_str(&sb, "39"), 0);
+	ASSERT_EQ(sb.len, 0);
+	ASSERT_EQ(sb.cap, sizeof(buf));
+	ASSERT_PTR_EQ(sb.buf, buf);
+	ASSERT_MEMEQ(sb.buf, "\0x", sizeof(buf));
+	return 0;
+}
+
+TEST_DEFINE_CASE(sb_write_str_append_overflow)
+{
+	char buf[4] = { [3] = 'x' };
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_write_str rejects overflow on append";
+
+	ASSERT_EQ(sb_write_str(&sb, "39"), 2);
+	ASSERT_EQ(sb_write_str(&sb, "42"), 0);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_EQ(sb.cap, sizeof(buf));
+	ASSERT_PTR_EQ(sb.buf, buf);
+	ASSERT_MEMEQ(sb.buf, "39\0x", sizeof(buf));
+	return 0;
+}
+
+TEST_DEFINE_CASE(sb_writef_empty)
+{
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
+
+	tap->description = "sb_writef handles empty output";
 
 	nr = sb_writef(&sb, "%s", "");
-	uniassert_equal(sb.len, 0);
-	uniassert_equal(sb.buf[0], 0);
-	uniassert_equal(nr, 0);
+	ASSERT_EQ(sb.len, 0);
+	ASSERT_EQ(sb.buf[0], 0);
+	ASSERT_EQ(nr, 0);
 
-	uniassert_strequal(sb.buf, "");
+	ASSERT_STREQ(sb.buf, "");
 	return 0;
 }
 
-unitest_routine(sb_writef_at_head)
+TEST_DEFINE_CASE(sb_writef_at_head)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
+
+	tap->description = "sb_writef_at replaces the string at offset zero";
 
 	nr = sb_writef_at(&sb, 0, "%s", "miku");
-	uniassert_equal(sb.len, 4);
-	uniassert_equal(sb.buf[4], 0);
-	uniassert_equal(nr, 4);
+	ASSERT_EQ(sb.len, 4);
+	ASSERT_EQ(sb.buf[4], 0);
+	ASSERT_EQ(nr, 4);
 
 	nr = sb_writef_at(&sb, 0, "%d", 39);
-	uniassert_equal(sb.len, 2);
-	uniassert_equal(sb.buf[2], 0);
-	uniassert_equal(nr, 2);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_EQ(sb.buf[2], 0);
+	ASSERT_EQ(nr, 2);
 
-	uniassert_strequal(sb.buf, "39");
+	ASSERT_STREQ(sb.buf, "39");
 	return 0;
 }
 
-unitest_routine(sb_writef_at_mid)
+TEST_DEFINE_CASE(sb_writef_at_mid)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
+
+	tap->description = "sb_writef_at overwrites from the middle";
 
 	nr = sb_writef_at(&sb, 0, "%s%s", "Hatsune", "Miku");
-	uniassert_equal(sb.len, 11);
-	uniassert_equal(sb.buf[11], 0);
-	uniassert_equal(nr, 11);
+	ASSERT_EQ(sb.len, 11);
+	ASSERT_EQ(sb.buf[11], 0);
+	ASSERT_EQ(nr, 11);
 
 	nr = sb_writef_at(&sb, 7, " %s", "Miku");
-	uniassert_equal(sb.len, 12);
-	uniassert_equal(sb.buf[12], 0);
-	uniassert_equal(nr, 5);
+	ASSERT_EQ(sb.len, 12);
+	ASSERT_EQ(sb.buf[12], 0);
+	ASSERT_EQ(nr, 5);
 
-	uniassert_strequal(sb.buf, "Hatsune Miku");
+	ASSERT_STREQ(sb.buf, "Hatsune Miku");
 	return 0;
 }
 
-unitest_routine(sb_writef_tail)
+TEST_DEFINE_CASE(sb_writef_tail)
 {
-	char buf[4096];
+	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 	size_t nr;
 
+	tap->description = "sb_writef appends formatted output";
+
 	nr = sb_writef_at(&sb, 0, "%s", "mi");
-	uniassert_equal(sb.len, 2);
-	uniassert_equal(sb.buf[2], 0);
-	uniassert_equal(nr, 2);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_EQ(sb.buf[2], 0);
+	ASSERT_EQ(nr, 2);
 
 	nr = sb_writef(&sb, "%s", "ku");
-	uniassert_equal(sb.len, 4);
-	uniassert_equal(sb.buf[4], 0);
-	uniassert_equal(nr, 2);
+	ASSERT_EQ(sb.len, 4);
+	ASSERT_EQ(sb.buf[4], 0);
+	ASSERT_EQ(nr, 2);
 
-	uniassert_strequal(sb.buf, "miku");
+	ASSERT_STREQ(sb.buf, "miku");
 	return 0;
 }
 
-unitest_routine(sb_writef_at_overflow)
+TEST_DEFINE_CASE(sb_writef_exact_fit)
 {
-	char buf1[2];
-	char buf2[4];
-	struct strbuf sb = SB_INIT_PREALLOC(buf1, sizeof(buf1));
-	size_t nr;
+	char buf[3] = { [2] = 'x' };
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
 
-	nr = sb_writef_at(&sb, 0, "%d", 39);
-	uniassert_equal(sb.len, 0);
-	uniassert_equal(nr, 0);
+	tap->description = "sb_writef writes output that fills the buffer";
 
-	sb.buf = buf2;
-	sb.cap = sizeof(buf2);
-
-	nr = sb_writef_at(&sb, 0, "%d", 39);
-	uniassert_equal(sb.len, 2);
-	uniassert_equal(sb.buf[2], 0);
-	uniassert_equal(nr, 2);
-
-	nr = sb_writef_at(&sb, sb.len, "%d", 39);
-	uniassert_equal(sb.len, 2);
-	uniassert_equal(sb.buf[2], 0);
-	uniassert_equal(nr, 0);
-
-	uniassert_strequal(sb.buf, "39");
+	ASSERT_EQ(sb_writef(&sb, "%d", 39), 2);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_MEMEQ(sb.buf, "39", sizeof(buf));
 	return 0;
 }
 
-unitest_end();
+TEST_DEFINE_CASE(sb_writef_at_empty_overflow)
+{
+	char buf[2] = { 0, 'x' };
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_writef_at rejects overflow on an empty buffer";
+
+	ASSERT_EQ(sb_writef_at(&sb, 0, "%d", 39), 0);
+	ASSERT_EQ(sb.len, 0);
+	ASSERT_EQ(sb.cap, sizeof(buf));
+	ASSERT_PTR_EQ(sb.buf, buf);
+	ASSERT_MEMEQ(sb.buf, "\0x", sizeof(buf));
+	return 0;
+}
+
+TEST_DEFINE_CASE(sb_writef_at_append_overflow)
+{
+	char buf[4] = { [3] = 'x' };
+	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+
+	tap->description = "sb_writef_at rejects overflow on append";
+
+	ASSERT_EQ(sb_writef_at(&sb, 0, "%d", 39), 2);
+	ASSERT_EQ(sb_writef_at(&sb, sb.len, "%d", 42), 0);
+	ASSERT_EQ(sb.len, 2);
+	ASSERT_EQ(sb.cap, sizeof(buf));
+	ASSERT_PTR_EQ(sb.buf, buf);
+	ASSERT_MEMEQ(sb.buf, "39\0x", sizeof(buf));
+	return 0;
+}

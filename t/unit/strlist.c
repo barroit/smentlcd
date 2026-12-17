@@ -3,241 +3,261 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include <stdlib.h>
-
 #include "strlist.h"
-#include "uniassert.h"
-#include "unitest.h"
 
-unitest_begin();
+#include "assert.h"
+#include "test.h"
 
-unitest_routine(sl_init_default)
+TEST_DEFINE_CASE(sl_init_default)
 {
-	struct strlist sl;
-	char *str;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *str attr_cleanup(test_free) = NULL;
 	size_t nr;
+
+	tap->description = "sl_init defaults to copying strings";
 
 	sl_init(&sl, 0);
 
 	nr = sl_push(&sl, "miku");
-	uniassert_equal(nr, SIZE_MAX);
-	uniassert_equal(sl.items, 1);
+	ASSERT_EQ(nr, SIZE_MAX);
+	ASSERT_EQ(sl.items, 1);
 
 	str = sl_pop(&sl);
-	uniassert_strequal(str, "miku");
-	uniassert_equal(sl.items, 0);
-
-	free(str);
-	sl_destroy(&sl);
+	ASSERT_STREQ(str, "miku");
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_push)
+TEST_DEFINE_CASE(sl_push)
 {
-	struct strlist sl;
-	char *str;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_push inserts strings at the front";
 
 	sl_init(&sl, SL_USE_CP | SL_RET_LEN);
 
-	uniassert_equal(sl_push(&sl, "miku"), 4);
-	uniassert_equal(sl_push(&sl, "rin"), 3);
-	uniassert_equal(sl.items, 2);
+	ASSERT_EQ(sl_push(&sl, "miku"), 4);
+	ASSERT_EQ(sl_push(&sl, "rin"), 3);
+	ASSERT_EQ(sl.items, 2);
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "rin");
-	free(str);
+	first = sl_pop(&sl);
+	ASSERT_STREQ(first, "rin");
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "miku");
-	free(str);
+	second = sl_pop(&sl);
+	ASSERT_STREQ(second, "miku");
 
-	uniassert_not(sl_pop(&sl));
-	uniassert_equal(sl.items, 0);
-
-	sl_destroy(&sl);
+	ASSERT_NULL(sl_pop(&sl));
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_push_back)
+TEST_DEFINE_CASE(sl_push_back)
 {
-	struct strlist sl;
-	char *str;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_push_back inserts strings at the back";
 
 	sl_init(&sl, SL_USE_CP | SL_RET_LEN);
 
-	uniassert_equal(sl_push_back(&sl, "miku"), 4);
-	uniassert_equal(sl_push_back(&sl, "rin"), 3);
-	uniassert_equal(sl.items, 2);
+	ASSERT_EQ(sl_push_back(&sl, "miku"), 4);
+	ASSERT_EQ(sl_push_back(&sl, "rin"), 3);
+	ASSERT_EQ(sl.items, 2);
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "miku");
-	free(str);
+	first = sl_pop(&sl);
+	ASSERT_STREQ(first, "miku");
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "rin");
-	free(str);
+	second = sl_pop(&sl);
+	ASSERT_STREQ(second, "rin");
 
-	uniassert_not(sl_pop(&sl));
-	uniassert_equal(sl.items, 0);
-
-	sl_destroy(&sl);
+	ASSERT_NULL(sl_pop(&sl));
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_use_ref)
+TEST_DEFINE_CASE(sl_use_ref)
 {
-	struct strlist sl;
+	struct strlist sl attr_cleanup(sl_destroy);
 	const char miku[] = "miku";
 	const char rin[] = "rin";
 	char *str;
 
+	tap->description = "sl_pop returns original pointers in reference mode";
+
 	sl_init(&sl, SL_USE_REF | SL_RET_LEN);
 
-	uniassert_equal(sl_push_back(&sl, miku), 4);
-	uniassert_equal(sl_push_back(&sl, rin), 3);
+	ASSERT_EQ(sl_push_back(&sl, miku), 4);
+	ASSERT_EQ(sl_push_back(&sl, rin), 3);
 
 	str = sl_pop(&sl);
-	uniassert_equal(str, miku);
-	uniassert_strequal(str, "miku");
+	ASSERT_PTR_EQ(str, miku);
+	ASSERT_STREQ(str, "miku");
 
 	str = sl_pop(&sl);
-	uniassert_equal(str, rin);
-	uniassert_strequal(str, "rin");
+	ASSERT_PTR_EQ(str, rin);
+	ASSERT_STREQ(str, "rin");
 
-	uniassert_equal(sl.items, 0);
-
-	sl_destroy(&sl);
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_use_ref_pop_dup)
+TEST_DEFINE_CASE(sl_use_ref_pop_dup)
 {
-	struct strlist sl;
-	const char miku[] = "miku";
+	struct strlist sl attr_cleanup(sl_destroy);
+	char miku[] = "miku";
 	char *str;
+	char *copy attr_cleanup(test_free) = NULL;
+
+	tap->description = "SL_POP_DUP duplicates referenced strings on pop";
 
 	sl_init(&sl, SL_USE_REF | SL_POP_DUP);
 	sl_push_back(&sl, miku);
 
 	str = sl_pop(&sl);
-	uniassert_not(str == miku);
-	uniassert_strequal(str, "miku");
-	uniassert_equal(sl.items, 0);
-
-	free(str);
-	sl_destroy(&sl);
+	ASSERT_PTR_NE(str, miku);
+	copy = str;
+	miku[0] = 'M';
+	ASSERT_STREQ(copy, "miku");
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_use_sb)
+TEST_DEFINE_CASE(sl_use_sb)
 {
-	struct strlist sl;
+	struct strlist sl attr_cleanup(sl_destroy);
 	char *str;
+
+	tap->description = "strlist reuses its buffer in SL_USE_SB mode";
 
 	sl_init(&sl, SL_USE_SB | SL_RET_LEN);
 
-	uniassert_equal(sl_push_back(&sl, "miku"), 4);
+	ASSERT_EQ(sl_push_back(&sl, "miku"), 4);
 	str = sl_pop(&sl);
-	uniassert_strequal(str, "miku");
+	ASSERT_STREQ(str, "miku");
 
-	uniassert_equal(sl_push_back(&sl, "rin"), 3);
+	ASSERT_EQ(sl_push_back(&sl, "rin"), 3);
 	str = sl_pop(&sl);
-	uniassert_strequal(str, "rin");
-	uniassert_equal(sl.items, 0);
-
-	sl_destroy(&sl);
+	ASSERT_STREQ(str, "rin");
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_use_sb_pop_dup)
+TEST_DEFINE_CASE(sl_use_sb_pop_dup)
 {
-	struct strlist sl;
-	char *str;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *str attr_cleanup(test_free) = NULL;
+
+	tap->description = "SL_POP_DUP duplicates buffered strings on pop";
 
 	sl_init(&sl, SL_USE_SB | SL_POP_DUP);
 	sl_push_back(&sl, "miku");
 
 	str = sl_pop(&sl);
-	uniassert_strequal(str, "miku");
-	uniassert_equal(sl.items, 0);
+	ASSERT_STREQ(str, "miku");
+	ASSERT_EQ(sl.items, 0);
 
-	free(str);
-	sl_destroy(&sl);
+	sl_push_back(&sl, "rin");
+	ASSERT_EQ(sl.items, 1);
+	ASSERT_STREQ(str, "miku");
 	return 0;
 }
 
-unitest_routine(sl_read_line_plain)
+TEST_DEFINE_CASE(sl_read_line_plain)
 {
-	struct strlist sl;
-	char *str;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *str attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_read_line does not wrap a short line";
 
 	sl_init(&sl, SL_USE_CP);
 	sl_read_line(&sl, "Hatsune Miku", 80);
 
-	uniassert_equal(sl.items, 1);
+	ASSERT_EQ(sl.items, 1);
 
 	str = sl_pop(&sl);
-	uniassert_strequal(str, "Hatsune Miku");
-	free(str);
+	ASSERT_STREQ(str, "Hatsune Miku");
 
-	uniassert_not(sl_pop(&sl));
-	uniassert_equal(sl.items, 0);
-
-	sl_destroy(&sl);
+	ASSERT_NULL(sl_pop(&sl));
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_read_line_wrap_space)
+TEST_DEFINE_CASE(sl_read_line_wrap_word)
 {
-	struct strlist sl;
-	char *str;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_read_line splits a long word at the width limit";
+
+	sl_init(&sl, SL_USE_CP);
+	sl_read_line(&sl, "HatsuneMiku", 7);
+
+	ASSERT_EQ(sl.items, 2);
+
+	first = sl_pop(&sl);
+	ASSERT_STREQ(first, "Hatsune");
+
+	second = sl_pop(&sl);
+	ASSERT_STREQ(second, "Miku");
+
+	ASSERT_NULL(sl_pop(&sl));
+	ASSERT_EQ(sl.items, 0);
+	return 0;
+}
+
+TEST_DEFINE_CASE(sl_read_line_wrap_space)
+{
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_read_line wraps lines at spaces";
 
 	sl_init(&sl, SL_USE_CP);
 	sl_read_line(&sl, "one two three", 7);
 
-	uniassert_equal(sl.items, 2);
+	ASSERT_EQ(sl.items, 2);
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "one two");
-	free(str);
+	first = sl_pop(&sl);
+	ASSERT_STREQ(first, "one two");
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "three");
-	free(str);
+	second = sl_pop(&sl);
+	ASSERT_STREQ(second, "three");
 
-	uniassert_not(sl_pop(&sl));
-	uniassert_equal(sl.items, 0);
-
-	sl_destroy(&sl);
+	ASSERT_NULL(sl_pop(&sl));
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_read_line_wrap_eoc)
+TEST_DEFINE_CASE(sl_read_line_wrap_eoc)
 {
-	struct strlist sl;
-	char *str;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_read_line wraps after a period";
 
 	sl_init(&sl, SL_USE_CP);
 	sl_read_line(&sl, "one.two", 4);
 
-	uniassert_equal(sl.items, 2);
+	ASSERT_EQ(sl.items, 2);
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "one.");
-	free(str);
+	first = sl_pop(&sl);
+	ASSERT_STREQ(first, "one.");
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "two");
-	free(str);
+	second = sl_pop(&sl);
+	ASSERT_STREQ(second, "two");
 
-	uniassert_not(sl_pop(&sl));
-	uniassert_equal(sl.items, 0);
-
-	sl_destroy(&sl);
+	ASSERT_NULL(sl_pop(&sl));
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_read_line_wrap_utf8)
+TEST_DEFINE_CASE(sl_read_line_wrap_utf8)
 {
 	const char text[] = {
 		'a', 'a',
@@ -250,72 +270,108 @@ unitest_routine(sl_read_line_wrap_utf8)
 		'\xef', '\xbc', '\x81',
 		0,
 	};
-	struct strlist sl;
-	char *str;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_read_line wraps after fullwidth punctuation";
 
 	sl_init(&sl, SL_USE_CP);
 	sl_read_line(&sl, text, 4);
 
-	uniassert_equal(sl.items, 2);
+	ASSERT_EQ(sl.items, 2);
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, expect);
-	free(str);
+	first = sl_pop(&sl);
+	ASSERT_STREQ(first, expect);
 
-	str = sl_pop(&sl);
-	uniassert_strequal(str, "bb");
-	free(str);
+	second = sl_pop(&sl);
+	ASSERT_STREQ(second, "bb");
 
-	uniassert_not(sl_pop(&sl));
-	uniassert_equal(sl.items, 0);
-
-	sl_destroy(&sl);
+	ASSERT_NULL(sl_pop(&sl));
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_to_argv_cp)
+TEST_DEFINE_CASE(sl_read_line_wrap_wide)
 {
-	struct strlist sl;
-	char **argv;
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_read_line counts wide characters as two columns";
+
+	sl_init(&sl, SL_USE_CP);
+	sl_read_line(&sl, "aaみb", 4);
+
+	ASSERT_EQ(sl.items, 2);
+
+	first = sl_pop(&sl);
+	ASSERT_STREQ(first, "aaみ");
+
+	second = sl_pop(&sl);
+	ASSERT_STREQ(second, "b");
+
+	ASSERT_NULL(sl_pop(&sl));
+	ASSERT_EQ(sl.items, 0);
+	return 0;
+}
+
+TEST_DEFINE_CASE(sl_to_argv_empty)
+{
+	struct strlist sl attr_cleanup(sl_destroy);
+	char **argv attr_cleanup(test_free);
+
+	tap->description = "sl_to_argv returns an empty array on empty list";
+
+	sl_init(&sl, SL_USE_CP);
+	argv = sl_to_argv(&sl);
+	ASSERT_NOT_NULL(argv);
+	ASSERT_NULL(argv[0]);
+	ASSERT_EQ(sl.items, 0);
+	return 0;
+}
+
+TEST_DEFINE_CASE(sl_to_argv_cp)
+{
+	struct strlist sl attr_cleanup(sl_destroy);
+	char **argv attr_cleanup(test_free);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_to_argv returns copied strings in list order";
 
 	sl_init(&sl, SL_USE_CP);
 	sl_push_back(&sl, "miku");
 	sl_push_back(&sl, "rin");
 
 	argv = sl_to_argv(&sl);
-	uniassert_strequal(argv[0], "miku");
-	uniassert_strequal(argv[1], "rin");
-	uniassert_not(argv[2]);
-	uniassert_equal(sl.items, 0);
-
-	free(argv[0]);
-	free(argv[1]);
-	free(argv);
-
-	sl_destroy(&sl);
+	ASSERT_NOT_NULL(argv);
+	first = argv[0];
+	second = argv[1];
+	ASSERT_STREQ(first, "miku");
+	ASSERT_STREQ(second, "rin");
+	ASSERT_NULL(argv[2]);
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
 
-unitest_routine(sl_to_argv_ref)
+TEST_DEFINE_CASE(sl_to_argv_ref)
 {
-	struct strlist sl;
+	struct strlist sl attr_cleanup(sl_destroy);
 	const char miku[] = "miku";
 	const char rin[] = "rin";
-	char **argv;
+	char **argv attr_cleanup(test_free);
+
+	tap->description = "sl_to_argv returns original pointers";
 
 	sl_init(&sl, SL_USE_REF);
 	sl_push_back(&sl, miku);
 	sl_push_back(&sl, rin);
 
 	argv = sl_to_argv(&sl);
-	uniassert_equal(argv[0], miku);
-	uniassert_equal(argv[1], rin);
-	uniassert_not(argv[2]);
-	uniassert_equal(sl.items, 0);
-
-	free(argv);
-	sl_destroy(&sl);
+	ASSERT_PTR_EQ(argv[0], miku);
+	ASSERT_PTR_EQ(argv[1], rin);
+	ASSERT_NULL(argv[2]);
+	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
-
-unitest_end();

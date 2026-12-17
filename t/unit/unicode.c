@@ -3,103 +3,114 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include "uniassert.h"
 #include "unicode.h"
-#include "unitest.h"
 
-unitest_begin();
+#include "assert.h"
+#include "test.h"
 
-unitest_routine(uc_ismb1)
+TEST_DEFINE_CASE(uc_ismb1)
 {
 	unsigned int c;
+
+	tap->description = "uc_ismb1 recognizes ASCII bytes";
 
 	for (c = 0x00; c <= 0x7f; c++) {
-		uniassert_is(uc_ismb1(c));
-		uniassert_not(uc_ismbcb(c));
-		uniassert_not(uc_ismb2(c));
-		uniassert_not(uc_ismb3(c));
-		uniassert_not(uc_ismb4(c));
+		ASSERT_TRUE(uc_ismb1(c));
+		ASSERT_FALSE(uc_ismbcb(c));
+		ASSERT_FALSE(uc_ismb2(c));
+		ASSERT_FALSE(uc_ismb3(c));
+		ASSERT_FALSE(uc_ismb4(c));
 	}
 
 	return 0;
 }
 
-unitest_routine(uc_ismbcb)
+TEST_DEFINE_CASE(uc_ismbcb)
 {
 	unsigned int c;
+
+	tap->description = "uc_ismbcb recognizes UTF-8 continuation bytes";
 
 	for (c = 0x80; c <= 0xbf; c++) {
-		uniassert_not(uc_ismb1(c));
-		uniassert_is(uc_ismbcb(c));
-		uniassert_not(uc_ismb2(c));
-		uniassert_not(uc_ismb3(c));
-		uniassert_not(uc_ismb4(c));
+		ASSERT_FALSE(uc_ismb1(c));
+		ASSERT_TRUE(uc_ismbcb(c));
+		ASSERT_FALSE(uc_ismb2(c));
+		ASSERT_FALSE(uc_ismb3(c));
+		ASSERT_FALSE(uc_ismb4(c));
 	}
 
 	return 0;
 }
 
-unitest_routine(uc_ismb2)
+TEST_DEFINE_CASE(uc_ismb2)
 {
 	unsigned int c;
+
+	tap->description = "uc_ismb2 recognizes two-byte UTF-8 leading bytes";
 
 	for (c = 0xc0; c <= 0xdf; c++) {
-		uniassert_not(uc_ismb1(c));
-		uniassert_not(uc_ismbcb(c));
-		uniassert_is(uc_ismb2(c));
-		uniassert_not(uc_ismb3(c));
-		uniassert_not(uc_ismb4(c));
+		ASSERT_FALSE(uc_ismb1(c));
+		ASSERT_FALSE(uc_ismbcb(c));
+		ASSERT_TRUE(uc_ismb2(c));
+		ASSERT_FALSE(uc_ismb3(c));
+		ASSERT_FALSE(uc_ismb4(c));
 	}
 
 	return 0;
 }
 
-unitest_routine(uc_ismb3)
+TEST_DEFINE_CASE(uc_ismb3)
 {
 	unsigned int c;
+
+	tap->description = "uc_ismb3 recognizes three-byte UTF-8 leading bytes";
 
 	for (c = 0xe0; c <= 0xef; c++) {
-		uniassert_not(uc_ismb1(c));
-		uniassert_not(uc_ismbcb(c));
-		uniassert_not(uc_ismb2(c));
-		uniassert_is(uc_ismb3(c));
-		uniassert_not(uc_ismb4(c));
+		ASSERT_FALSE(uc_ismb1(c));
+		ASSERT_FALSE(uc_ismbcb(c));
+		ASSERT_FALSE(uc_ismb2(c));
+		ASSERT_TRUE(uc_ismb3(c));
+		ASSERT_FALSE(uc_ismb4(c));
 	}
 
 	return 0;
 }
 
-unitest_routine(uc_ismb4)
+TEST_DEFINE_CASE(uc_ismb4)
 {
 	unsigned int c;
+
+	tap->description = "uc_ismb4 recognizes four-byte UTF-8 leading bytes";
 
 	for (c = 0xf0; c <= 0xf7; c++) {
-		uniassert_not(uc_ismb1(c));
-		uniassert_not(uc_ismbcb(c));
-		uniassert_not(uc_ismb2(c));
-		uniassert_not(uc_ismb3(c));
-		uniassert_is(uc_ismb4(c));
+		ASSERT_FALSE(uc_ismb1(c));
+		ASSERT_FALSE(uc_ismbcb(c));
+		ASSERT_FALSE(uc_ismb2(c));
+		ASSERT_FALSE(uc_ismb3(c));
+		ASSERT_TRUE(uc_ismb4(c));
 	}
 
 	return 0;
 }
 
-unitest_routine(uc_ismb_invalid)
+TEST_DEFINE_CASE(uc_ismb_invalid)
 {
 	unsigned int c;
 
+	tap->description = "UTF-8 byte classifiers reject bytes above 0xf7";
+
 	for (c = 0xf8; c <= 0xff; c++) {
-		uniassert_not(uc_ismb1(c));
-		uniassert_not(uc_ismbcb(c));
-		uniassert_not(uc_ismb2(c));
-		uniassert_not(uc_ismb3(c));
-		uniassert_not(uc_ismb4(c));
+		ASSERT_FALSE(uc_ismb1(c));
+		ASSERT_FALSE(uc_ismbcb(c));
+		ASSERT_FALSE(uc_ismb2(c));
+		ASSERT_FALSE(uc_ismb3(c));
+		ASSERT_FALSE(uc_ismb4(c));
 	}
 
 	return 0;
 }
 
-unitest_routine(uc_iseoc_punct)
+TEST_DEFINE_CASE(uc_iseoc_punct)
 {
 	const wchar_t punct[] = {
 		0x0021,
@@ -117,13 +128,15 @@ unitest_routine(uc_iseoc_punct)
 	};
 	size_t idx;
 
+	tap->description = "uc_iseoc recognizes clause-ending punctuation";
+
 	for (idx = 0; idx < sizeof(punct) / sizeof(punct[0]); idx++)
-		uniassert_is(uc_iseoc(punct[idx]));
+		ASSERT_TRUE(uc_iseoc(punct[idx]));
 
 	return 0;
 }
 
-unitest_routine(uc_iseoc_non_punct)
+TEST_DEFINE_CASE(uc_iseoc_non_punct)
 {
 	const wchar_t chars[] = {
 		0x0020,
@@ -138,13 +151,15 @@ unitest_routine(uc_iseoc_non_punct)
 	};
 	size_t idx;
 
+	tap->description = "uc_iseoc rejects other punctuation and spaces";
+
 	for (idx = 0; idx < sizeof(chars) / sizeof(chars[0]); idx++)
-		uniassert_not(uc_iseoc(chars[idx]));
+		ASSERT_FALSE(uc_iseoc(chars[idx]));
 
 	return 0;
 }
 
-unitest_routine(uc_iswide)
+TEST_DEFINE_CASE(uc_iswide)
 {
 	const wchar_t chars[] = {
 		0x1100,
@@ -159,13 +174,15 @@ unitest_routine(uc_iswide)
 	};
 	size_t idx;
 
+	tap->description = "uc_iswide recognizes wide characters";
+
 	for (idx = 0; idx < sizeof(chars) / sizeof(chars[0]); idx++)
-		uniassert_is(uc_iswide(chars[idx]));
+		ASSERT_TRUE(uc_iswide(chars[idx]));
 
 	return 0;
 }
 
-unitest_routine(uc_iswide_narrow)
+TEST_DEFINE_CASE(uc_iswide_narrow)
 {
 	const wchar_t chars[] = {
 		0x0021,
@@ -181,19 +198,23 @@ unitest_routine(uc_iswide_narrow)
 	};
 	size_t idx;
 
+	tap->description = "uc_iswide rejects narrow characters";
+
 	for (idx = 0; idx < sizeof(chars) / sizeof(chars[0]); idx++)
-		uniassert_not(uc_iswide(chars[idx]));
+		ASSERT_FALSE(uc_iswide(chars[idx]));
 
 	return 0;
 }
 
-unitest_routine(uc_mbslen_empty)
+TEST_DEFINE_CASE(uc_mbslen_empty)
 {
-	uniassert_equal(uc_mbslen(""), 0);
+	tap->description = "uc_mbslen returns zero for an empty string";
+
+	ASSERT_EQ(uc_mbslen(""), 0);
 	return 0;
 }
 
-unitest_routine(uc_mbslen_utf8)
+TEST_DEFINE_CASE(uc_mbslen_utf8)
 {
 	const char s[] = {
 		'A',
@@ -203,38 +224,46 @@ unitest_routine(uc_mbslen_utf8)
 		0,
 	};
 
-	uniassert_equal(uc_mbslen(s), 4);
+	tap->description = "uc_mbslen counts characters in mixed UTF-8 text";
+
+	ASSERT_EQ(uc_mbslen(s), 4);
 	return 0;
 }
 
-unitest_routine(uc_mbtowc_ascii)
+TEST_DEFINE_CASE(uc_mbtowc_ascii)
 {
-	uniassert_equal(uc_mbtowc("A"), 0x41);
+	tap->description = "uc_mbtowc decodes an ASCII character";
+
+	ASSERT_EQ(uc_mbtowc("A"), 0x41);
 	return 0;
 }
 
-unitest_routine(uc_mbtowc_2byte)
+TEST_DEFINE_CASE(uc_mbtowc_2byte)
 {
 	const char seq[] = { '\xc2', '\xa2', 0 };
 
-	uniassert_equal(uc_mbtowc(seq), 0xa2);
+	tap->description = "uc_mbtowc decodes a two-byte UTF-8 sequence";
+
+	ASSERT_EQ(uc_mbtowc(seq), 0xa2);
 	return 0;
 }
 
-unitest_routine(uc_mbtowc_3byte)
+TEST_DEFINE_CASE(uc_mbtowc_3byte)
 {
 	const char seq[] = { '\xe3', '\x81', '\xbf', 0 };
 
-	uniassert_equal(uc_mbtowc(seq), 0x307f);
+	tap->description = "uc_mbtowc decodes a three-byte UTF-8 sequence";
+
+	ASSERT_EQ(uc_mbtowc(seq), 0x307f);
 	return 0;
 }
 
-unitest_routine(uc_mbtowc_4byte)
+TEST_DEFINE_CASE(uc_mbtowc_4byte)
 {
 	const char seq[] = { '\xf0', '\x9f', '\x98', '\x80', 0 };
 
-	uniassert_equal(uc_mbtowc(seq), 0x1f600);
+	tap->description = "uc_mbtowc decodes a four-byte UTF-8 sequence";
+
+	ASSERT_EQ(uc_mbtowc(seq), 0x1f600);
 	return 0;
 }
-
-unitest_end();

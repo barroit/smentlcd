@@ -3,13 +3,60 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
-#include "unitest.h"
+#include "strbuf.h"
 
-unitest_begin();
+#include "assert.h"
+#include "test.h"
 
-unitest_routine(sb_write_str_at)
+#include <string.h>
+
+TEST_DEFINE_CASE(sb_reinit)
 {
-	return -1;
+	struct strbuf sb attr_cleanup(sb_destroy) = SB_INIT();
+
+	tap->description = "sb_reinit clears the buffer and switches modes";
+
+	ASSERT_EQ(sb_write_str(&sb, "miku"), 4);
+	sb_reinit(&sb, SB_PREALLOC);
+
+	ASSERT_NULL(sb.buf);
+	ASSERT_EQ(sb.len, 0);
+	ASSERT_EQ(sb.cap, 0);
+	ASSERT_EQ(sb.mode, SB_PREALLOC);
+	return 0;
 }
 
-unitest_end();
+TEST_DEFINE_CASE(sb_write_str_at_alloc)
+{
+	struct strbuf sb attr_cleanup(sb_destroy) = SB_INIT();
+
+	tap->description = "sb_write_str_at allocates storage on first write";
+
+	ASSERT_EQ(sb_write_str_at(&sb, 0, "miku"), 4);
+	ASSERT_NOT_NULL(sb.buf);
+	ASSERT_EQ(sb.len, 4);
+	ASSERT_GT(sb.cap, sb.len);
+	ASSERT_EQ(sb.buf[4], 0);
+	ASSERT_STREQ(sb.buf, "miku");
+	return 0;
+}
+
+TEST_DEFINE_CASE(sb_write_str_at_grow)
+{
+	struct strbuf sb attr_cleanup(sb_destroy) = {
+		.buf = strdup("Hatsune"),
+		.len = 7,
+		.cap = 8,
+		.mode = SB_ALLOC,
+	};
+
+	tap->description = "sb_write_str_at grows the buffer on append";
+
+	ASSERT_NOT_NULL(sb.buf);
+	ASSERT_EQ(sb_write_str_at(&sb, sb.len, " Miku"), 5);
+	ASSERT_EQ(sb.len, 12);
+	ASSERT_GT(sb.cap, sb.len);
+	ASSERT_EQ(sb.buf[12], 0);
+	ASSERT_STREQ(sb.buf, "Hatsune Miku");
+	return 0;
+}

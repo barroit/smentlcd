@@ -4,72 +4,109 @@
  */
 
 #include "strutil.h"
-#include "uniassert.h"
-#include "unitest.h"
 
-unitest_begin();
+#include "assert.h"
+#include "test.h"
 
-unitest_routine(strskip_prefix)
+TEST_DEFINE_CASE(strskip_prefix)
 {
 	const char s[] = "Hatsune Miku";
 	const char *res = str_skip(s, "Hatsune ");
 
-	uniassert_equal(res, s + 8);
-	uniassert_strequal(res, "Miku");
+	tap->description = "str_skip returns the text after a matching prefix";
+
+	ASSERT_PTR_EQ(res, s + 8);
+	ASSERT_STREQ(res, "Miku");
 	return 0;
 }
 
-unitest_routine(strskip_empty)
+TEST_DEFINE_CASE(strskip_empty)
 {
 	const char s[] = "miku";
 	const char *res = str_skip(s, "");
 
-	uniassert_equal(res, s);
-	uniassert_strequal(res, "miku");
+	tap->description = "str_skip returns the input for an empty prefix";
+
+	ASSERT_PTR_EQ(res, s);
+	ASSERT_STREQ(res, "miku");
 	return 0;
 }
 
-unitest_routine(strskip_mismatch)
+TEST_DEFINE_CASE(strskip_mismatch)
 {
 	const char s[] = "miku";
 
-	uniassert_not(str_skip(s, "rin"));
+	tap->description = "str_skip returns NULL on a prefix mismatch";
+
+	ASSERT_NULL(str_skip(s, "rin"));
 	return 0;
 }
 
-unitest_routine(strskip_short)
+TEST_DEFINE_CASE(strskip_short)
 {
 	const char s[] = "mi";
 
-	uniassert_not(str_skip(s, "miku"));
+	tap->description = "str_skip rejects a prefix longer than the string";
+
+	ASSERT_NULL(str_skip(s, "miku"));
 	return 0;
 }
 
-unitest_routine(strskip2_prefix)
+TEST_DEFINE_CASE(strskip2_prefix)
 {
 	const char s[] = "Hatsune Miku";
 	const char *res;
 	int err;
 
+	tap->description = "str_skip2 stores the text after a matching prefix";
+
 	err = str_skip2(s, "Hatsune ", &res);
 
-	uniassert_equal_signed(err, 0);
-	uniassert_equal(res, s + 8);
-	uniassert_strequal(res, "Miku");
+	ASSERT_EQ(err, 0);
+	ASSERT_PTR_EQ(res, s + 8);
+	ASSERT_STREQ(res, "Miku");
 	return 0;
 }
 
-unitest_routine(strskip2_mismatch)
+TEST_DEFINE_CASE(strskip2_mismatch)
 {
 	const char s[] = "miku";
 	const char *res = s;
 	int err;
 
+	tap->description = "str_skip2 leaves the result unchanged on mismatch";
+
 	err = str_skip2(s, "rin", &res);
 
-	uniassert_equal_signed(err, -1);
-	uniassert_equal(res, s);
+	ASSERT_EQ(err, -1);
+	ASSERT_PTR_EQ(res, s);
 	return 0;
 }
 
-unitest_end();
+TEST_DEFINE_CASE(str_seek_suffix_repeated)
+{
+	const char s[] = "miku.tar.gz";
+	const char *res = str_seek_suffix(s, '.');
+
+	tap->description = "str_seek_suffix uses the last delimiter";
+
+	ASSERT_PTR_EQ(res, s + 9);
+	ASSERT_STREQ(res, "gz");
+	return 0;
+}
+
+TEST_DEFINE_CASE(str_seek_suffix_missing)
+{
+	tap->description = "str_seek_suffix returns NULL without a delimiter";
+
+	ASSERT_NULL(str_seek_suffix("miku", '.'));
+	return 0;
+}
+
+TEST_DEFINE_CASE(str_seek_suffix_empty)
+{
+	tap->description = "str_seek_suffix returns NULL for an empty suffix";
+
+	ASSERT_NULL(str_seek_suffix("miku.tar.", '.'));
+	return 0;
+}

@@ -34,7 +34,6 @@
       "${workspaceFolder}/include/generated/config.h",
       "${workspaceFolder}/include/generated/features.h",
       "${workspaceFolder}/include/generated/worktree.h",
-      "${workspaceFolder}/include/generated/unitest.h",
    ],
    "C_Cpp.default.defines": [
       "_GNU_SOURCE",
