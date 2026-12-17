@@ -14,7 +14,7 @@ config UTF8_LOCALE
 
 config DEV_XFER_TIMEOUT
 	int "USB bulk transfer timeout"
-	default 100
+	default 2000
 	help
 	  Timeout in milliseconds for each asynchronous USB bulk transfer to
 	  the LCD endpoint.
