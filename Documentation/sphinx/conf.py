@@ -3,11 +3,20 @@
 from os.path import abspath
 from sys import path
 
+def read_version():
+	makefile = open('../../Makefile')
+	__line = filter(lambda line: 'version := ' in line, makefile)
+
+	line = next(__line)
+	cols = line.split()
+
+	return f"v{cols[2]}"
+
 copyright = '2026 Jiamu Sun'
 author = 'Jiamu Sun'
 
 project = 'smentlcd'
-version = 'v0.1'
+version = read_version()
 release = version
 
 needs_sphinx = '9.1.0'
