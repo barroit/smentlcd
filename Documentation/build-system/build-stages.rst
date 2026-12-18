@@ -183,6 +183,7 @@ compilation and linking flags and object selection. See
 mbuild/flags sets the compiler and linker flags. If CONFIG_EMBED_CONFIG is
 enabled, the linker embeds build/.config in ELF or Mach-O executables. With
 CONFIG_TESTS enabled, the build includes mbuild/test_unit and mbuild/test_cmd.
+See :doc:`unit-tests`.
 
 Generated Headers
 -----------------

@@ -121,7 +121,8 @@
  */
 
 /**
- * macro attr_no_asan - Disable AddressSanitizer instrumentation for a function.
+ * macro attr_no_asan - Disable AddressSanitizer instrumentation for a function
+ *			or variable.
  */
 #define attr_no_asan __attribute__((no_sanitize("address")))
 
