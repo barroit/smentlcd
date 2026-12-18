@@ -70,7 +70,7 @@ static void cleanup_io(FILE **file)
 		fclose(*file);
 }
 
-TEST_DEFINE_CASE(rread_retry)
+TEST_DEFINE_POINT(rread_retry)
 {
 	FILE *file attr_cleanup(cleanup_io) = tmpfile();
 	char buf[BUF_SIZE];
@@ -92,7 +92,7 @@ TEST_DEFINE_CASE(rread_retry)
 	return 0;
 }
 
-TEST_DEFINE_CASE(rread_eof)
+TEST_DEFINE_POINT(rread_eof)
 {
 	FILE *file attr_cleanup(cleanup_io) = tmpfile();
 	char buf[BUF_SIZE];
@@ -108,7 +108,7 @@ TEST_DEFINE_CASE(rread_eof)
 	return 0;
 }
 
-TEST_DEFINE_CASE(rread_error)
+TEST_DEFINE_POINT(rread_error)
 {
 	char buf[BUF_SIZE];
 	ssize_t nr;
@@ -122,7 +122,7 @@ TEST_DEFINE_CASE(rread_error)
 	return 0;
 }
 
-TEST_DEFINE_CASE(rwrite_retry)
+TEST_DEFINE_POINT(rwrite_retry)
 {
 	FILE *file attr_cleanup(cleanup_io) = tmpfile();
 	char buf[BUF_SIZE];
@@ -144,7 +144,7 @@ TEST_DEFINE_CASE(rwrite_retry)
 	return 0;
 }
 
-TEST_DEFINE_CASE(rwrite_short)
+TEST_DEFINE_POINT(rwrite_short)
 {
 	FILE *file attr_cleanup(cleanup_io) = tmpfile();
 	char buf[BUF_SIZE];
@@ -165,7 +165,7 @@ TEST_DEFINE_CASE(rwrite_short)
 	return 0;
 }
 
-TEST_DEFINE_CASE(rwrite_error)
+TEST_DEFINE_POINT(rwrite_error)
 {
 	ssize_t nr;
 
@@ -178,7 +178,7 @@ TEST_DEFINE_CASE(rwrite_error)
 	return 0;
 }
 
-TEST_DEFINE_CASE(rftruncate_retry)
+TEST_DEFINE_POINT(rftruncate_retry)
 {
 	FILE *file attr_cleanup(cleanup_io) = tmpfile();
 	int fd;
@@ -199,7 +199,7 @@ TEST_DEFINE_CASE(rftruncate_retry)
 	return 0;
 }
 
-TEST_DEFINE_CASE(rftruncate_shrink)
+TEST_DEFINE_POINT(rftruncate_shrink)
 {
 	FILE *file attr_cleanup(cleanup_io) = tmpfile();
 	char buf[BUF_SIZE];
@@ -222,7 +222,7 @@ TEST_DEFINE_CASE(rftruncate_shrink)
 	return 0;
 }
 
-TEST_DEFINE_CASE(rftruncate_error)
+TEST_DEFINE_POINT(rftruncate_error)
 {
 	int err;
 

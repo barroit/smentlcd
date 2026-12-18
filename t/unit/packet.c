@@ -11,7 +11,7 @@
 
 #define BUF_SIZE 512
 
-TEST_DEFINE_CASE(packet_size)
+TEST_DEFINE_POINT(packet_size)
 {
 	uint8_t header[PACKET_HEADER_SIZE] = { 0 };
 	size_t len;
@@ -33,7 +33,7 @@ TEST_DEFINE_CASE(packet_size)
 	return 0;
 }
 
-TEST_DEFINE_CASE(packet_encode_header)
+TEST_DEFINE_POINT(packet_encode_header)
 {
 	struct packet packet attr_cleanup(packet_free);
 	uint8_t src[BUF_SIZE];
@@ -71,7 +71,7 @@ static void free_dec(struct libdeflate_decompressor **dec)
 	libdeflate_free_decompressor(*dec);
 }
 
-TEST_DEFINE_CASE(packet_encode_frames)
+TEST_DEFINE_POINT(packet_encode_frames)
 {
 	struct packet packet attr_cleanup(packet_free);
 	struct libdeflate_decompressor *dec attr_cleanup(free_dec) = NULL;

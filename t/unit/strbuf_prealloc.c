@@ -10,7 +10,7 @@
 
 #define BUF_SIZE 512
 
-TEST_DEFINE_CASE(sb_write_ch_append)
+TEST_DEFINE_POINT(sb_write_ch_append)
 {
 	char buf[BUF_SIZE] = { [4] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -28,7 +28,7 @@ TEST_DEFINE_CASE(sb_write_ch_append)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_ch_at_mid)
+TEST_DEFINE_POINT(sb_write_ch_at_mid)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -47,7 +47,7 @@ TEST_DEFINE_CASE(sb_write_ch_at_mid)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_ch_append_overflow)
+TEST_DEFINE_POINT(sb_write_ch_append_overflow)
 {
 	char buf[3];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -67,7 +67,7 @@ TEST_DEFINE_CASE(sb_write_ch_append_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_empty)
+TEST_DEFINE_POINT(sb_write_str_empty)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -84,7 +84,7 @@ TEST_DEFINE_CASE(sb_write_str_empty)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_at_head)
+TEST_DEFINE_POINT(sb_write_str_at_head)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -106,7 +106,7 @@ TEST_DEFINE_CASE(sb_write_str_at_head)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_at_mid)
+TEST_DEFINE_POINT(sb_write_str_at_mid)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -128,7 +128,7 @@ TEST_DEFINE_CASE(sb_write_str_at_mid)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_at_tail)
+TEST_DEFINE_POINT(sb_write_str_at_tail)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -150,7 +150,7 @@ TEST_DEFINE_CASE(sb_write_str_at_tail)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_exact_fit)
+TEST_DEFINE_POINT(sb_write_str_exact_fit)
 {
 	char buf[3] = { [2] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -165,7 +165,7 @@ TEST_DEFINE_CASE(sb_write_str_exact_fit)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_empty_overflow)
+TEST_DEFINE_POINT(sb_write_str_empty_overflow)
 {
 	char buf[2] = { 0, 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -182,7 +182,7 @@ TEST_DEFINE_CASE(sb_write_str_empty_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_append_overflow)
+TEST_DEFINE_POINT(sb_write_str_append_overflow)
 {
 	char buf[4] = { [3] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -202,7 +202,7 @@ TEST_DEFINE_CASE(sb_write_str_append_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_empty)
+TEST_DEFINE_POINT(sb_writef_empty)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -219,7 +219,7 @@ TEST_DEFINE_CASE(sb_writef_empty)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_at_head)
+TEST_DEFINE_POINT(sb_writef_at_head)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -241,7 +241,7 @@ TEST_DEFINE_CASE(sb_writef_at_head)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_at_mid)
+TEST_DEFINE_POINT(sb_writef_at_mid)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -263,7 +263,7 @@ TEST_DEFINE_CASE(sb_writef_at_mid)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_tail)
+TEST_DEFINE_POINT(sb_writef_tail)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -285,7 +285,7 @@ TEST_DEFINE_CASE(sb_writef_tail)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_exact_fit)
+TEST_DEFINE_POINT(sb_writef_exact_fit)
 {
 	char buf[3] = { [2] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -300,7 +300,7 @@ TEST_DEFINE_CASE(sb_writef_exact_fit)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_at_empty_overflow)
+TEST_DEFINE_POINT(sb_writef_at_empty_overflow)
 {
 	char buf[2] = { 0, 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -317,7 +317,7 @@ TEST_DEFINE_CASE(sb_writef_at_empty_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_at_append_overflow)
+TEST_DEFINE_POINT(sb_writef_at_append_overflow)
 {
 	char buf[4] = { [3] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));

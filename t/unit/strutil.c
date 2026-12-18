@@ -8,7 +8,7 @@
 #include "assert.h"
 #include "test.h"
 
-TEST_DEFINE_CASE(strskip_prefix)
+TEST_DEFINE_POINT(strskip_prefix)
 {
 	const char s[] = "Hatsune Miku";
 	const char *res = str_skip(s, "Hatsune ");
@@ -20,7 +20,7 @@ TEST_DEFINE_CASE(strskip_prefix)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strskip_empty)
+TEST_DEFINE_POINT(strskip_empty)
 {
 	const char s[] = "miku";
 	const char *res = str_skip(s, "");
@@ -32,7 +32,7 @@ TEST_DEFINE_CASE(strskip_empty)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strskip_mismatch)
+TEST_DEFINE_POINT(strskip_mismatch)
 {
 	const char s[] = "miku";
 	const char *res = str_skip(s, "rin");
@@ -43,7 +43,7 @@ TEST_DEFINE_CASE(strskip_mismatch)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strskip_short)
+TEST_DEFINE_POINT(strskip_short)
 {
 	const char s[] = "mi";
 	const char *res = str_skip(s, "miku");
@@ -54,7 +54,7 @@ TEST_DEFINE_CASE(strskip_short)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strskip2_prefix)
+TEST_DEFINE_POINT(strskip2_prefix)
 {
 	const char s[] = "Hatsune Miku";
 	const char *res;
@@ -70,7 +70,7 @@ TEST_DEFINE_CASE(strskip2_prefix)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strskip2_mismatch)
+TEST_DEFINE_POINT(strskip2_mismatch)
 {
 	const char s[] = "miku";
 	const char *res = s;
@@ -85,7 +85,7 @@ TEST_DEFINE_CASE(strskip2_mismatch)
 	return 0;
 }
 
-TEST_DEFINE_CASE(str_seek_suffix_repeated)
+TEST_DEFINE_POINT(str_seek_suffix_repeated)
 {
 	const char s[] = "miku.tar.gz";
 	const char *res = str_seek_suffix(s, '.');
@@ -97,7 +97,7 @@ TEST_DEFINE_CASE(str_seek_suffix_repeated)
 	return 0;
 }
 
-TEST_DEFINE_CASE(str_seek_suffix_missing)
+TEST_DEFINE_POINT(str_seek_suffix_missing)
 {
 	const char *res = str_seek_suffix("miku", '.');
 
@@ -107,7 +107,7 @@ TEST_DEFINE_CASE(str_seek_suffix_missing)
 	return 0;
 }
 
-TEST_DEFINE_CASE(str_seek_suffix_empty)
+TEST_DEFINE_POINT(str_seek_suffix_empty)
 {
 	const char *res = str_seek_suffix("miku.tar.", '.');
 

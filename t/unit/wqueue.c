@@ -76,7 +76,7 @@ static int drain_queue(int fd)
 	return 0;
 }
 
-TEST_DEFINE_CASE(wq_exit_drain)
+TEST_DEFINE_POINT(wq_exit_drain)
 {
 	tap->description = "wq_exit drains queued writes in order";
 
@@ -112,7 +112,7 @@ static int write_wrap(int fd)
 	return 0;
 }
 
-TEST_DEFINE_CASE(wq_write_wrap)
+TEST_DEFINE_POINT(wq_write_wrap)
 {
 	tap->description = "wq_write reuses slots after the ring wraps";
 
@@ -138,7 +138,7 @@ static int write_max(int fd)
 	return 0;
 }
 
-TEST_DEFINE_CASE(wq_write_max)
+TEST_DEFINE_POINT(wq_write_max)
 {
 	tap->description = "wq_write preserves a full slot of binary data";
 
@@ -163,7 +163,7 @@ static int write_oversize(int fd)
 	return 0;
 }
 
-TEST_DEFINE_CASE(wq_write_oversize)
+TEST_DEFINE_POINT(wq_write_oversize)
 {
 	tap->description = "wq_write writes oversized data synchronously";
 
@@ -228,7 +228,7 @@ static int write_full(int fd)
 	return 0;
 }
 
-TEST_DEFINE_CASE(wq_write_full)
+TEST_DEFINE_POINT(wq_write_full)
 {
 	tap->description = "a full ring makes wq_write synchronous";
 

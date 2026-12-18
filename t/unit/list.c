@@ -13,7 +13,7 @@ struct item {
 	struct list_head list;
 };
 
-TEST_DEFINE_CASE(list_head_init)
+TEST_DEFINE_POINT(list_head_init)
 {
 	struct list_head head = { 0 };
 	int empty;
@@ -29,7 +29,7 @@ TEST_DEFINE_CASE(list_head_init)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_add)
+TEST_DEFINE_POINT(list_add)
 {
 	LIST_HEAD(head);
 	struct list_head first;
@@ -62,7 +62,7 @@ TEST_DEFINE_CASE(list_add)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_add_tail)
+TEST_DEFINE_POINT(list_add_tail)
 {
 	LIST_HEAD(head);
 	struct list_head first;
@@ -82,7 +82,7 @@ TEST_DEFINE_CASE(list_add_tail)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_del_only)
+TEST_DEFINE_POINT(list_del_only)
 {
 	LIST_HEAD(head);
 	struct list_head entry;
@@ -101,7 +101,7 @@ TEST_DEFINE_CASE(list_del_only)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_del_middle)
+TEST_DEFINE_POINT(list_del_middle)
 {
 	LIST_HEAD(head);
 	struct list_head first;
@@ -122,7 +122,7 @@ TEST_DEFINE_CASE(list_del_middle)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_entry)
+TEST_DEFINE_POINT(list_entry)
 {
 	LIST_HEAD(head);
 	struct item first;
@@ -145,7 +145,7 @@ TEST_DEFINE_CASE(list_entry)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_foreach_empty)
+TEST_DEFINE_POINT(list_foreach_empty)
 {
 	LIST_HEAD(head);
 	struct list_head *pos;
@@ -167,7 +167,7 @@ TEST_DEFINE_CASE(list_foreach_empty)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_foreach)
+TEST_DEFINE_POINT(list_foreach)
 {
 	LIST_HEAD(head);
 	struct list_head nodes[2];
@@ -189,7 +189,7 @@ TEST_DEFINE_CASE(list_foreach)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_foreach_entry)
+TEST_DEFINE_POINT(list_foreach_entry)
 {
 	LIST_HEAD(head);
 	struct item first = { .value = 1 };
@@ -211,7 +211,7 @@ TEST_DEFINE_CASE(list_foreach_entry)
 	return 0;
 }
 
-TEST_DEFINE_CASE(list_foreach_entry_safe)
+TEST_DEFINE_POINT(list_foreach_entry_safe)
 {
 	LIST_HEAD(head);
 	struct item first;

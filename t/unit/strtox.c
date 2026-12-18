@@ -48,7 +48,7 @@ do {									\
 	ASSERT_EQ(res, (type)0x5a);					\
 } while (0)
 
-TEST_DEFINE_CASE(strxtoull_parse)
+TEST_DEFINE_POINT(strxtoull_parse)
 {
 	tap->description = "strxtoull parses explicit and auto-detected bases";
 
@@ -61,7 +61,7 @@ TEST_DEFINE_CASE(strxtoull_parse)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxtoull_invalid)
+TEST_DEFINE_POINT(strxtoull_invalid)
 {
 	tap->description = "strxtoull rejects invalid input";
 
@@ -75,7 +75,7 @@ TEST_DEFINE_CASE(strxtoull_invalid)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxtoull_max)
+TEST_DEFINE_POINT(strxtoull_max)
 {
 	tap->description = "strxtoull accepts ULLONG_MAX";
 
@@ -84,7 +84,7 @@ TEST_DEFINE_CASE(strxtoull_max)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxtoull_overflow)
+TEST_DEFINE_POINT(strxtoull_overflow)
 {
 	tap->description = "strxtoull rejects values above ULLONG_MAX";
 
@@ -95,7 +95,7 @@ TEST_DEFINE_CASE(strxtoull_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_unsigned_negative)
+TEST_DEFINE_POINT(strxto_unsigned_negative)
 {
 	tap->description = "unsigned conversions wrap negative inputs";
 
@@ -116,7 +116,7 @@ TEST_DEFINE_CASE(strxto_unsigned_negative)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_unsigned_negative_overflow)
+TEST_DEFINE_POINT(strxto_unsigned_negative_overflow)
 {
 	tap->description = "unsigned conversions reject out-of-range negatives";
 
@@ -126,7 +126,7 @@ TEST_DEFINE_CASE(strxto_unsigned_negative_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxtoll_parse)
+TEST_DEFINE_POINT(strxtoll_parse)
 {
 	tap->description = "strxtoll parses signed decimal and hex input";
 
@@ -137,7 +137,7 @@ TEST_DEFINE_CASE(strxtoll_parse)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxtoll_max)
+TEST_DEFINE_POINT(strxtoll_max)
 {
 	tap->description = "strxtoll accepts LLONG_MAX";
 
@@ -146,7 +146,7 @@ TEST_DEFINE_CASE(strxtoll_max)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxtoll_min)
+TEST_DEFINE_POINT(strxtoll_min)
 {
 	tap->description = "strxtoll accepts LLONG_MIN";
 
@@ -155,7 +155,7 @@ TEST_DEFINE_CASE(strxtoll_min)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxtoll_overflow)
+TEST_DEFINE_POINT(strxtoll_overflow)
 {
 	tap->description = "strxtoll rejects values above LLONG_MAX";
 
@@ -163,7 +163,7 @@ TEST_DEFINE_CASE(strxtoll_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxtoll_underflow)
+TEST_DEFINE_POINT(strxtoll_underflow)
 {
 	tap->description = "strxtoll rejects values below LLONG_MIN";
 
@@ -171,7 +171,7 @@ TEST_DEFINE_CASE(strxtoll_underflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_native_unsigned)
+TEST_DEFINE_POINT(strxto_native_unsigned)
 {
 	tap->description = "strxtoul and strxtou parse unsigned integers";
 
@@ -180,7 +180,7 @@ TEST_DEFINE_CASE(strxto_native_unsigned)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_native_signed)
+TEST_DEFINE_POINT(strxto_native_signed)
 {
 	tap->description = "strxtol and strxtos parse signed integers";
 
@@ -189,7 +189,7 @@ TEST_DEFINE_CASE(strxto_native_signed)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_fixed_unsigned_max)
+TEST_DEFINE_POINT(strxto_fixed_unsigned_max)
 {
 	tap->description = "fixed-width unsigned conversions accept max values";
 
@@ -201,7 +201,7 @@ TEST_DEFINE_CASE(strxto_fixed_unsigned_max)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_fixed_unsigned_overflow)
+TEST_DEFINE_POINT(strxto_fixed_unsigned_overflow)
 {
 	tap->description = "fixed-width unsigned conversions reject overflow";
 
@@ -212,7 +212,7 @@ TEST_DEFINE_CASE(strxto_fixed_unsigned_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_fixed_signed_max)
+TEST_DEFINE_POINT(strxto_fixed_signed_max)
 {
 	tap->description = "fixed-width signed conversions accept max values";
 
@@ -223,7 +223,7 @@ TEST_DEFINE_CASE(strxto_fixed_signed_max)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_fixed_signed_min)
+TEST_DEFINE_POINT(strxto_fixed_signed_min)
 {
 	tap->description = "fixed-width signed conversions accept min values";
 
@@ -235,7 +235,7 @@ TEST_DEFINE_CASE(strxto_fixed_signed_min)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_fixed_signed_overflow)
+TEST_DEFINE_POINT(strxto_fixed_signed_overflow)
 {
 	tap->description = "fixed-width signed conversions reject overflow";
 
@@ -246,7 +246,7 @@ TEST_DEFINE_CASE(strxto_fixed_signed_overflow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(strxto_fixed_signed_underflow)
+TEST_DEFINE_POINT(strxto_fixed_signed_underflow)
 {
 	tap->description = "fixed-width signed conversions reject underflow";
 

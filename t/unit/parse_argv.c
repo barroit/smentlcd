@@ -25,7 +25,7 @@ do {									\
 	ASSERT_NULL(argv[nr]);						\
 } while (0)
 
-TEST_DEFINE_CASE(pa_empty)
+TEST_DEFINE_POINT(pa_empty)
 {
 	const char *argv[] = { "prog", NULL };
 	int verbose = 1;
@@ -41,7 +41,7 @@ TEST_DEFINE_CASE(pa_empty)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_operands)
+TEST_DEFINE_POINT(pa_operands)
 {
 	const char *argv[] = { "prog", "one", "-v", "two", "--verbose", NULL };
 	int verbose = 0;
@@ -59,7 +59,7 @@ TEST_DEFINE_CASE(pa_operands)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_flag_cluster)
+TEST_DEFINE_POINT(pa_flag_cluster)
 {
 	const char *argv[] = { "prog", "-fvvofile", NULL };
 	uint64_t flags = 2;
@@ -81,7 +81,7 @@ TEST_DEFINE_CASE(pa_flag_cluster)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_separate_values)
+TEST_DEFINE_POINT(pa_separate_values)
 {
 	const char *argv[] = {
 		"prog", "-o", "-v", "--name", "--verbose", NULL,
@@ -105,7 +105,7 @@ TEST_DEFINE_CASE(pa_separate_values)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_abbrev)
+TEST_DEFINE_POINT(pa_abbrev)
 {
 	const char *argv[] = { "prog", "--col=never", NULL };
 	const char *color = NULL;
@@ -124,7 +124,7 @@ TEST_DEFINE_CASE(pa_abbrev)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_numbers)
+TEST_DEFINE_POINT(pa_numbers)
 {
 	const char *argv[] = {
 		"prog", "-j0x27", "--offset", "-42", "--size=4294967296",
@@ -153,7 +153,7 @@ TEST_DEFINE_CASE(pa_numbers)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_unset)
+TEST_DEFINE_POINT(pa_unset)
 {
 	const char *argv[] = {
 		"prog", "--no-force", "--no-verbose", "--no-jobs",
@@ -184,7 +184,7 @@ TEST_DEFINE_CASE(pa_unset)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_negative_name)
+TEST_DEFINE_POINT(pa_negative_name)
 {
 	const char *set[] = { "prog", "--no-color", NULL };
 	const char *unset[] = { "prog", "--color", NULL };
@@ -203,7 +203,7 @@ TEST_DEFINE_CASE(pa_negative_name)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_lax_arg)
+TEST_DEFINE_POINT(pa_lax_arg)
 {
 	const char *number[] = { "prog", "--jobs", NULL };
 	const char *string[] = { "prog", "-o", NULL };
@@ -232,7 +232,7 @@ TEST_DEFINE_CASE(pa_lax_arg)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_cmdmode)
+TEST_DEFINE_POINT(pa_cmdmode)
 {
 	const char *argv[] = { "prog", "--png", "-p", NULL };
 	int mode = 0;
@@ -249,7 +249,7 @@ TEST_DEFINE_CASE(pa_cmdmode)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_end_options)
+TEST_DEFINE_POINT(pa_end_options)
 {
 	const char *argv[] = { "prog", "one", "-v", "--", "-v", "two", NULL };
 	int verbose = 0;
@@ -268,7 +268,7 @@ TEST_DEFINE_CASE(pa_end_options)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_stop_bare)
+TEST_DEFINE_POINT(pa_stop_bare)
 {
 	const char *argv[] = { "prog", "-v", "file", "-v", NULL };
 	int verbose = 0;
@@ -286,7 +286,7 @@ TEST_DEFINE_CASE(pa_stop_bare)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_stop_unknown_flag)
+TEST_DEFINE_POINT(pa_stop_unknown_flag)
 {
 	const char *argv[] = { "prog", "-vxv", "-v", NULL };
 	int verbose = 0;
@@ -304,7 +304,7 @@ TEST_DEFINE_CASE(pa_stop_unknown_flag)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_no_neg)
+TEST_DEFINE_POINT(pa_no_neg)
 {
 	const char *argv[] = { "prog", "--no-verbose", "-v", NULL };
 	int verbose = 2;
@@ -333,7 +333,7 @@ static int cmd_stat(int argc, const char **argv)
 	return 1;
 }
 
-TEST_DEFINE_CASE(pa_command)
+TEST_DEFINE_POINT(pa_command)
 {
 	const char *argv[] = { "prog", "-v", "play", "-v", "file", NULL };
 	pa_command_fn cmd = NULL;
@@ -356,7 +356,7 @@ TEST_DEFINE_CASE(pa_command)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_lax_cmd)
+TEST_DEFINE_POINT(pa_lax_cmd)
 {
 	const char *argv[] = { "prog", "--png", "file", NULL };
 	pa_command_fn cmd = cmd_play;
@@ -376,7 +376,7 @@ TEST_DEFINE_CASE(pa_lax_cmd)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_lax_cmd_bare)
+TEST_DEFINE_POINT(pa_lax_cmd_bare)
 {
 	const char *argv[] = { "prog", "file", "-v", "stat", NULL };
 	pa_command_fn cmd = cmd_play;
@@ -425,7 +425,7 @@ static int parse_status(int argc, const char **argv, struct pa_opt *opts,
 	return WEXITSTATUS(status);
 }
 
-TEST_DEFINE_CASE(pa_help)
+TEST_DEFINE_POINT(pa_help)
 {
 	const char *flag[] = { "prog", "-h", NULL };
 	const char *option[] = { "prog", "--help", NULL };
@@ -447,7 +447,7 @@ TEST_DEFINE_CASE(pa_help)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_no_bare)
+TEST_DEFINE_POINT(pa_no_bare)
 {
 	const char *argv[] = { "prog", "file", NULL };
 	struct pa_opt opts[] = { PA_OPT_END() };
@@ -460,7 +460,7 @@ TEST_DEFINE_CASE(pa_no_bare)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_unknown_command)
+TEST_DEFINE_POINT(pa_unknown_command)
 {
 	const char *argv[] = { "prog", "stop", NULL };
 	pa_command_fn cmd = NULL;
@@ -477,7 +477,7 @@ TEST_DEFINE_CASE(pa_unknown_command)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_ambiguous)
+TEST_DEFINE_POINT(pa_ambiguous)
 {
 	const char *argv[] = { "prog", "--ver", NULL };
 	int verbose = 0;
@@ -496,7 +496,7 @@ TEST_DEFINE_CASE(pa_ambiguous)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_missing_value)
+TEST_DEFINE_POINT(pa_missing_value)
 {
 	const char *flag[] = { "prog", "-o", NULL };
 	const char *option[] = { "prog", "--output", NULL };
@@ -517,7 +517,7 @@ TEST_DEFINE_CASE(pa_missing_value)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_invalid_pick)
+TEST_DEFINE_POINT(pa_invalid_pick)
 {
 	const char *argv[] = { "prog", "--color=blue", NULL };
 	const char *color = NULL;
@@ -534,7 +534,7 @@ TEST_DEFINE_CASE(pa_invalid_pick)
 	return 0;
 }
 
-TEST_DEFINE_CASE(pa_conflicting_modes)
+TEST_DEFINE_POINT(pa_conflicting_modes)
 {
 	const char *argv[] = { "prog", "--png", "--gif", NULL };
 	int mode = 0;

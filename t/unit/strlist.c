@@ -8,7 +8,7 @@
 #include "assert.h"
 #include "test.h"
 
-TEST_DEFINE_CASE(sl_init_default)
+TEST_DEFINE_POINT(sl_init_default)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *str attr_cleanup(test_free) = NULL;
@@ -28,7 +28,7 @@ TEST_DEFINE_CASE(sl_init_default)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_push)
+TEST_DEFINE_POINT(sl_push)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
@@ -59,7 +59,7 @@ TEST_DEFINE_CASE(sl_push)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_push_back)
+TEST_DEFINE_POINT(sl_push_back)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
@@ -90,7 +90,7 @@ TEST_DEFINE_CASE(sl_push_back)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_use_ref)
+TEST_DEFINE_POINT(sl_use_ref)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	const char miku[] = "miku";
@@ -120,7 +120,7 @@ TEST_DEFINE_CASE(sl_use_ref)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_use_ref_pop_dup)
+TEST_DEFINE_POINT(sl_use_ref_pop_dup)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char miku[] = "miku";
@@ -141,7 +141,7 @@ TEST_DEFINE_CASE(sl_use_ref_pop_dup)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_use_sb)
+TEST_DEFINE_POINT(sl_use_sb)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *str;
@@ -166,7 +166,7 @@ TEST_DEFINE_CASE(sl_use_sb)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_use_sb_pop_dup)
+TEST_DEFINE_POINT(sl_use_sb_pop_dup)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *str attr_cleanup(test_free) = NULL;
@@ -186,7 +186,7 @@ TEST_DEFINE_CASE(sl_use_sb_pop_dup)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_read_line_plain)
+TEST_DEFINE_POINT(sl_read_line_plain)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *str attr_cleanup(test_free) = NULL;
@@ -208,7 +208,7 @@ TEST_DEFINE_CASE(sl_read_line_plain)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_read_line_wrap_word)
+TEST_DEFINE_POINT(sl_read_line_wrap_word)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
@@ -234,7 +234,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_word)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_read_line_wrap_space)
+TEST_DEFINE_POINT(sl_read_line_wrap_space)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
@@ -260,7 +260,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_space)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_read_line_wrap_eoc)
+TEST_DEFINE_POINT(sl_read_line_wrap_eoc)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
@@ -286,7 +286,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_eoc)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_read_line_wrap_utf8)
+TEST_DEFINE_POINT(sl_read_line_wrap_utf8)
 {
 	const char text[] = {
 		'a', 'a',
@@ -323,7 +323,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_utf8)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_read_line_wrap_wide)
+TEST_DEFINE_POINT(sl_read_line_wrap_wide)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
@@ -349,7 +349,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_wide)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_to_argv_empty)
+TEST_DEFINE_POINT(sl_to_argv_empty)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char **argv attr_cleanup(test_free) = NULL;
@@ -364,7 +364,7 @@ TEST_DEFINE_CASE(sl_to_argv_empty)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_to_argv_cp)
+TEST_DEFINE_POINT(sl_to_argv_cp)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char **argv attr_cleanup(test_free) = NULL;
@@ -388,7 +388,7 @@ TEST_DEFINE_CASE(sl_to_argv_cp)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sl_to_argv_ref)
+TEST_DEFINE_POINT(sl_to_argv_ref)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	const char miku[] = "miku";

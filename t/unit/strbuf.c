@@ -10,7 +10,7 @@
 
 #define BUF_SIZE 512
 
-TEST_DEFINE_CASE(sb_chop_tail)
+TEST_DEFINE_POINT(sb_chop_tail)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -26,7 +26,7 @@ TEST_DEFINE_CASE(sb_chop_tail)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_chop_zero)
+TEST_DEFINE_POINT(sb_chop_zero)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -42,7 +42,7 @@ TEST_DEFINE_CASE(sb_chop_zero)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_chop_all)
+TEST_DEFINE_POINT(sb_chop_all)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -58,7 +58,7 @@ TEST_DEFINE_CASE(sb_chop_all)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_trunc_mid)
+TEST_DEFINE_POINT(sb_trunc_mid)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -74,7 +74,7 @@ TEST_DEFINE_CASE(sb_trunc_mid)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_trunc_zero)
+TEST_DEFINE_POINT(sb_trunc_zero)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
@@ -90,7 +90,7 @@ TEST_DEFINE_CASE(sb_trunc_zero)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_trunc_current)
+TEST_DEFINE_POINT(sb_trunc_current)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));

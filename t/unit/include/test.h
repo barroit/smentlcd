@@ -30,8 +30,8 @@ void test_init(struct tap *tap);
 
 void test_exit(void);
 
-#define TEST_DEFINE_CASE(name) __TEST_DEFINE_CASE(__test_ ## name)
-#define __TEST_DEFINE_CASE(name)					\
+#define TEST_DEFINE_POINT(name) __TEST_DEFINE_POINT(__test_ ## name)
+#define __TEST_DEFINE_POINT(name)					\
 	static typeof(*((test_func_t)0)) name;				\
 	static attr_section(__test_section) __test_no_object_asan	\
 	attr_always_used test_func_t name ## _fn = &name;		\

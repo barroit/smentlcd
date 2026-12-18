@@ -95,7 +95,7 @@ static int pop_last(void)
 	return 0;
 }
 
-TEST_DEFINE_CASE(atexit_pop)
+TEST_DEFINE_POINT(atexit_pop)
 {
 	tap->description = "atexit_pop returns the last routine uncalled";
 
@@ -109,7 +109,7 @@ static int push_pair(void)
 	return 0;
 }
 
-TEST_DEFINE_CASE(atexit_order)
+TEST_DEFINE_POINT(atexit_order)
 {
 	tap->description = "exit routines run in reverse order";
 
@@ -123,7 +123,7 @@ static int push_twice(void)
 	return 0;
 }
 
-TEST_DEFINE_CASE(atexit_duplicate)
+TEST_DEFINE_POINT(atexit_duplicate)
 {
 	tap->description = "a routine pushed twice runs twice";
 
@@ -142,7 +142,7 @@ static int push_during_exit(void)
 	return 0;
 }
 
-TEST_DEFINE_CASE(atexit_push_during_exit)
+TEST_DEFINE_POINT(atexit_push_during_exit)
 {
 	tap->description = "a routine pushed during exit runs next";
 

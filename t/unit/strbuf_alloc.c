@@ -10,7 +10,7 @@
 
 #include <string.h>
 
-TEST_DEFINE_CASE(sb_reinit)
+TEST_DEFINE_POINT(sb_reinit)
 {
 	struct strbuf sb attr_cleanup(sb_destroy) = SB_INIT();
 	size_t nr;
@@ -29,7 +29,7 @@ TEST_DEFINE_CASE(sb_reinit)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_ch_at_alloc)
+TEST_DEFINE_POINT(sb_write_ch_at_alloc)
 {
 	struct strbuf sb attr_cleanup(sb_destroy) = SB_INIT();
 	size_t nr;
@@ -46,7 +46,7 @@ TEST_DEFINE_CASE(sb_write_ch_at_alloc)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_ch_at_grow)
+TEST_DEFINE_POINT(sb_write_ch_at_grow)
 {
 	struct strbuf sb attr_cleanup(sb_destroy) = {
 		.buf = strdup("mik"),
@@ -69,7 +69,7 @@ TEST_DEFINE_CASE(sb_write_ch_at_grow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_at_alloc)
+TEST_DEFINE_POINT(sb_write_str_at_alloc)
 {
 	struct strbuf sb attr_cleanup(sb_destroy) = SB_INIT();
 	size_t nr;
@@ -86,7 +86,7 @@ TEST_DEFINE_CASE(sb_write_str_at_alloc)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_write_str_at_grow)
+TEST_DEFINE_POINT(sb_write_str_at_grow)
 {
 	struct strbuf sb attr_cleanup(sb_destroy) = {
 		.buf = strdup("Hatsune"),
@@ -109,7 +109,7 @@ TEST_DEFINE_CASE(sb_write_str_at_grow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_at_alloc)
+TEST_DEFINE_POINT(sb_writef_at_alloc)
 {
 	struct strbuf sb attr_cleanup(sb_destroy) = SB_INIT();
 	size_t nr;
@@ -126,7 +126,7 @@ TEST_DEFINE_CASE(sb_writef_at_alloc)
 	return 0;
 }
 
-TEST_DEFINE_CASE(sb_writef_at_grow)
+TEST_DEFINE_POINT(sb_writef_at_grow)
 {
 	struct strbuf sb attr_cleanup(sb_destroy) = {
 		.buf = strdup("Hatsune"),

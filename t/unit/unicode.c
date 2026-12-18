@@ -8,7 +8,7 @@
 #include "assert.h"
 #include "test.h"
 
-TEST_DEFINE_CASE(uc_ismb1)
+TEST_DEFINE_POINT(uc_ismb1)
 {
 	unsigned int c;
 
@@ -31,7 +31,7 @@ TEST_DEFINE_CASE(uc_ismb1)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_ismbcb)
+TEST_DEFINE_POINT(uc_ismbcb)
 {
 	unsigned int c;
 
@@ -54,7 +54,7 @@ TEST_DEFINE_CASE(uc_ismbcb)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_ismb2)
+TEST_DEFINE_POINT(uc_ismb2)
 {
 	unsigned int c;
 
@@ -77,7 +77,7 @@ TEST_DEFINE_CASE(uc_ismb2)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_ismb3)
+TEST_DEFINE_POINT(uc_ismb3)
 {
 	unsigned int c;
 
@@ -100,7 +100,7 @@ TEST_DEFINE_CASE(uc_ismb3)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_ismb4)
+TEST_DEFINE_POINT(uc_ismb4)
 {
 	unsigned int c;
 
@@ -123,7 +123,7 @@ TEST_DEFINE_CASE(uc_ismb4)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_ismb_invalid)
+TEST_DEFINE_POINT(uc_ismb_invalid)
 {
 	unsigned int c;
 
@@ -146,7 +146,7 @@ TEST_DEFINE_CASE(uc_ismb_invalid)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_iseoc_punct)
+TEST_DEFINE_POINT(uc_iseoc_punct)
 {
 	const wchar_t punct[] = {
 		0x0021,
@@ -175,7 +175,7 @@ TEST_DEFINE_CASE(uc_iseoc_punct)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_iseoc_non_punct)
+TEST_DEFINE_POINT(uc_iseoc_non_punct)
 {
 	const wchar_t chars[] = {
 		0x0020,
@@ -201,7 +201,7 @@ TEST_DEFINE_CASE(uc_iseoc_non_punct)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_iswide)
+TEST_DEFINE_POINT(uc_iswide)
 {
 	const wchar_t chars[] = {
 		0x1100,
@@ -227,7 +227,7 @@ TEST_DEFINE_CASE(uc_iswide)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_iswide_narrow)
+TEST_DEFINE_POINT(uc_iswide_narrow)
 {
 	const wchar_t chars[] = {
 		0x0021,
@@ -254,7 +254,7 @@ TEST_DEFINE_CASE(uc_iswide_narrow)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_mbslen_empty)
+TEST_DEFINE_POINT(uc_mbslen_empty)
 {
 	size_t len = uc_mbslen("");
 
@@ -264,7 +264,7 @@ TEST_DEFINE_CASE(uc_mbslen_empty)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_mbslen_utf8)
+TEST_DEFINE_POINT(uc_mbslen_utf8)
 {
 	const char s[] = {
 		'A',
@@ -281,7 +281,7 @@ TEST_DEFINE_CASE(uc_mbslen_utf8)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_mbtowc_ascii)
+TEST_DEFINE_POINT(uc_mbtowc_ascii)
 {
 	wchar_t wc = uc_mbtowc("A");
 
@@ -291,7 +291,7 @@ TEST_DEFINE_CASE(uc_mbtowc_ascii)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_mbtowc_2byte)
+TEST_DEFINE_POINT(uc_mbtowc_2byte)
 {
 	const char seq[] = { '\xc2', '\xa2', 0 };
 	wchar_t wc = uc_mbtowc(seq);
@@ -302,7 +302,7 @@ TEST_DEFINE_CASE(uc_mbtowc_2byte)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_mbtowc_3byte)
+TEST_DEFINE_POINT(uc_mbtowc_3byte)
 {
 	const char seq[] = { '\xe3', '\x81', '\xbf', 0 };
 	wchar_t wc = uc_mbtowc(seq);
@@ -313,7 +313,7 @@ TEST_DEFINE_CASE(uc_mbtowc_3byte)
 	return 0;
 }
 
-TEST_DEFINE_CASE(uc_mbtowc_4byte)
+TEST_DEFINE_POINT(uc_mbtowc_4byte)
 {
 	const char seq[] = { '\xf0', '\x9f', '\x98', '\x80', 0 };
 	wchar_t wc = uc_mbtowc(seq);
