@@ -35,20 +35,22 @@ TEST_DEFINE_CASE(strskip_empty)
 TEST_DEFINE_CASE(strskip_mismatch)
 {
 	const char s[] = "miku";
+	const char *res = str_skip(s, "rin");
 
 	tap->description = "str_skip returns NULL on a prefix mismatch";
 
-	ASSERT_NULL(str_skip(s, "rin"));
+	ASSERT_NULL(res);
 	return 0;
 }
 
 TEST_DEFINE_CASE(strskip_short)
 {
 	const char s[] = "mi";
+	const char *res = str_skip(s, "miku");
 
 	tap->description = "str_skip rejects a prefix longer than the string";
 
-	ASSERT_NULL(str_skip(s, "miku"));
+	ASSERT_NULL(res);
 	return 0;
 }
 
@@ -97,16 +99,20 @@ TEST_DEFINE_CASE(str_seek_suffix_repeated)
 
 TEST_DEFINE_CASE(str_seek_suffix_missing)
 {
+	const char *res = str_seek_suffix("miku", '.');
+
 	tap->description = "str_seek_suffix returns NULL without a delimiter";
 
-	ASSERT_NULL(str_seek_suffix("miku", '.'));
+	ASSERT_NULL(res);
 	return 0;
 }
 
 TEST_DEFINE_CASE(str_seek_suffix_empty)
 {
+	const char *res = str_seek_suffix("miku.tar.", '.');
+
 	tap->description = "str_seek_suffix returns NULL for an empty suffix";
 
-	ASSERT_NULL(str_seek_suffix("miku.tar.", '.'));
+	ASSERT_NULL(res);
 	return 0;
 }

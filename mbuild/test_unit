@@ -9,18 +9,37 @@ CFLAGS += -iquote t/unit/include
 obj-lib_test_unit += build/t/unit/lib/main.o \
 		     build/t/unit/lib/test.o
 
-obj-test_unit += build/t/unit/strbuf.o \
+obj-test_unit += build/t/unit/atexit.o \
+		 build/t/unit/list.o \
+		 build/t/unit/packet.o \
+		 build/t/unit/parse_argv.o \
+		 build/t/unit/rio.o \
+		 build/t/unit/strbuf.o \
 		 build/t/unit/strbuf_alloc.o \
 		 build/t/unit/strbuf_prealloc.o \
 		 build/t/unit/strlist.o \
 		 build/t/unit/strtox.o \
 		 build/t/unit/strutil.o \
-		 build/t/unit/unicode.o
+		 build/t/unit/unicode.o \
+		 build/t/unit/wqueue.o
 
 -include $(obj-lib_test_unit:.o=.d1)
 -include $(obj-test_unit:.o=.d1)
 
+build/t/unit/atexit.run: build/t/unit/list.run
+
+build/t/unit/parse_argv.run: build/t/unit/strlist.run \
+			     build/t/unit/strtox.run \
+			     build/t/unit/strutil.run
+
 build/t/unit/strbuf.run: build/t/unit/strbuf_prealloc.run
+
+build/t/unit/strlist.run: build/t/unit/list.run \
+			  build/t/unit/strbuf.run \
+			  build/t/unit/strbuf_alloc.run \
+			  build/t/unit/unicode.run
+
+build/t/unit/wqueue.run: build/t/unit/rio.run
 
 .PHONY: build/t/unit/run
 
@@ -30,10 +49,20 @@ $(obj-test_unit:.o=.run):
 
 .NOTINTERMEDIATE: build/t/unit/% build/t/unit/%.o
 
+build/t/unit/packet: build/lib/packet.o build/libdeflate.a
+
+build/t/unit/rio: private LDFLAGS += -Wl,--wrap=read \
+				     -Wl,--wrap=write \
+				     -Wl,--wrap=ftruncate
+
+build/t/unit/wqueue: build/lib/wqueue.o
+build/t/unit/wqueue: private LDFLAGS += -pthread
+
 build/t/unit/%: build/.flags.ld \
 		    build/t/unit/%.o $(obj-lib) $(obj-lib_test_unit)
 	mkdir -p $(@D)
 	$(CC) $(filter %.o,$^) \
+	      $(filter %.a,$^) \
 	      $(LDFLAGS) \
 	      -o $@
 

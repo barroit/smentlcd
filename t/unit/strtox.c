@@ -15,9 +15,11 @@
 #define expect_unsigned(type, fn, str, base, expect)			\
 do {									\
 	type res = 0;							\
+	int err;							\
 									\
 	errno = 0;							\
-	ASSERT_EQ(fn(str, base, &res), 0);				\
+	err = fn(str, base, &res);					\
+	ASSERT_EQ(err, 0);						\
 	ASSERT_EQ(res, (type)(expect));					\
 	ASSERT_EQ(errno, 0);						\
 } while (0)
@@ -25,9 +27,11 @@ do {									\
 #define expect_signed(type, fn, str, base, expect)			\
 do {									\
 	type res = 0;							\
+	int err;							\
 									\
 	errno = 0;							\
-	ASSERT_EQ(fn(str, base, &res), 0);				\
+	err = fn(str, base, &res);					\
+	ASSERT_EQ(err, 0);						\
 	ASSERT_EQ(res, (type)(expect));					\
 	ASSERT_EQ(errno, 0);						\
 } while (0)
@@ -35,9 +39,11 @@ do {									\
 #define expect_error(type, fn, str, base, errnum)			\
 do {									\
 	type res = (type)0x5a;						\
+	int err;							\
 									\
 	errno = 0;							\
-	ASSERT_EQ(fn(str, base, &res), -1);				\
+	err = fn(str, base, &res);					\
+	ASSERT_EQ(err, -1);						\
 	ASSERT_EQ(errno, (errnum));					\
 	ASSERT_EQ(res, (type)0x5a);					\
 } while (0)

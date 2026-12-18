@@ -33,13 +33,18 @@ TEST_DEFINE_CASE(sl_push)
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
 	char *second attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
+	size_t nr;
 
 	tap->description = "sl_push inserts strings at the front";
 
 	sl_init(&sl, SL_USE_CP | SL_RET_LEN);
 
-	ASSERT_EQ(sl_push(&sl, "miku"), 4);
-	ASSERT_EQ(sl_push(&sl, "rin"), 3);
+	nr = sl_push(&sl, "miku");
+	ASSERT_EQ(nr, 4);
+
+	nr = sl_push(&sl, "rin");
+	ASSERT_EQ(nr, 3);
 	ASSERT_EQ(sl.items, 2);
 
 	first = sl_pop(&sl);
@@ -48,7 +53,8 @@ TEST_DEFINE_CASE(sl_push)
 	second = sl_pop(&sl);
 	ASSERT_STREQ(second, "miku");
 
-	ASSERT_NULL(sl_pop(&sl));
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
 	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
@@ -58,13 +64,18 @@ TEST_DEFINE_CASE(sl_push_back)
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
 	char *second attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
+	size_t nr;
 
 	tap->description = "sl_push_back inserts strings at the back";
 
 	sl_init(&sl, SL_USE_CP | SL_RET_LEN);
 
-	ASSERT_EQ(sl_push_back(&sl, "miku"), 4);
-	ASSERT_EQ(sl_push_back(&sl, "rin"), 3);
+	nr = sl_push_back(&sl, "miku");
+	ASSERT_EQ(nr, 4);
+
+	nr = sl_push_back(&sl, "rin");
+	ASSERT_EQ(nr, 3);
 	ASSERT_EQ(sl.items, 2);
 
 	first = sl_pop(&sl);
@@ -73,7 +84,8 @@ TEST_DEFINE_CASE(sl_push_back)
 	second = sl_pop(&sl);
 	ASSERT_STREQ(second, "rin");
 
-	ASSERT_NULL(sl_pop(&sl));
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
 	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
@@ -84,13 +96,17 @@ TEST_DEFINE_CASE(sl_use_ref)
 	const char miku[] = "miku";
 	const char rin[] = "rin";
 	char *str;
+	size_t nr;
 
 	tap->description = "sl_pop returns original pointers in reference mode";
 
 	sl_init(&sl, SL_USE_REF | SL_RET_LEN);
 
-	ASSERT_EQ(sl_push_back(&sl, miku), 4);
-	ASSERT_EQ(sl_push_back(&sl, rin), 3);
+	nr = sl_push_back(&sl, miku);
+	ASSERT_EQ(nr, 4);
+
+	nr = sl_push_back(&sl, rin);
+	ASSERT_EQ(nr, 3);
 
 	str = sl_pop(&sl);
 	ASSERT_PTR_EQ(str, miku);
@@ -129,16 +145,21 @@ TEST_DEFINE_CASE(sl_use_sb)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *str;
+	size_t nr;
 
 	tap->description = "strlist reuses its buffer in SL_USE_SB mode";
 
 	sl_init(&sl, SL_USE_SB | SL_RET_LEN);
 
-	ASSERT_EQ(sl_push_back(&sl, "miku"), 4);
+	nr = sl_push_back(&sl, "miku");
+	ASSERT_EQ(nr, 4);
+
 	str = sl_pop(&sl);
 	ASSERT_STREQ(str, "miku");
 
-	ASSERT_EQ(sl_push_back(&sl, "rin"), 3);
+	nr = sl_push_back(&sl, "rin");
+	ASSERT_EQ(nr, 3);
+
 	str = sl_pop(&sl);
 	ASSERT_STREQ(str, "rin");
 	ASSERT_EQ(sl.items, 0);
@@ -169,6 +190,7 @@ TEST_DEFINE_CASE(sl_read_line_plain)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *str attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
 
 	tap->description = "sl_read_line does not wrap a short line";
 
@@ -180,7 +202,8 @@ TEST_DEFINE_CASE(sl_read_line_plain)
 	str = sl_pop(&sl);
 	ASSERT_STREQ(str, "Hatsune Miku");
 
-	ASSERT_NULL(sl_pop(&sl));
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
 	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
@@ -190,6 +213,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_word)
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
 	char *second attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
 
 	tap->description = "sl_read_line splits a long word at the width limit";
 
@@ -204,7 +228,8 @@ TEST_DEFINE_CASE(sl_read_line_wrap_word)
 	second = sl_pop(&sl);
 	ASSERT_STREQ(second, "Miku");
 
-	ASSERT_NULL(sl_pop(&sl));
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
 	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
@@ -214,6 +239,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_space)
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
 	char *second attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
 
 	tap->description = "sl_read_line wraps lines at spaces";
 
@@ -228,7 +254,8 @@ TEST_DEFINE_CASE(sl_read_line_wrap_space)
 	second = sl_pop(&sl);
 	ASSERT_STREQ(second, "three");
 
-	ASSERT_NULL(sl_pop(&sl));
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
 	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
@@ -238,6 +265,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_eoc)
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
 	char *second attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
 
 	tap->description = "sl_read_line wraps after a period";
 
@@ -252,7 +280,8 @@ TEST_DEFINE_CASE(sl_read_line_wrap_eoc)
 	second = sl_pop(&sl);
 	ASSERT_STREQ(second, "two");
 
-	ASSERT_NULL(sl_pop(&sl));
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
 	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
@@ -273,6 +302,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_utf8)
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
 	char *second attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
 
 	tap->description = "sl_read_line wraps after fullwidth punctuation";
 
@@ -287,7 +317,8 @@ TEST_DEFINE_CASE(sl_read_line_wrap_utf8)
 	second = sl_pop(&sl);
 	ASSERT_STREQ(second, "bb");
 
-	ASSERT_NULL(sl_pop(&sl));
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
 	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
@@ -297,6 +328,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_wide)
 	struct strlist sl attr_cleanup(sl_destroy);
 	char *first attr_cleanup(test_free) = NULL;
 	char *second attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
 
 	tap->description = "sl_read_line counts wide characters as two columns";
 
@@ -311,7 +343,8 @@ TEST_DEFINE_CASE(sl_read_line_wrap_wide)
 	second = sl_pop(&sl);
 	ASSERT_STREQ(second, "b");
 
-	ASSERT_NULL(sl_pop(&sl));
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
 	ASSERT_EQ(sl.items, 0);
 	return 0;
 }
@@ -319,7 +352,7 @@ TEST_DEFINE_CASE(sl_read_line_wrap_wide)
 TEST_DEFINE_CASE(sl_to_argv_empty)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
-	char **argv attr_cleanup(test_free);
+	char **argv attr_cleanup(test_free) = NULL;
 
 	tap->description = "sl_to_argv returns an empty array on empty list";
 
@@ -334,7 +367,7 @@ TEST_DEFINE_CASE(sl_to_argv_empty)
 TEST_DEFINE_CASE(sl_to_argv_cp)
 {
 	struct strlist sl attr_cleanup(sl_destroy);
-	char **argv attr_cleanup(test_free);
+	char **argv attr_cleanup(test_free) = NULL;
 	char *first attr_cleanup(test_free) = NULL;
 	char *second attr_cleanup(test_free) = NULL;
 
@@ -360,7 +393,7 @@ TEST_DEFINE_CASE(sl_to_argv_ref)
 	struct strlist sl attr_cleanup(sl_destroy);
 	const char miku[] = "miku";
 	const char rin[] = "rin";
-	char **argv attr_cleanup(test_free);
+	char **argv attr_cleanup(test_free) = NULL;
 
 	tap->description = "sl_to_argv returns original pointers";
 

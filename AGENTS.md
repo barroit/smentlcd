@@ -4,6 +4,8 @@
 - Put platform-specific code under `systemd/`.
 - Don't call `die*()` functions in daemon code.
 - Don't add device-enabled checks when modifying `lib/device.c`.
+- Don't nest function calls (including inside macros). Assign the result of the inner call to a variable before passing it to another call.
+- Declare one variable per line (don't write `int a, b;`).
 - Don't compile any program or documentation.
 - Don't stage or unstage changes in the Git index.
 
@@ -35,5 +37,4 @@ Make the smallest possible change to the existing code:
 - Don't use `os.path.join`. Format paths with f-strings.
 - Don't close any file streams.
 - Don't pass `exist_ok=True` to `os.makedirs`.
-- Don't nest function calls. Assign the result of the inner call to a variable before passing it to another function.
 - Declare variables at the beginning of their enclosing block (script, function, loop, or conditional branch).

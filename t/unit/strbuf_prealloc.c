@@ -12,15 +12,19 @@
 
 TEST_DEFINE_CASE(sb_write_ch_append)
 {
-	char buf[5] = { [4] = 'x' };
+	char buf[BUF_SIZE] = { [4] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_write_ch appends a character";
 
-	ASSERT_EQ(sb_write_str(&sb, "mik"), 3);
-	ASSERT_EQ(sb_write_ch(&sb, 'u'), 1);
+	nr = sb_write_str(&sb, "mik");
+	ASSERT_EQ(nr, 3);
+
+	nr = sb_write_ch(&sb, 'u');
+	ASSERT_EQ(nr, 1);
 	ASSERT_EQ(sb.len, 4);
-	ASSERT_MEMEQ(sb.buf, "miku", sizeof(buf));
+	ASSERT_MEMEQ(sb.buf, "miku", sizeof("miku"));
 	return 0;
 }
 
@@ -28,11 +32,15 @@ TEST_DEFINE_CASE(sb_write_ch_at_mid)
 {
 	char buf[BUF_SIZE];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_write_ch_at overwrites and truncates the rest";
 
-	ASSERT_EQ(sb_write_str(&sb, "miku"), 4);
-	ASSERT_EQ(sb_write_ch_at(&sb, 1, 'e'), 1);
+	nr = sb_write_str(&sb, "miku");
+	ASSERT_EQ(nr, 4);
+
+	nr = sb_write_ch_at(&sb, 1, 'e');
+	ASSERT_EQ(nr, 1);
 	ASSERT_EQ(sb.len, 2);
 	ASSERT_EQ(sb.buf[2], 0);
 	ASSERT_STREQ(sb.buf, "me");
@@ -43,11 +51,15 @@ TEST_DEFINE_CASE(sb_write_ch_append_overflow)
 {
 	char buf[3];
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_write_ch rejects overflow on append";
 
-	ASSERT_EQ(sb_write_str(&sb, "39"), 2);
-	ASSERT_EQ(sb_write_ch(&sb, 'x'), 0);
+	nr = sb_write_str(&sb, "39");
+	ASSERT_EQ(nr, 2);
+
+	nr = sb_write_ch(&sb, 'x');
+	ASSERT_EQ(nr, 0);
 	ASSERT_EQ(sb.len, 2);
 	ASSERT_EQ(sb.cap, sizeof(buf));
 	ASSERT_PTR_EQ(sb.buf, buf);
@@ -142,10 +154,12 @@ TEST_DEFINE_CASE(sb_write_str_exact_fit)
 {
 	char buf[3] = { [2] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_write_str writes a string that fills the buffer";
 
-	ASSERT_EQ(sb_write_str(&sb, "39"), 2);
+	nr = sb_write_str(&sb, "39");
+	ASSERT_EQ(nr, 2);
 	ASSERT_EQ(sb.len, 2);
 	ASSERT_MEMEQ(sb.buf, "39", sizeof(buf));
 	return 0;
@@ -155,10 +169,12 @@ TEST_DEFINE_CASE(sb_write_str_empty_overflow)
 {
 	char buf[2] = { 0, 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_write_str rejects overflow on an empty buffer";
 
-	ASSERT_EQ(sb_write_str(&sb, "39"), 0);
+	nr = sb_write_str(&sb, "39");
+	ASSERT_EQ(nr, 0);
 	ASSERT_EQ(sb.len, 0);
 	ASSERT_EQ(sb.cap, sizeof(buf));
 	ASSERT_PTR_EQ(sb.buf, buf);
@@ -170,11 +186,15 @@ TEST_DEFINE_CASE(sb_write_str_append_overflow)
 {
 	char buf[4] = { [3] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_write_str rejects overflow on append";
 
-	ASSERT_EQ(sb_write_str(&sb, "39"), 2);
-	ASSERT_EQ(sb_write_str(&sb, "42"), 0);
+	nr = sb_write_str(&sb, "39");
+	ASSERT_EQ(nr, 2);
+
+	nr = sb_write_str(&sb, "42");
+	ASSERT_EQ(nr, 0);
 	ASSERT_EQ(sb.len, 2);
 	ASSERT_EQ(sb.cap, sizeof(buf));
 	ASSERT_PTR_EQ(sb.buf, buf);
@@ -269,10 +289,12 @@ TEST_DEFINE_CASE(sb_writef_exact_fit)
 {
 	char buf[3] = { [2] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_writef writes output that fills the buffer";
 
-	ASSERT_EQ(sb_writef(&sb, "%d", 39), 2);
+	nr = sb_writef(&sb, "%d", 39);
+	ASSERT_EQ(nr, 2);
 	ASSERT_EQ(sb.len, 2);
 	ASSERT_MEMEQ(sb.buf, "39", sizeof(buf));
 	return 0;
@@ -282,10 +304,12 @@ TEST_DEFINE_CASE(sb_writef_at_empty_overflow)
 {
 	char buf[2] = { 0, 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_writef_at rejects overflow on an empty buffer";
 
-	ASSERT_EQ(sb_writef_at(&sb, 0, "%d", 39), 0);
+	nr = sb_writef_at(&sb, 0, "%d", 39);
+	ASSERT_EQ(nr, 0);
 	ASSERT_EQ(sb.len, 0);
 	ASSERT_EQ(sb.cap, sizeof(buf));
 	ASSERT_PTR_EQ(sb.buf, buf);
@@ -297,11 +321,15 @@ TEST_DEFINE_CASE(sb_writef_at_append_overflow)
 {
 	char buf[4] = { [3] = 'x' };
 	struct strbuf sb = SB_INIT_PREALLOC(buf, sizeof(buf));
+	size_t nr;
 
 	tap->description = "sb_writef_at rejects overflow on append";
 
-	ASSERT_EQ(sb_writef_at(&sb, 0, "%d", 39), 2);
-	ASSERT_EQ(sb_writef_at(&sb, sb.len, "%d", 42), 0);
+	nr = sb_writef_at(&sb, 0, "%d", 39);
+	ASSERT_EQ(nr, 2);
+
+	nr = sb_writef_at(&sb, sb.len, "%d", 42);
+	ASSERT_EQ(nr, 0);
 	ASSERT_EQ(sb.len, 2);
 	ASSERT_EQ(sb.cap, sizeof(buf));
 	ASSERT_PTR_EQ(sb.buf, buf);
