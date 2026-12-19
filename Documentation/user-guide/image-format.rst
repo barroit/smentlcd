@@ -13,13 +13,13 @@ Supported Formats
 Three image formats are supported:
 
 PNG
-	Matched by ``.png`` suffix or forced with ``--png``.
+	Matched by .png suffix or forced with ``--png``.
 
 JPEG
-	Matched by ``.jpeg`` and ``.jpg`` suffixes or forced with ``--jpeg``.
+	Matched by .jpeg and .jpg suffixes or forced with ``--jpeg``.
 
 GIF
-	Matched by ``.gif`` suffix or forced with ``--gif``. Animated and static
+	Matched by .gif suffix or forced with ``--gif``. Animated and static
 	GIFs are both supported.
 
 By default, ``smentlcdctl play`` infers the format case-insensitively from the

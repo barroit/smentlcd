@@ -59,18 +59,18 @@ A command tree looks like this:
 	│   └── version.c
 	└── main.c
 
-Here, command/ is a container and not part of the command tree. ``main`` is the
-root tree containing subtrees:
+Here, command/ is a container and not part of the command tree. main is the root
+tree containing subtrees:
 
-- ``network``
-- ``read``
+- network
+- read
 
-Within the ``network`` subtree:
+Within the network subtree:
 
-- ``network`` is the parent command.
-- ``enable``, ``disable``, and ``proxy`` are child commands.
-- ``enable`` and ``disable`` are also leaf commands.
-- ``proxy`` is also a subtree.
+- "network" is the parent command.
+- "enable", "disable", and "proxy" are child commands.
+- "enable" and "disable" are also leaf commands.
+- "proxy" is also a subtree.
 
 Command Node
 ============
@@ -86,9 +86,9 @@ Each node defines a command entry point and help message:
 		/* ... */
 	}
 
-The symbol patterns are ``cmd_<path>`` and ``help_<path>``, where ``<path>`` is
-the source path under main/ without the .c extension and with ``/`` replaced by
-``_``. For example:
+The symbol patterns are ``cmd_<path>`` and ``help_<path>``, where <path> is the
+source path under main/ without the .c extension and with "/" replaced by "_".
+For example:
 
 ============================ ================== ===================
 File System Path             Entry Point Symbol Help Message Symbol

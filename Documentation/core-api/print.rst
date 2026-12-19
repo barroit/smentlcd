@@ -15,7 +15,7 @@ fixed CONFIG_PR_BUF_SIZE byte buffer using the following layout::
 
 	[prefix ]message[; hint]
 
-``prefix`` and ``hint`` are optional. Each line ends with a newline.
+prefix and hint are optional. Each line ends with a newline.
 
 pr_debug() emits output only when CONFIG_DEBUG is enabled. It prefixes each
 message with the calling function name, and prepends a CLOCK_MONOTONIC

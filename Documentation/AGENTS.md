@@ -25,10 +25,23 @@
 
 ## RST Formatting
 
-- Keep markup minimal. Leave file paths, C symbols (`func()`, `struct foo`), and manpage references as plain text for Sphinx `automarkup`. Use ``literal`` only for command invocations (``make bootstrap``), flags, targets, and ambiguous literal values.
-- No `**bold**` in prose; avoid gratuitous `.. note::`, `.. tip::`, or `.. important::` directives.
-- Preserve tab indentation in definition lists and code blocks.
-- Match RST heading underline lengths to titles: overline/underline `=` for document title, `=` for chapters, `-` for sections, `~` for subsections.
+- Default to plain text for all prose and all definition-list terms (even flags/targets): paths, extensions (`.o`), tool names, variables/expansions/operators (`obj-y`, `$(obj-y)`, `:=`, `+=`, `CONFIG_FOO`), standalone placeholders (`<PATH>`), C symbols (`func()`, `struct foo`), manpages (`gmake(1)`), and numbers. Never use ``literal`` for emphasis.
+- Backslash-escape globs in plain text (`\*.c`); never wrap globs in ``literal`` or escape inside ``literal``.
+- Use `"double quotes"` (never single quotes or ``literal``) for single-letter config values (`"y"`, `"n"`), replacement literals (`replace "/" with "_"`), standalone CLI assignments (`"O=..."`), standalone build targets (`"build/smentlcd"`, `"clean"`), and DSL keywords on first mention (`"source"`, plain text thereafter).
+- Use ``literal`` ONLY for command invocations and flags (``make bootstrap``, ``-include``, ``-MMD -MP``), identifier/macro templates containing placeholders (``CMD_<PATH>_TABLE(v)``), and expressions (``major * 1000 + minor``).
+- No `**bold**` in prose; avoid gratuitous `.. note::`, `.. tip::`, or `.. important::`.
+- Preserve tab indentation in definition lists and code blocks; match heading underlines (`=` over/under title, `=` chapter, `-` section, `~` subsection).
+
+```rst
+.. Bad:
+``Kconfig`` reads ``*.c``, checks ``CONFIG_FOO`` for ``y``, and builds target
+``build/smentlcd`` with ``/`` mapped to ``_``, where ``<PATH>`` is normalized.
+
+.. Good:
+Kconfig reads \*.c, checks CONFIG_FOO for "y", maps "/" to "_" via Kconfig
+"source", and builds target "build/smentlcd" with ``make bootstrap`` and
+``-MMD -MP`` to emit ``CMD_<PATH>_TABLE(v)``, where <PATH> is normalized.
+```
 
 ## Header Doc Comments
 

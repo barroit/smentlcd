@@ -17,17 +17,17 @@ The numeric base must be between 2 and 36, or zero for automatic detection.
 
 When the base is zero, the parser selects the base from the prefix:
 
-- ``0x`` or ``0X`` selects hexadecimal.
-- ``0`` selects octal.
+- 0x or 0X selects hexadecimal.
+- 0 selects octal.
 - Any other leading digit selects decimal.
 
-An optional ``0x`` or ``0X`` prefix is also accepted when the base is 16.
+An optional 0x or 0X prefix is also accepted when the base is 16.
 
-Digits are case-insensitive. An optional ``+`` or ``-`` sign is accepted.
+Digits are case-insensitive. An optional "+" or "-" sign is accepted.
 
-Unsigned conversions accept a leading ``-`` if the absolute value fits the
-target type. The result wraps according to unsigned arithmetic. For example,
-``-1`` becomes the maximum value of the target type.
+Unsigned conversions accept a leading "-" if the absolute value fits the target
+type. The result wraps according to unsigned arithmetic. For example, -1 becomes
+the maximum value of the target type.
 
 Error Handling
 ==============

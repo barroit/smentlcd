@@ -28,8 +28,8 @@ A flag begins with a single ``-``::
 	-abc
 	-xvalue
 
-In ``-abc``, ``a``, ``b``, and ``c`` are processed individually unless a flag
-takes a value. A value-taking flag consumes the rest of the string.
+In ``-abc``, "a", "b", and "c" are processed individually unless a flag takes a
+value. A value-taking flag consumes the rest of the string.
 
 A bare argument doesn't begin with ``-``::
 
@@ -40,7 +40,7 @@ A bare argument doesn't begin with ``-``::
 Parsing Flow
 ============
 
-The parser walks ``argv[1..]`` from left to right.
+The parser walks argv[1..] from left to right.
 
 argv[0] must contain the command name for the current parsing pass. The parser
 appends it to the diagnostic path.
@@ -78,7 +78,7 @@ With PA_LAX_CMD, an unknown bare argument closes command lookup. Later options
 and flags are still parsed, while subsequent bare arguments are returned as
 operands.
 
-For example, with ``add`` as a valid command and ``status`` as the default::
+For example, with "add" as a valid command and status as the default::
 
 	prog add -x
 		=> command 'add' selected
@@ -102,8 +102,8 @@ the option form. A zero alias disables the flag form.
 Option names may be abbreviated if the abbreviation uniquely identifies an
 option. Ambiguous abbreviations are rejected.
 
-For options, the text before ``=`` is used for matching. The text after ``=`` is
-the value.
+For options, the text before "=" is used for matching. The text after "=" is the
+value.
 
 Option Negation
 ===============
@@ -111,7 +111,7 @@ Option Negation
 Unless PA_OPT_NO_NEG is set, options accept ``--no-name`` form.
 
 For ordinary option names, this applies the unset operation. For names already
-starting with ``no-``, the unset state is inverted.
+starting with "no-", the unset state is inverted.
 
 The unset operation doesn't restore the caller's initial value. Its behavior
 depends on the entry type.
@@ -133,10 +133,10 @@ Flags accept values in either form::
 	-n value
 
 For flag clusters, a value-taking flag consumes the remaining characters. For
-example, ``-ofile`` assigns ``file`` to ``-o``.
+example, ``-ofile`` assigns "file" to ``-o``.
 
 For value-taking options and flags, the parser greedily consumes the next
-argument if no value is attached (via ``=`` for options), even if it looks like
+argument if no value is attached (via "=" for options), even if it looks like
 another option or flag.
 
 With PA_OPT_LAX_ARG, the value is optional. If no value is found, the parser

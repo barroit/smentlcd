@@ -13,7 +13,7 @@ Communication runs over a Unix stream socket using Varlink with file descriptor
 passing enabled on the server:
 
 Socket path
-	``$XDG_RUNTIME_DIR/smentlcd.sock``.
+	$XDG_RUNTIME_DIR/smentlcd.sock.
 
 Activation
 	Provided by systemd(1) socket activation via systemd/smentlcd.socket
@@ -75,11 +75,11 @@ count
 	Number of encoded frames.
 
 delays
-	Array of ``count`` per-frame display durations in milliseconds.
+	Array of "count" per-frame display durations in milliseconds.
 
 The call must pass one file descriptor at index 0 alongside the request. The
-file descriptor backs a buffer of ``len`` bytes containing ``count`` consecutive
-USB LCD packets (see :doc:`usb-lcd`).
+file descriptor backs a buffer of "len" bytes containing count consecutive USB
+LCD packets (see :doc:`usb-lcd`).
 
 Pause, Resume, and Restart
 --------------------------

@@ -5,7 +5,7 @@ Memory Barriers
 ===============
 
 include/barrier.h provides atomic memory access and synchronization primitives
-using the compiler's ``__atomic`` builtins.
+using the compiler's __atomic builtins.
 
 Memory Ordering
 ===============

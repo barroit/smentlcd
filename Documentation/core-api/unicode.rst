@@ -26,7 +26,7 @@ sources, in order:
 
 1. The LC_CTYPE environment variable.
 2. CONFIG_UTF8_LOCALE.
-3. Common ``C.UTF-8`` locale variants.
+3. Common C.UTF-8 locale variants.
 
 The process terminates if no locale can be selected.
 

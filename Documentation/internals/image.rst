@@ -13,10 +13,10 @@ Format Resolution
 =================
 
 image_load() reads type from struct image before loading. If type is
-IMAGE_UNKNOWN, it matches the filename suffix case-insensitively against
-``.png``, ``.jpeg``, ``.jpg``, and ``.gif``, then writes the result back to
-type. Otherwise, image_load() decodes the file as the caller-specified format
-and ignores the filename suffix.
+IMAGE_UNKNOWN, it matches the filename suffix case-insensitively against .png,
+.jpeg, .jpg, and .gif, then writes the result back to type. Otherwise,
+image_load() decodes the file as the caller-specified format and ignores the
+filename suffix.
 
 Decoding and Conversion
 =======================

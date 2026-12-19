@@ -13,19 +13,19 @@ information.
 Playback Commands
 =================
 
-``smentlcdctl play [--png | --jpeg | --gif] <filename>``
+smentlcdctl play [--png | --jpeg | --gif] <filename>
 	Loads an image or GIF and starts playback from the first frame. The
 	format is inferred from the filename suffix unless forced with
 	``--png``, ``--jpeg``, or ``--gif``. See :doc:`image-format` for
 	supported formats and limits.
 
-``smentlcdctl pause``
+smentlcdctl pause
 	Pauses active playback and leaves the last rendered frame on the LCD.
 
-``smentlcdctl resume``
+smentlcdctl resume
 	Resumes paused playback from the current frame.
 
-``smentlcdctl restart``
+smentlcdctl restart
 	Restarts the playback from the first frame.
 
 Play a static image or GIF:
@@ -52,13 +52,13 @@ Control an active animation:
 Status and Version Commands
 ===========================
 
-``smentlcdctl stat``
+smentlcdctl stat
 	Fetches and prints the device information.
 
-``smentlcdctl recover``
+smentlcdctl recover
 	Re-enables a connected device after it has been disabled.
 
-``smentlcdctl version``
+smentlcdctl version
 	Prints the smentlcd version.
 
 All commands except ``smentlcdctl version`` connect to smentlcdd. Playback
@@ -115,10 +115,10 @@ Inspect daemon logs with journalctl(1):
 	journalctl --user --unit smentlcd.service
 	journalctl --user --follow --unit smentlcd.service
 
-/etc/udev/rules.d/39-smentlcd.rules grants the ``smentlcd`` group read and write
+/etc/udev/rules.d/39-smentlcd.rules grants the smentlcd group read and write
 access to the USB device (see :doc:`installation` for setup).
 
 .. hint::
 
 	If the daemon logs permission errors when opening the device, confirm
-	that your user belongs to the ``smentlcd`` group and replug the device.
+	that your user belongs to the smentlcd group and replug the device.

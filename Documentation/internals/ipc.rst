@@ -19,7 +19,7 @@ The listening socket is inherited through systemd(1) socket activation; starting
 smentlcdd without a passed socket is fatal. Two user units configure this:
 
 systemd/smentlcd.socket
-	Listens on ``%t/smentlcd.sock`` and activates smentlcd.service on
+	Listens on %t/smentlcd.sock and activates smentlcd.service on
 	connection. It sets ``FileDescriptorName = varlink`` because
 	xsd_vl_server_listen_auto() matches inherited file descriptors by that
 	name.
@@ -41,10 +41,10 @@ When the daemon returns a failure, ipc_call() terminates the controller based on
 severity:
 
 IPC_FAIL_WARN
-	Logs a warning and exits with status ``0``.
+	Logs a warning and exits with status 0.
 
 IPC_FAIL_ERROR
-	Logs an error and exits with status ``128``.
+	Logs an error and exits with status 128.
 
 IPC_FAIL_FATAL
 	Terminates via die().

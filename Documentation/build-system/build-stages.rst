@@ -32,8 +32,7 @@ build/probe/{cc,ld}/program
 	The program path found by the probe.
 
 build/probe/{cc,ld}/id
-	The compiler ID (``gcc`` or ``clang``) or linker ID (``bfd`` or
-	``lld``).
+	The compiler ID (gcc or clang) or linker ID (bfd or lld).
 
 build/probe/{cc,ld}/version
 	The version encoded as ``major * 1000 + minor``.
@@ -107,14 +106,14 @@ Host Information
 ----------------
 
 build/probe/host/id
-	The host's platform ID, such as ``linux`` or ``darwin``.
+	The host's platform ID, such as linux or darwin.
 
 build/probe/host/arch
 	The host's architecture.
 
 build/probe/host/name
-	The distribution's ``PRETTY_NAME`` on Linux or ``macOS`` followed by the
-	version on Darwin.
+	The distribution's PRETTY_NAME on Linux or macOS followed by the version
+	on Darwin.
 
 UTF-8 Locale
 ------------
@@ -135,15 +134,15 @@ which compiler and linker options are available.
 Configuration Targets
 ---------------------
 
-mbuild/kconfig defines the ``alldefconfig`` and ``menuconfig`` targets.
+mbuild/kconfig defines the "alldefconfig" and "menuconfig" targets.
 
 Both configuration targets require build/.bootstrap.
 
-``alldefconfig``
+alldefconfig
 	Writes the release defaults to build/.config and produces the generated
 	configuration artifacts.
 
-``menuconfig``
+menuconfig
 	Opens the configuration menu. On exit, writes the generated
 	configuration artifacts if build/.config exists.
 
@@ -208,15 +207,15 @@ Executable Targets
 
 mbuild/executable defines the entry executable and symbolic link targets:
 
-``build/smentlcdd``
+build/smentlcdd
 	Creates a symbolic link to the daemon executable at
 	build/daemon/main/entry.
 
-``build/smentlcdctl``
+build/smentlcdctl
 	Creates a symbolic link to the controller executable at
 	build/ctl/main/entry.
 
-``build/smentlcd``
+build/smentlcd
 	Builds the daemon and controller root entries and creates their symbolic
 	links. This is the default target.
 
@@ -225,44 +224,44 @@ Development Targets
 
 These targets support the development workflow:
 
-``dev_setup_unit``
+dev_setup_unit
 	Sets up and starts the daemon service for the current user.
 
-``dev_teardown_unit``
+dev_teardown_unit
 	Stops and disables the daemon service for the current user.
 
-``dev_monitor``
+dev_monitor
 	Follows the daemon logs.
 
-``dev_link_program``
+dev_link_program
 	Builds both executables and links them into $HOME/.local/bin.
 
 Installation Targets
 --------------------
 
-``install``
+install
 	Installs the executables and user-level platform integration.
 
-``install-program``
+install-program
 	Builds and installs the executables.
 
-``install-systemd``
+install-systemd
 	Installs and reloads the systemd(1) user units.
 
-``install-udev``
-	Installs and applies the system-wide udev rule and creates the
-	``smentlcd`` group.
+install-udev
+	Installs and applies the system-wide udev rule and creates the smentlcd
+	group.
 
-``uninstall``
+uninstall
 	Removes the executables and user-level platform integration.
 
-``uninstall-program``
+uninstall-program
 	Removes the executables.
 
-``uninstall-systemd``
+uninstall-systemd
 	Stops, disables, and removes the systemd(1) user units.
 
-``uninstall-udev``
-	Removes the system-wide udev rule and deletes the ``smentlcd`` group.
+uninstall-udev
+	Removes the system-wide udev rule and deletes the smentlcd group.
 
 See :doc:`../user-guide/installation`.

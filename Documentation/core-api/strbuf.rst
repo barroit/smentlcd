@@ -25,7 +25,7 @@ Buffer Modification
 
 Write operations append to the buffer by default.
 
-The ``_at`` variants write at a specified position, replacing existing content
+The _at variants write at a specified position, replacing existing content
 and truncating the buffer after the written data.
 
 The position must not exceed the current buffer length.

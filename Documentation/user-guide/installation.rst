@@ -10,7 +10,7 @@ including Ubuntu 26.04 Server and Ubuntu 26.04 Server (minimal).
 .. caution::
 
 	After installation, log out and log back in before running smentlcdctl
-	so the ``smentlcd`` group membership takes effect.
+	so the smentlcd group membership takes effect.
 
 Quick Installation
 ==================
@@ -128,17 +128,16 @@ Install the binaries and systemd(1) user units:
 
 	make install
 
-``make install`` copies smentlcdd and smentlcdctl to ``$HOME/.local/bin`` and
-installs smentlcd.service and smentlcd.socket under
-``$HOME/.config/systemd/user``.
+``make install`` copies smentlcdd and smentlcdctl to $HOME/.local/bin and
+installs smentlcd.service and smentlcd.socket under $HOME/.config/systemd/user.
 
-Apply the udev rule and create the ``smentlcd`` group:
+Apply the udev rule and create the smentlcd group:
 
 .. code-block:: shell
 
 	make install-udev
 
-Add your user to the ``smentlcd`` group:
+Add your user to the smentlcd group:
 
 .. code-block:: shell
 
@@ -153,7 +152,7 @@ Enable and start the user socket:
 Verification
 ============
 
-After logging back in, add ``$HOME/.local/bin`` to PATH if it isn't already
+After logging back in, add $HOME/.local/bin to PATH if it isn't already
 included:
 
 .. code-block:: shell
@@ -176,7 +175,7 @@ binaries and systemd(1) user units:
 
 	make uninstall
 
-Remove the udev rule and the ``smentlcd`` group:
+Remove the udev rule and the smentlcd group:
 
 .. code-block:: shell
 
