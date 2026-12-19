@@ -58,7 +58,7 @@ static inline void __list_add(struct list_head *new,
 			      struct list_head *next)
 {
 	if (IS_ENABLED(CONFIG_DEBUG_LIST)) {
-		if (unlikely(new == prev || new == next ||
+		if (unlikely(new == prev || new == next || !prev || !next ||
 			     next->prev != prev || prev->next != next))
 			__list_die_add(new, prev, next);
 	}
@@ -95,7 +95,9 @@ static inline void __list_del(struct list_head *entry)
 	struct list_head *next = entry->next;
 
 	if (IS_ENABLED(CONFIG_DEBUG_LIST)) {
-		if (unlikely(next->prev != entry || prev->next != entry))
+		if (unlikely(!prev || !next ||
+			     next == POISON_ADDR_1 || prev == POISON_ADDR_2 ||
+			     next->prev != entry || prev->next != entry))
 			__list_die_del(entry);
 	}
 

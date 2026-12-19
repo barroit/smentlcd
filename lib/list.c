@@ -36,12 +36,12 @@ void __list_die_del(const struct list_head *entry)
 	if (prev == NULL || next == NULL ||
 	    next == POISON_ADDR_1 || prev == POISON_ADDR_2)
 		BUG("list_del corruption; prev=%p, next=%p", prev, next);
-	else if (next->prev != prev)
-		BUG("list_del corruption; next->prev should be prev (%p), "
-		    "but was %p", prev, next->prev);
-	else if (prev->next != next)
-		BUG("list_del corruption; prev->next should be next (%p), "
-		    "but was %p", next, prev->next);
+	else if (next->prev != entry)
+		BUG("list_del corruption; next->prev should be entry (%p), "
+		    "but was %p", entry, next->prev);
+	else if (prev->next != entry)
+		BUG("list_del corruption; prev->next should be entry (%p), "
+		    "but was %p", entry, prev->next);
 
 	cc_unreachable();
 }

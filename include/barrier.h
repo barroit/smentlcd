@@ -86,7 +86,7 @@
  * macro smp_clear - Clear an atomic flag with release memory ordering.
  * @x: Pointer to the flag.
  */
-#define smp_clear(x) __atomic_clear(x, __ATOMIC_RELEASE);
+#define smp_clear(x) __atomic_clear(x, __ATOMIC_RELEASE)
 
 /**
  * macro smp_mb - Issue a sequentially consistent memory fence.
