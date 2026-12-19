@@ -89,10 +89,10 @@ status 1.
 If the test point section is empty, main() prints "1..0 # skip" and exits with
 status 0.
 
-Otherwise, main() registers test_exit() with atexit() and calls test_init() with
-a zeroed struct tap. Comments from test_init() print first. A bailout exits with
-status 1, and a non-zero directive skips the plan with "1..0 # skip" and exits
-with status 0.
+Otherwise, main() calls test_init() with a zeroed struct tap and registers
+test_exit() with atexit(). Comments from test_init() print first. A bailout
+exits with status 1, and a non-zero directive skips the plan with "1..0 # skip"
+and exits with status 0.
 
 main() then prints ``1..N # <program>`` and invokes each test point in section
 order with a fresh zeroed struct tap. A zero return emits ``ok <n>`` and a

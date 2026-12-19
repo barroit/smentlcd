@@ -91,8 +91,8 @@ static void setup_test(void)
 {
 	struct tap tap = { 0 };
 
-	atexit(test_exit);
 	test_init(&tap);
+	atexit(test_exit);
 
 	if (tap.comment)
 		print_comment(tap.comment);
