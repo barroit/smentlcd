@@ -141,8 +141,8 @@ void wq_write(int fd, const void *buf, size_t len)
 	memcpy(slot->buf, buf, len);
 	smp_store_release(&ctx.ring->head, head + 1);
 
-	if (!wake_worker())
-		return;
+	wake_worker();
+	return;
 
 err_fallback:
 	rwrite(fd, buf, len);
