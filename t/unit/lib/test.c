@@ -8,11 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-void test_free(void *p)
+void test_free(void *__p)
 {
-	void *ptr;
+	void *p;
 
-	/* The cleanup argument can point to different pointer types. */
-	memcpy(&ptr, p, sizeof(ptr));
-	free(ptr);
+	memcpy(&p, __p, sizeof(p));
+	free(p);
 }
