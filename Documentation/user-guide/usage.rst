@@ -56,7 +56,7 @@ smentlcdctl stat
 	Fetches and prints the device information.
 
 smentlcdctl recover
-	Re-enables a connected device after it has been disabled.
+	Re-enables a connected device after it's been disabled.
 
 smentlcdctl version
 	Prints the smentlcd version.
@@ -74,7 +74,7 @@ reconnecting. Run ``smentlcdctl restart`` to show the loaded image or GIF again,
 ``smentlcdctl resume`` to continue a paused animation, or ``smentlcdctl play``
 to load a new file.
 
-Repeated transfer errors or timeouts disable the device. Run
+Communication errors or repeated timeouts can disable the device. Run
 ``smentlcdctl recover`` to re-enable it without replugging. If recovery fails
 or the display stays unresponsive, unplug and replug the device before running
 smentlcdctl again.

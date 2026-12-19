@@ -106,9 +106,8 @@ Setup and Cleanup
 =================
 
 test_init() and test_exit() are weak empty functions that a test plan can
-override for shared setup and teardown. Because test_exit() is registered via
-atexit() before test_init() runs, it executes on normal exit, plan-wide skip,
-and bailout.
+override for shared setup and teardown. test_exit() runs even if test_init()
+skips or bails out.
 
 For per-point heap allocations, test_free() pairs with attr_cleanup() so memory
 is released on early assertion returns.

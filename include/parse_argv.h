@@ -284,7 +284,7 @@ struct pa_opt {
  * @n: Option name.
  * @a: Option alias.
  * @v: Pointer to the numeric target.
- * @f: Entry behavior flags.
+ * @f: Entry behavior flags. Don't combine with %PA_OPT_LAX_ARG (no default).
  * @h: Help message.
  */
 #define PA_OPT_NUMBER_F(n, a, v, f, h) PA_OPT_NUMBER_EF(n, a, v, NULL, f, h)

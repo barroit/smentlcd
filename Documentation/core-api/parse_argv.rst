@@ -116,8 +116,8 @@ starting with "no-", the unset state is inverted.
 The unset operation doesn't restore the caller's initial value. Its behavior
 depends on the entry type.
 
-``--no-`` is also a valid prefix and may be ambiguous when multiple negatable
-options exist.
+``--no`` is also a valid prefix and may be ambiguous when multiple negatable
+options exist. ``--no-`` is rejected as an invalid option.
 
 Values
 ======
@@ -169,7 +169,8 @@ End of Options
 
 ``--`` stops option and flag parsing.
 
-All remaining arguments are returned in the output argv.
+All remaining arguments are returned in the output argv. In command mode
+without PA_LAX_CMD, ``--`` prints usage and exits with an error instead.
 
 Help
 ====

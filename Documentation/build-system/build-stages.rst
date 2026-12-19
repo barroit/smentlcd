@@ -181,15 +181,16 @@ compilation and linking flags and object selection. See
 
 mbuild/flags sets the compiler and linker flags. If CONFIG_EMBED_CONFIG is
 enabled, the linker embeds build/.config in ELF or Mach-O executables. With
-CONFIG_TESTS enabled, the build includes mbuild/test_unit and mbuild/test_cmd.
-See :doc:`unit-tests`.
+CONFIG_TESTS enabled, the build includes mbuild/test_unit. See
+:doc:`unit-tests`.
 
 Generated Headers
 -----------------
 
 mbuild/compile defines the object compilation rules. All objects compiled by
-these rules include build.h and features.h from the bootstrap results. The
-version commands also include worktree.h.
+these rules include include/generated/build.h and include/generated/features.h
+(generated from the bootstrap results). Only the controller and daemon version
+objects also include include/generated/worktree.h.
 
 include/generated/build.h
 	Contains compiler and linker IDs and versions, repository constants, and
@@ -225,10 +226,11 @@ Development Targets
 These targets support the development workflow:
 
 dev_setup_unit
-	Sets up and starts the daemon service for the current user.
+	Links systemd/smentlcd.\* into the user unit directory and starts
+	smentlcd.service.
 
 dev_teardown_unit
-	Stops and disables the daemon service for the current user.
+	Stops and disables smentlcd.service and smentlcd.socket.
 
 dev_monitor
 	Follows the daemon logs.
@@ -259,9 +261,23 @@ uninstall-program
 	Removes the executables.
 
 uninstall-systemd
-	Stops, disables, and removes the systemd(1) user units.
+	Disables and stops smentlcd.socket, stops smentlcd.service, and removes
+	the user units.
 
 uninstall-udev
 	Removes the system-wide udev rule and deletes the smentlcd group.
 
 See :doc:`../user-guide/installation`.
+
+Clean Targets
+-------------
+
+mbuild/clean defines two cleanup targets:
+
+clean
+	Removes build outputs while preserving bootstrap results and
+	configuration.
+
+distclean
+	Removes build artifacts, bootstrap results, configuration, and
+	generated headers.

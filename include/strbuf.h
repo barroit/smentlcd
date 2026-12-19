@@ -78,7 +78,8 @@ void sb_reinit(struct strbuf *sb, uint64_t mode);
  * @sb: Buffer to modify.
  * @len: Number of bytes to remove.
  *
- * @len must not exceed the current buffer length.
+ * @sb->buf must be non-%NULL, and @len must not exceed the current buffer
+ * length.
  */
 void sb_chop(struct strbuf *sb, size_t len);
 
@@ -87,7 +88,8 @@ void sb_chop(struct strbuf *sb, size_t len);
  * @sb: Buffer to modify.
  * @len: New buffer length in bytes.
  *
- * @len must not exceed the current buffer length.
+ * @sb->buf must be non-%NULL, and @len must not exceed the current buffer
+ * length.
  */
 void sb_trunc(struct strbuf *sb, size_t len);
 

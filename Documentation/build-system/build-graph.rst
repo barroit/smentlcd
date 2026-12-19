@@ -15,6 +15,7 @@ graph is:
 	├── $(obj-lib)
 	├── $(obj-lib_ctl)
 	├── build/libdeflate.a
+	├── build/.flags.ld
 	└── build/smentlcdctl (order-only)
 
 For the daemon, the graph is:
@@ -27,6 +28,8 @@ For the daemon, the graph is:
 	├── $(obj-lib)
 	├── $(obj-lib_daemon)
 	├── build/libusb.a
+	├── build/.flags.ld
+	├── build/.flags.ld-daemon
 	└── build/smentlcdd (order-only)
 
 The default target "build/smentlcd" builds the controller and daemon root
@@ -36,7 +39,7 @@ Linking
 =======
 
 Each tree in the command tree produces an entry executable. See
-:doc:`command-tree`.
+:doc:`command-generation`.
 
 mbuild/executable defines the link rules for both programs:
 

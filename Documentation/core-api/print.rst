@@ -10,8 +10,8 @@ helpers.
 Message Formatting
 ==================
 
-All printing macros use printf-style format strings. Lines are formatted into a
-fixed CONFIG_PR_BUF_SIZE byte buffer using the following layout::
+Printing macros except BUG_ON() use printf-style format strings. Lines are
+capped at CONFIG_PR_BUF_SIZE bytes and use the following layout::
 
 	[prefix ]message[; hint]
 

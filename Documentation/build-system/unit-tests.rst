@@ -6,9 +6,9 @@ Unit Tests
 
 When CONFIG_TESTS is enabled, Makefile includes mbuild/test_unit during the
 building stage. Targets matching build/t/unit/% activate that stage.
-mbuild/test_unit builds standalone test plan executables under build/t/unit/,
-collects test point pointers in a dedicated linker section, and orders dependent
-test plan runs through .deps and .pass files.
+
+mbuild/test_unit builds standalone test plan executables under build/t/unit/ and
+orders dependent test plan runs through .deps and .pass files.
 
 For unit test terminology and runtime behavior, see :doc:`../testing/unit`.
 
@@ -64,8 +64,8 @@ Each test point emits a static test_func_t pointer into a dedicated object
 section:
 
 ELF
-	Section test, bounded by weak linker-generated symbols __start_test and
-	__stop_test.
+	Section test, bounded by linker-generated symbols __start_test and
+	__stop_test (declared weak in C).
 
 Mach-O
 	Section __DATA,__test, bounded by section$start$__DATA$__test and

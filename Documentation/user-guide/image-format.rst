@@ -39,8 +39,9 @@ Reducing the color palette or disabling dithering can help.
 Color Conversion
 ================
 
-Pixels are converted to 16-bit BGR565 (5 bits red, 6 bits green, 5 bits blue).
-Alpha channels in PNG files are discarded without background compositing.
+Pixels are converted to 16-bit BGR565 (5 bits blue, 6 bits green, 5 bits red).
+Alpha channels in PNG and GIF files are discarded without background
+compositing.
 
 Because color precision is reduced from 24-bit RGB to 16-bit BGR565, smooth
 gradients may show banding on the display.

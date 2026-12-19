@@ -15,8 +15,10 @@ Daemon Server
 ipc_listen() attaches the Varlink server to the daemon event loop, so it must be
 called after event_init().
 
-The listening socket is inherited through systemd(1) socket activation; starting
-smentlcdd without a passed socket is fatal. Two user units configure this:
+The listening socket is set up via xsd_vl_server_listen_auto(), using systemd(1)
+socket activation or SYSTEMD_VARLINK_LISTEN. Calling ipc_listen() without a
+systemd(1) invocation context or a listening socket is fatal. Two user units
+configure this:
 
 systemd/smentlcd.socket
 	Listens on %t/smentlcd.sock and activates smentlcd.service on
@@ -41,10 +43,10 @@ When the daemon returns a failure, ipc_call() terminates the controller based on
 severity:
 
 IPC_FAIL_WARN
-	Logs a warning and exits with status 0.
+	Logs a warning and exits with EXIT_SUCCESS.
 
 IPC_FAIL_ERROR
-	Logs an error and exits with status 128.
+	Logs an error and exits with EXIT_FAILURE.
 
 IPC_FAIL_FATAL
 	Terminates via die().

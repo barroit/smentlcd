@@ -33,8 +33,8 @@ The process terminates if no locale can be selected.
 Character Width
 ===============
 
-uc_iswide() uses a generated table of Unicode character ranges to identify wide
-characters.
+uc_iswide() uses a generated table of BMP Unicode character ranges (up to
+U+FFFF) to identify wide characters.
 
 API Reference
 =============

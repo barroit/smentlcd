@@ -4,8 +4,7 @@
 String to Integer Conversion
 ============================
 
-include/strtox.h converts strings to integers with strict input and range
-validation.
+include/strtox.h converts strings to integers.
 
 Conversion Rules
 ================
@@ -13,7 +12,8 @@ Conversion Rules
 The input must contain a valid integer. Leading or trailing whitespace, invalid
 digits, and trailing characters are rejected.
 
-The numeric base must be between 2 and 36, or zero for automatic detection.
+The caller must pass a numeric base between 2 and 36, or zero for automatic
+detection.
 
 When the base is zero, the parser selects the base from the prefix:
 

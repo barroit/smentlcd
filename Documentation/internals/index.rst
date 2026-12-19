@@ -19,7 +19,8 @@ private storage and submits them asynchronously on a timer. Playback control
 requests pause, resume, or restart the loaded snapshot.
 
 For status queries, smentlcdctl sends a status request over IPC and smentlcdd
-replies with formatted USB identity, topology, and link fields from the active
+replies with formatted USB identity, topology, and link fields from the enabled
+device. For recovery, smentlcdctl requests re-enabling a connected but disabled
 device.
 
 Runtime Model
@@ -28,7 +29,7 @@ Runtime Model
 smentlcdctl is short-lived and terminates via die() on fatal errors. smentlcdd
 is a long-lived systemd(1) service. It routes output through the asynchronous
 write queue (see :doc:`../core-api/wqueue`) and returns IPC errors instead of
-calling die() during request handling.
+calling die() for non-fatal request failures.
 
 Platform-independent subsystems live under lib/, while backends built on
 systemd(1) (event loop, Varlink IPC, and checked libsystemd wrappers) live

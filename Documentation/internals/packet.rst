@@ -5,7 +5,7 @@ Packet Encoding
 ===============
 
 include/packet.h encodes BGR565 frames into a packed stream of LCD packets for
-smentlcdctl.
+smentlcdctl (see :doc:`../protocol/usb-lcd`).
 
 Allocation and compression failures are fatal.
 

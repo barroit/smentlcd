@@ -26,6 +26,8 @@ extern const char *stbi_failure_reason(void);
  *
  * Process-terminating paths (die*(), BUG(), BUG_ON()) always write through the
  * default synchronous writer.
+ *
+ * Context: Not thread-safe; install before concurrent logging.
  */
 void pr_set_sink(void (*write_fn)(int fd, const void *buf, size_t len),
 		 void (*flush_fn)(void));

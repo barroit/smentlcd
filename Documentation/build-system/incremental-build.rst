@@ -12,7 +12,8 @@ Header Dependencies
 
 Compilation passes ``-MMD -MP`` via CFLAGS to generate build/%.d. mbuild/compile
 transforms build/%.d into build/%.d1 and includes the .d1 files for objects in
-obj-lib, obj-lib_ctl, obj-lib_daemon, and obj-cmd.
+obj-lib, obj-lib_ctl, obj-lib_daemon, and obj-cmd. See :doc:`unit-tests` for
+unit test dependencies.
 
 Configuration Dependencies
 ==========================
@@ -38,10 +39,10 @@ build/.flags.cc
 	Contains CFLAGS. Changes rebuild object files.
 
 build/.flags.ld
-	Contains LDFLAGS. Changes relink both executables.
+	Contains LDFLAGS. Changes relink both executables and unit tests.
 
 build/.flags.ld-daemon
 	Contains DAEMON_LDFLAGS. Changes relink the daemon executable.
 
-Each file depends on .force target and uses mv_stale_c() to update the file only
-when the evaluated flags change or the file is missing.
+Each file depends on the .force target and uses the mv_stale_c Make macro to
+update the file only when the evaluated flags change or the file is missing.

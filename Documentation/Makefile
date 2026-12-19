@@ -6,12 +6,12 @@ sphinx-autobuild ?= sphinx-autobuild
 sphinx-build += --conf-dir sphinx
 sphinx-autobuild += --conf-dir sphinx
 
-.PHONY: live html man info help
+.PHONY: live html man
 
 live:
 	$(sphinx-autobuild) -q --builder html . build/html
 
-html man info help:
+html man:
 	$(sphinx-build) -q --builder $@ . build/$@
 
 .PHONY: distclean

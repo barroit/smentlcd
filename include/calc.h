@@ -59,8 +59,8 @@
  * @a: First operand.
  * @b: Second operand.
  *
- * Operands must be unsigned or nonnegative signed. The type of @a must not be
- * wider than uintmax_t.
+ * Operands must be unsigned or nonnegative signed. Overflow is checked against
+ * the type of @a, which must not be wider than uintmax_t.
  *
  * Return: Nonzero on overflow, zero otherwise.
  */
@@ -71,8 +71,8 @@
  * @a: First operand.
  * @b: Second operand.
  *
- * Operands must be unsigned or nonnegative signed. The type of @a must not be
- * wider than uintmax_t.
+ * Operands must be unsigned or nonnegative signed. Overflow is checked against
+ * the type of @a, which must not be wider than uintmax_t.
  *
  * Return: Nonzero on overflow, zero otherwise.
  */
@@ -83,8 +83,8 @@
  * @a: First operand.
  * @b: Second operand.
  *
- * Operands must be unsigned or nonnegative signed. The type of @a must not be
- * wider than uintmax_t.
+ * Operands must be unsigned or nonnegative signed. Overflow is checked against
+ * the type of @a, which must not be wider than uintmax_t.
  *
  * Return: Product of @a and @b.
  */
@@ -102,8 +102,8 @@
  * @a: First operand.
  * @b: Second operand.
  *
- * Operands must be unsigned or nonnegative signed. The type of @a must not be
- * wider than uintmax_t.
+ * Operands must be unsigned or nonnegative signed. Overflow is checked against
+ * the type of @a, which must not be wider than uintmax_t.
  *
  * Return: Sum of @a and @b.
  */

@@ -18,17 +18,17 @@ of this feature or libusb setup failure is fatal.
 Device Lifecycle
 ================
 
-Hotplug monitoring tracks a single device with vendor ID 0x256f and product ID
-0xc633, including one already connected at startup. Additional arrivals while a
-device is plugged in are ignored.
+Hotplug monitoring tracks the single SpaceMouse Enterprise LCD (see
+:doc:`../protocol/usb-lcd`), including one already connected at startup.
+Additional arrivals while a device is plugged in are ignored.
 
-Only USB interface 0 is claimed for LCD output, leaving the input interface free
+Only the LCD interface is claimed for output, leaving the input interface free
 for spacenavd.
 
 Interface claiming is deferred out of the hotplug arrival callback because
 libusb forbids most device-handle operations in callback context (see `libusb
-hotplug`_). The device becomes enabled once interface 0 is claimed; open or
-claim failures leave it disabled.
+hotplug`_). The device becomes enabled once interface 0 is claimed; open
+failures leave it unplugged, while claim failures leave it plugged and disabled.
 
 On disconnect, the device enters a closing state. Closing the device handle is
 deferred until all in-flight transfers complete.
@@ -38,8 +38,8 @@ Arrival during cleanup is fatal.
 Frame Transfers
 ===============
 
-dev_submit_frame() submits asynchronous bulk transfers to endpoint 0x01 with
-timeout CONFIG_DEV_XFER_TIMEOUT.
+dev_submit_frame() submits asynchronous bulk transfers to the LCD endpoint with
+timeout CONFIG_DEV_XFER_TIMEOUT milliseconds.
 
 Transfers draw from a fixed pool of 32 buffers. Frame data is copied into a pool
 slot before returning because the playback snapshot may be replaced while

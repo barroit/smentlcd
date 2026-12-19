@@ -5,7 +5,7 @@
 - Edit existing files in place; preserve section hierarchy, title casing, definition lists, examples, and cross-references. Modify only where code has diverged, and add subsections only for new functionality.
 - Before editing, inspect `Documentation/index.rst` and sibling files in the same directory to establish document boundaries.
 - Enforce single-source-of-truth scope:
-  - Keep references to topics owned by another document high-level; reference the owning document by path (for `automarkup`) or `:ref:` for section anchors.
+  - Keep references to topics owned by another document high-level; reference the owning document with `:doc:` or `:ref:` for section anchors.
   - Keep per-symbol API details in C doc comments; don't duplicate parameter or return-value docs in `.rst` prose.
 - Keep daemon, controller, protocol, and user docs Linux-only; cover non-Linux branches (e.g., Darwin/macOS) only in general-purpose docs (`build-system/`, `core-api/`) where the code actually handles them.
 - Match the document's abstraction level: omit internal plumbing (guard/dispatch variables, scratch/state files) unless it forms an explicit cross-stage interface.

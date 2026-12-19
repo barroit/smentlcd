@@ -9,8 +9,8 @@ including Ubuntu 26.04 Server and Ubuntu 26.04 Server (minimal).
 
 .. caution::
 
-	After installation, log out and log back in before running smentlcdctl
-	so the smentlcd group membership takes effect.
+	After installation, log out and log back in before using smentlcd so
+	the smentlcd group membership takes effect.
 
 Quick Installation
 ==================
@@ -168,8 +168,8 @@ Query the device status:
 Uninstallation
 ==============
 
-From the repository root, disable the socket, stop the service, and remove the
-binaries and systemd(1) user units:
+From the bootstrapped and configured repository tree, disable the socket, stop
+the service, and remove the binaries and systemd(1) user units:
 
 .. code-block:: shell
 

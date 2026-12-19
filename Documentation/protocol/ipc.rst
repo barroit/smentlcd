@@ -100,7 +100,7 @@ Stat
 ----
 
 sh.barroit.smentlcd.Stat takes no parameters and returns formatted strings
-describing the active USB device:
+describing the enabled USB device:
 
 vendor_id
 	Hexadecimal USB vendor ID.

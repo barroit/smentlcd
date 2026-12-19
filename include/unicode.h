@@ -92,8 +92,8 @@ void uc_force_utf8_ctype(void);
 int uc_iseoc(wchar_t c);
 
 /**
- * uc_iswide() - Test whether a Unicode character is wide.
- * @c: Character to check.
+ * uc_iswide() - Test whether a BMP Unicode character is wide.
+ * @c: Character to check (only U+0000..U+FFFF are covered).
  *
  * Return: Nonzero if wide, zero otherwise.
  */
