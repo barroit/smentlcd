@@ -13,3 +13,8 @@ live:
 
 html man info help:
 	$(sphinx-build) -q --builder $@ . build/$@
+
+.PHONY: distclean
+
+distclean:
+	rm -rf build

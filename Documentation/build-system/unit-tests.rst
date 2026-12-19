@@ -10,6 +10,8 @@ mbuild/test_unit builds standalone test plan executables under build/t/unit/,
 collects test point pointers in a dedicated linker section, and orders dependent
 test plan runs through .deps and .pass files.
 
+For unit test terminology and runtime behavior, see :doc:`../testing/unit`.
+
 Build and Link Rules
 ====================
 
