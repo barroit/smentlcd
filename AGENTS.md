@@ -24,7 +24,8 @@ Make the smallest possible change to the existing code:
 - Identify the primary purpose of the entire changes before committing.
 - Write a commit subject only. Don't include a body.
 - Follow the commit subject style used in this repository's history.
-- Don't use contractions or join separate changes with "and"/"or" in the commit subject.
+- Don't use contractions or articles in commit subjects.
+- Don't join separate changes with "and" or "or" in commit subjects.
 - Don't invent subject prefixes; reuse ones from git log or omit.
 
 # Python
