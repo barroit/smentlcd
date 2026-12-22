@@ -1,11 +1,13 @@
 # General
 
-- Target Linux and GNU C17 only.
+- Target Linux, 64-bit CPUs, and GNU C17 only.
 - Put platform-specific code under `systemd/`.
 - Don't call `die*()` functions in daemon code.
 - Don't add device-enabled checks when modifying `lib/device.c`.
 - Don't nest function calls (including inside macros). Assign the result of the inner call to a variable before passing it to another call.
 - Declare one variable per line (don't write `int a, b;`).
+- Use `uint64_t` for all flags.
+- Don't add `break;` at the end of the last branch of a `switch` statement.
 - Don't compile any program or documentation.
 - Don't stage or unstage changes in the Git index.
 
@@ -24,7 +26,8 @@ Make the smallest possible change to the existing code:
 - Identify the primary purpose of the entire changes before committing.
 - Write a commit subject only. Don't include a body.
 - Follow the commit subject style used in this repository's history.
-- Don't use contractions or join separate changes with "and"/"or" in the commit subject.
+- Don't use contractions or articles in commit subjects.
+- Don't join separate changes with "and" or "or" in commit subjects.
 - Don't invent subject prefixes; reuse ones from git log or omit.
 
 # Python

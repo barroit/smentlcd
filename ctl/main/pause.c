@@ -5,9 +5,8 @@
 
 #include <stdlib.h>
 
+#include "cli.h"
 #include "ipc.h"
-#include "parse_argv.h"
-#include "print.h"
 
 static const char *usage[] = {
 	"smentlcdctl pause",
@@ -18,17 +17,15 @@ const char *help_pause = "pause playback";
 
 int cmd_pause(int argc, const char **argv)
 {
-	struct pa_opt opts[] = {
-		PA_OPT_END(),
+	struct cli_entry opts[] = {
+		CLI_END(),
 	};
 
 	struct ipc_request req = {
 		.type = IPC_REQ_PAUSE,
 	};
 
-	argc = pa_parse_args(argc, argv, opts, usage, PA_NO_BARE);
-	if (argc)
-		die("unexpected argument '%s'", argv[0]);
+	cli_parse(argc, argv, opts, usage, CLI_NO_OPERAND);
 
 	ipc_connect();
 	ipc_call(&req, NULL);

@@ -5,14 +5,15 @@
 
 #include "strlist.h"
 
-#include <assert.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wctype.h>
 
+#include "bits.h"
 #include "compiler.h"
 #include "list.h"
+#include "print.h"
 #include "strbuf.h"
 #include "unicode.h"
 #include "xalloc.h"
@@ -21,10 +22,10 @@
 
 void sl_init(struct strlist *sl, uint64_t flags)
 {
-	if (cc_popcount(__sl_mode(flags)) == 0)
+	if (bits_count(__sl_mode(flags)) == 0)
 		flags |= SL_USE_CP;
 
-	assert(cc_popcount(__sl_mode(flags)) == 1);
+	BUG_ON(bits_count(__sl_mode(flags)) != 1);
 
 	sl->flags = flags;
 	list_head_init(&sl->head);
@@ -225,6 +226,7 @@ static void wrap_line(const char **end, const char **next, const char *__s,
 		size_t nbyte = uc_mbctype(*s);
 		size_t width = 1;
 		int ws = 0;
+		int can_brk = 0;
 		wchar_t wc;
 
 		switch (nbyte) {
@@ -234,22 +236,17 @@ static void wrap_line(const char **end, const char **next, const char *__s,
 			wc = uc_mbtowc(s);
 			width += uc_iswide(wc);
 			ws = iswspace(wc);
-
-			if (is_brk_wc(wc))
-				brk = s;
-
+			can_brk = is_brk_wc(wc);
 			break;
 		case _UC_9A:
 			ws = isspace(*s);
-
-			if (is_brk(*s))
-				brk = s;
-
-			break;
+			can_brk = is_brk(*s);
 		}
 
-		if (brk == s)
+		if (can_brk && (ws || len + width <= wrap)) {
+			brk = s;
 			brk_end = ws ? txt_end : &s[nbyte];
+		}
 
 		if (len + width > wrap) {
 			if (!brk) {
@@ -288,7 +285,7 @@ void sl_read_line(struct strlist *sl, const char *str, size_t wrap)
 	const char *tail = &str[len];
 	char *buf = xmalloc(len + 1);
 
-	assert(!(sl->flags & SL_USE_REF));
+	BUG_ON(sl->flags & SL_USE_REF);
 
 	while (str < tail) {
 		const char *end;
@@ -313,7 +310,7 @@ char **sl_to_argv(struct strlist *sl)
 	char **argv = xmalloc((sl->items + 1) * sizeof(*argv));
 	char **ptr = argv;
 
-	assert(!(sl->flags & SL_USE_SB));
+	BUG_ON(sl->flags & SL_USE_SB);
 
 	while (*ptr++ = sl_pop(sl));
 	return argv;

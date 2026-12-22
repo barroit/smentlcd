@@ -10,9 +10,9 @@ obj-lib_test_unit += build/t/unit/lib/main.o \
 		     build/t/unit/lib/test.o
 
 obj-test_unit += build/t/unit/atexit.o \
+		 build/t/unit/cli.o \
 		 build/t/unit/list.o \
 		 build/t/unit/packet.o \
-		 build/t/unit/parse_argv.o \
 		 build/t/unit/rio.o \
 		 build/t/unit/strbuf.o \
 		 build/t/unit/strbuf_alloc.o \
@@ -28,9 +28,9 @@ obj-test_unit += build/t/unit/atexit.o \
 
 build/t/unit/atexit.run: build/t/unit/list.run
 
-build/t/unit/parse_argv.run: build/t/unit/strlist.run \
-			     build/t/unit/strtox.run \
-			     build/t/unit/strutil.run
+build/t/unit/cli.run: build/t/unit/strlist.run \
+		      build/t/unit/strtox.run \
+		      build/t/unit/strutil.run
 
 build/t/unit/strbuf.run: build/t/unit/strbuf_prealloc.run
 

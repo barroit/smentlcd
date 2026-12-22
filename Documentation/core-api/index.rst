@@ -55,5 +55,5 @@ Exit handlers, calculations, argument parsing, and memory allocation.
 
    atexit
    calc
-   parse_argv
+   cli
    xalloc
