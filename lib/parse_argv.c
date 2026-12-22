@@ -212,14 +212,15 @@ static void __assign_number(struct pa_opt *opt, const char *str, uint64_t flags)
 
 	if (opt->flags & PA_OPT_SIGNED) {
 		if (opt->flags & PA_OPT_LLONG)
-			err = strxtoll(str, 0, (long long *)opt->val);
+			err = strtox_ll(str, 0, (long long *)opt->val);
 		else
-			err = strxtos(str, 0, (int *)opt->val);
+			err = strtox_s(str, 0, (int *)opt->val);
 	} else {
 		if (opt->flags & PA_OPT_LLONG)
-			err = strxtoull(str, 0, (unsigned long long *)opt->val);
+			err = strtox_ull(str, 0,
+					 (unsigned long long *)opt->val);
 		else
-			err = strxtou(str, 0, (unsigned int *)opt->val);
+			err = strtox_u(str, 0, (unsigned int *)opt->val);
 	}
 
 	if (err)

@@ -3,7 +3,7 @@
 ## Test Points
 
 - Use one `TEST_DEFINE_POINT` per distinct behavior (e.g., chopping zero bytes, part of a buffer, or the full buffer).
-- Group inputs or loop iterations that test the same behavior in one case (e.g., looping over a byte range for `uc_ismb1()` or checking several malformed strings for `strxtoull()`).
+- Group inputs or loop iterations that test the same behavior in one case (e.g., looping over a byte range for `uc_ismb1()` or checking several malformed strings for `strtox_ull()`).
 - Don't add a `TEST_DEFINE_POINT` just for setup or cleanup; put it inside the case or in `test_init()` and `test_exit()`.
 - Keep each `TEST_DEFINE_POINT` self-contained; don't depend on state from other cases.
 - Test realistic edge cases and documented error paths; don't test API contract violations or undefined behavior (e.g., passing `NULL` to non-null parameters or `len > sb->len` to `sb_chop()`).

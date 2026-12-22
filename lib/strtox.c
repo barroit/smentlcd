@@ -151,72 +151,72 @@ static int parse_integer(const char *str, int base, unsigned long long *res,
 	err;							\
 })
 
-int strxtoull(const char *str, int base, unsigned long long *res)
+int strtox_ull(const char *str, int base, unsigned long long *res)
 {
 	return __strtox_unsigned(str, base, res);
 }
 
-int strxtoll(const char *str, int base, long long *res)
+int strtox_ll(const char *str, int base, long long *res)
 {
 	return __strtox_signed(str, base, res);
 }
 
-int strxtoul(const char *str, int base, unsigned long *res)
+int strtox_ul(const char *str, int base, unsigned long *res)
 {
 	return __strtox_unsigned(str, base, res);
 }
 
-int strxtou(const char *str, int base, unsigned int *res)
+int strtox_u(const char *str, int base, unsigned int *res)
 {
 	return __strtox_unsigned(str, base, res);
 }
 
-int strxtol(const char *str, int base, long *res)
+int strtox_l(const char *str, int base, long *res)
 {
 	return __strtox_signed(str, base, res);
 }
 
-int strxtos(const char *str, int base, int *res)
+int strtox_s(const char *str, int base, int *res)
 {
 	return __strtox_signed(str, base, res);
 }
 
-int strxtou64(const char *str, int base, uint64_t *res)
+int strtox_u64(const char *str, int base, uint64_t *res)
 {
 	return __strtox_unsigned(str, base, res);
 }
 
-int strxtou32(const char *str, int base, uint32_t *res)
+int strtox_u32(const char *str, int base, uint32_t *res)
 {
 	return __strtox_unsigned(str, base, res);
 }
 
-int strxtou16(const char *str, int base, uint16_t *res)
+int strtox_u16(const char *str, int base, uint16_t *res)
 {
 	return __strtox_unsigned(str, base, res);
 }
 
-int strxtou8(const char *str, int base, uint8_t *res)
+int strtox_u8(const char *str, int base, uint8_t *res)
 {
 	return __strtox_unsigned(str, base, res);
 }
 
-int strxtos64(const char *str, int base, int64_t *res)
+int strtox_s64(const char *str, int base, int64_t *res)
 {
 	return __strtox_signed(str, base, res);
 }
 
-int strxtos32(const char *str, int base, int32_t *res)
+int strtox_s32(const char *str, int base, int32_t *res)
 {
 	return __strtox_signed(str, base, res);
 }
 
-int strxtos16(const char *str, int base, int16_t *res)
+int strtox_s16(const char *str, int base, int16_t *res)
 {
 	return __strtox_signed(str, base, res);
 }
 
-int strxtos8(const char *str, int base, int8_t *res)
+int strtox_s8(const char *str, int base, int8_t *res)
 {
 	return __strtox_signed(str, base, res);
 }
