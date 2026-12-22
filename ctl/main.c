@@ -15,7 +15,7 @@ static const char *usage[] = {
 
 int cmd_main(int argc, const char **argv)
 {
-	int (*cmd)(int argc, const char **argv);
+	typeof(cmd_main) *cmd;
 	struct cli_entry opts[] = {
 		CLI_CMD_TABLE(&cmd),
 		CLI_END(),

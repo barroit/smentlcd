@@ -13,6 +13,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+int main(int argc, const char **argv);
+
 static const char *usage[] = { "prog [<options>] [<args>]", NULL };
 static const char *colors[] = { "auto", "always", "never", NULL };
 
@@ -328,7 +330,7 @@ static int cmd_stat(int argc, const char **argv)
 TEST_DEFINE_POINT(cli_command)
 {
 	const char *argv[] = { "prog", "-v", "play", "-v", "file", NULL };
-	int (*cmd)(int argc, const char **argv) = NULL;
+	typeof(main) *cmd = NULL;
 	int verbose = 0;
 	struct cli_entry ents[] = {
 		CLI_COUNT("verbose", 'v', "increase verbosity", &verbose),
@@ -351,7 +353,7 @@ TEST_DEFINE_POINT(cli_command)
 TEST_DEFINE_POINT(cli_weak_cmd)
 {
 	const char *argv[] = { "prog", "--png", "file", NULL };
-	int (*cmd)(int argc, const char **argv) = cmd_play;
+	typeof(main) *cmd = cmd_play;
 	struct cli_entry ents[] = {
 		CLI_CMD("stat", "show status", &cmd, cmd_stat),
 		CLI_CMD("play", "play image", &cmd, cmd_play),
@@ -371,7 +373,7 @@ TEST_DEFINE_POINT(cli_weak_cmd)
 TEST_DEFINE_POINT(cli_weak_cmd_operand)
 {
 	const char *argv[] = { "prog", "file", "-v", "stat", NULL };
-	int (*cmd)(int argc, const char **argv) = cmd_play;
+	typeof(main) *cmd = cmd_play;
 	int verbose = 0;
 	struct cli_entry ents[] = {
 		CLI_COUNT("verbose", 'v', "increase verbosity", &verbose),
@@ -395,7 +397,7 @@ TEST_DEFINE_POINT(cli_weak_cmd_operand)
 TEST_DEFINE_POINT(cli_weak_cmd_flag_split)
 {
 	const char *argv[] = { "prog", "-vx", "file", NULL };
-	int (*cmd)(int argc, const char **argv) = cmd_play;
+	typeof(main) *cmd = cmd_play;
 	int verbose = 0;
 	struct cli_entry ents[] = {
 		CLI_COUNT("verbose", 'v', "increase verbosity", &verbose),
@@ -418,7 +420,7 @@ TEST_DEFINE_POINT(cli_weak_cmd_flag_split)
 TEST_DEFINE_POINT(cli_weak_cmd_dashdash)
 {
 	const char *argv[] = { "prog", "--", "-x", NULL };
-	int (*cmd)(int argc, const char **argv) = cmd_play;
+	typeof(main) *cmd = cmd_play;
 	struct cli_entry ents[] = {
 		CLI_CMD("stat", "show status", &cmd, cmd_stat),
 		CLI_CMD("play", "play image", &cmd, cmd_play),
@@ -545,7 +547,7 @@ TEST_DEFINE_POINT(cli_invalid_empty_option)
 TEST_DEFINE_POINT(cli_unknown_command)
 {
 	const char *argv[] = { "prog", "stop", NULL };
-	int (*cmd)(int argc, const char **argv) = NULL;
+	typeof(main) *cmd = NULL;
 	struct cli_entry ents[] = {
 		CLI_CMD("play", "play image", &cmd, cmd_play),
 		CLI_END(),
@@ -764,7 +766,7 @@ TEST_DEFINE_POINT(cli_weak_cmd_paths)
 	const char *empty[] = { "prog", NULL };
 	const char *first_flag[] = { "prog", "-xv", "file", NULL };
 	const char *abbrev[] = { "prog", "--ver", NULL };
-	int (*cmd)(int argc, const char **argv);
+	typeof(main) *cmd = NULL;
 	int verbose = 0;
 	struct cli_entry ents[] = {
 		CLI_COUNT("verbose", 'v', "increase verbosity", &verbose),
@@ -808,7 +810,7 @@ TEST_DEFINE_POINT(cli_missing_command)
 	const char *empty[] = { "prog", NULL };
 	const char *with_opt[] = { "prog", "-v", NULL };
 	const char *dashdash[] = { "prog", "--", NULL };
-	int (*cmd)(int argc, const char **argv) = NULL;
+	typeof(main) *cmd = NULL;
 	int verbose = 0;
 	struct cli_entry ents[] = {
 		CLI_COUNT("verbose", 'v', "increase verbosity", &verbose),
