@@ -61,14 +61,6 @@
 #define cc_offsetof(type, memb) __builtin_offsetof(type, memb)
 
 /**
- * macro cc_popcount - Count the set bits in an integer.
- * @x: Integer to inspect.
- *
- * Return: The number of set bits.
- */
-#define cc_popcount(x) __builtin_popcount(x)
-
-/**
  * macro cc_trap - Terminate execution using a compiler-generated trap.
  */
 #define cc_trap() __builtin_trap()
@@ -139,6 +131,15 @@
 #define type_is_signed(x) ((typeof(x))-1 < 0)
 
 /**
+ * macro size_is_same - Test whether two types or expressions have equal size.
+ * @a: First type or expression.
+ * @b: Second type or expression.
+ *
+ * Return: Nonzero if the sizes are equal, zero otherwise.
+ */
+#define size_is_same(a, b) (sizeof(a) == sizeof(b))
+
+/**
  * macro assert_same_type - Require two expressions to have compatible types.
  * @a: First expression.
  * @b: Second expression.
@@ -151,6 +152,17 @@
  * @b: Second expression.
  */
 #define assert_diff_type(a, b) cc_bug_on_zero(type_is_same(a, b))
+
+/**
+ * macro assert_same_size - Require two types or expressions to have equal size.
+ * @a: First type or expression.
+ * @b: Second type or expression.
+ *
+ * Both sizes must be compile-time constants.
+ *
+ * Return: Zero if the sizes are equal.
+ */
+#define assert_same_size(a, b) cc_bug_on_zero(!size_is_same(a, b))
 
 /**
  * macro assert_array - Require an expression to be an array.

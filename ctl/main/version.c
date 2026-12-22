@@ -6,8 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "parse_argv.h"
-#include "print.h"
+#include "cli.h"
 
 static const char *usage[] = {
 	"smentlcdctl version",
@@ -19,13 +18,11 @@ const char *help_version = "show version information";
 
 int cmd_version(int argc, const char **argv)
 {
-	struct pa_opt opts[] = {
-		PA_OPT_END(),
+	struct cli_entry opts[] = {
+		CLI_END(),
 	};
 
-	argc = pa_parse_args(argc, argv, opts, usage, PA_NO_BARE);
-	if (argc)
-		die("unexpected argument '%s'", argv[0]);
+	cli_parse(argc, argv, opts, usage, CLI_NO_OPERAND);
 
 	puts(BUILD_REPO_NAME " " BUILD_REPO_VERSION);
 

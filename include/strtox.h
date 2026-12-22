@@ -8,6 +8,7 @@
 #define STRTOX_H
 
 #include <stdint.h>
+#include <sys/types.h>
 
 /**
  * strtox_ull() - Convert a string to unsigned long long.
@@ -68,6 +69,26 @@ int strtox_l(const char *str, int base, long *res);
  * Return: Zero on success, or -1 on failure.
  */
 int strtox_s(const char *str, int base, int *res);
+
+/**
+ * strtox_size() - Convert a string to size_t.
+ * @str: NUL-terminated string to convert.
+ * @base: Numeric base, or zero for automatic detection.
+ * @res: Pointer to the converted result.
+ *
+ * Return: Zero on success, or -1 on failure.
+ */
+int strtox_size(const char *str, int base, size_t *res);
+
+/**
+ * strtox_ssize() - Convert a string to ssize_t.
+ * @str: NUL-terminated string to convert.
+ * @base: Numeric base, or zero for automatic detection.
+ * @res: Pointer to the converted result.
+ *
+ * Return: Zero on success, or -1 on failure.
+ */
+int strtox_ssize(const char *str, int base, ssize_t *res);
 
 /**
  * strtox_u64() - Convert a string to uint64_t.

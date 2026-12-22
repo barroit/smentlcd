@@ -5,14 +5,15 @@
 
 #include "strlist.h"
 
-#include <assert.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wctype.h>
 
+#include "bits.h"
 #include "compiler.h"
 #include "list.h"
+#include "print.h"
 #include "strbuf.h"
 #include "unicode.h"
 #include "xalloc.h"
@@ -21,10 +22,10 @@
 
 void sl_init(struct strlist *sl, uint64_t flags)
 {
-	if (cc_popcount(__sl_mode(flags)) == 0)
+	if (bits_count(__sl_mode(flags)) == 0)
 		flags |= SL_USE_CP;
 
-	assert(cc_popcount(__sl_mode(flags)) == 1);
+	BUG_ON(bits_count(__sl_mode(flags)) != 1);
 
 	sl->flags = flags;
 	list_head_init(&sl->head);
@@ -284,7 +285,7 @@ void sl_read_line(struct strlist *sl, const char *str, size_t wrap)
 	const char *tail = &str[len];
 	char *buf = xmalloc(len + 1);
 
-	assert(!(sl->flags & SL_USE_REF));
+	BUG_ON(sl->flags & SL_USE_REF);
 
 	while (str < tail) {
 		const char *end;
@@ -309,7 +310,7 @@ char **sl_to_argv(struct strlist *sl)
 	char **argv = xmalloc((sl->items + 1) * sizeof(*argv));
 	char **ptr = argv;
 
-	assert(!(sl->flags & SL_USE_SB));
+	BUG_ON(sl->flags & SL_USE_SB);
 
 	while (*ptr++ = sl_pop(sl));
 	return argv;

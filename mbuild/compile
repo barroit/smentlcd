@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 obj-lib += build/lib/atexit.o \
+	   build/lib/cli.o \
 	   build/lib/list.o \
-	   build/lib/parse_argv.o \
 	   build/lib/print.o \
 	   build/lib/rio.o \
 	   build/lib/sanitizer.o \

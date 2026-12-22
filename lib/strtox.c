@@ -181,6 +181,16 @@ int strtox_s(const char *str, int base, int *res)
 	return __strtox_signed(str, base, res);
 }
 
+int strtox_size(const char *str, int base, size_t *res)
+{
+	return __strtox_unsigned(str, base, res);
+}
+
+int strtox_ssize(const char *str, int base, ssize_t *res)
+{
+	return __strtox_signed(str, base, res);
+}
+
 int strtox_u64(const char *str, int base, uint64_t *res)
 {
 	return __strtox_unsigned(str, base, res);
