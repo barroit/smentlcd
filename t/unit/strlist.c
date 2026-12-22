@@ -286,6 +286,32 @@ TEST_DEFINE_POINT(sl_read_line_wrap_eoc)
 	return 0;
 }
 
+TEST_DEFINE_POINT(sl_read_line_wrap_eoc_overflow)
+{
+	struct strlist sl attr_cleanup(sl_destroy);
+	char *first attr_cleanup(test_free) = NULL;
+	char *second attr_cleanup(test_free) = NULL;
+	char *extra attr_cleanup(test_free) = NULL;
+
+	tap->description = "sl_read_line wraps when a period exceeds the width";
+
+	sl_init(&sl, SL_USE_CP);
+	sl_read_line(&sl, "one two.", 7);
+
+	ASSERT_EQ(sl.items, 2);
+
+	first = sl_pop(&sl);
+	ASSERT_STREQ(first, "one");
+
+	second = sl_pop(&sl);
+	ASSERT_STREQ(second, "two.");
+
+	extra = sl_pop(&sl);
+	ASSERT_NULL(extra);
+	ASSERT_EQ(sl.items, 0);
+	return 0;
+}
+
 TEST_DEFINE_POINT(sl_read_line_wrap_utf8)
 {
 	const char text[] = {

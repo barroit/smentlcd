@@ -225,6 +225,7 @@ static void wrap_line(const char **end, const char **next, const char *__s,
 		size_t nbyte = uc_mbctype(*s);
 		size_t width = 1;
 		int ws = 0;
+		int can_brk = 0;
 		wchar_t wc;
 
 		switch (nbyte) {
@@ -234,22 +235,17 @@ static void wrap_line(const char **end, const char **next, const char *__s,
 			wc = uc_mbtowc(s);
 			width += uc_iswide(wc);
 			ws = iswspace(wc);
-
-			if (is_brk_wc(wc))
-				brk = s;
-
+			can_brk = is_brk_wc(wc);
 			break;
 		case _UC_9A:
 			ws = isspace(*s);
-
-			if (is_brk(*s))
-				brk = s;
-
-			break;
+			can_brk = is_brk(*s);
 		}
 
-		if (brk == s)
+		if (can_brk && (ws || len + width <= wrap)) {
+			brk = s;
 			brk_end = ws ? txt_end : &s[nbyte];
+		}
 
 		if (len + width > wrap) {
 			if (!brk) {
