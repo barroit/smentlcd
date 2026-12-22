@@ -5,10 +5,10 @@
 
 #include <stdlib.h>
 
+#include "cli.h"
 #include "image.h"
 #include "ipc.h"
 #include "packet.h"
-#include "parse_argv.h"
 #include "playback.h"
 #include "print.h"
 
@@ -27,14 +27,14 @@ int cmd_play(int argc, const char **argv)
 	struct packet packet;
 	struct playback_frames frames;
 
-	struct pa_opt opts[] = {
-		PA_OPT_CMDMODE("png", 0, &image.type, IMAGE_PNG,
-			       "treat image as PNG"),
-		PA_OPT_CMDMODE("jpeg", 0, &image.type, IMAGE_JPEG,
-			       "treat image as JPEG"),
-		PA_OPT_CMDMODE("gif", 0, &image.type, IMAGE_GIF,
-			       "treat image as GIF"),
-		PA_OPT_END(),
+	struct cli_entry opts[] = {
+		CLI_MODE("png", 0, "treat image as PNG",
+			 &image.type, IMAGE_PNG),
+		CLI_MODE("jpeg", 0, "treat image as JPEG",
+			 &image.type, IMAGE_JPEG),
+		CLI_MODE("gif", 0, "treat image as GIF",
+			 &image.type, IMAGE_GIF),
+		CLI_END(),
 	};
 
 	struct ipc_request req = {
@@ -42,7 +42,7 @@ int cmd_play(int argc, const char **argv)
 		.frames = &frames,
 	};
 
-	argc = pa_parse_args(argc, argv, opts, usage, 0);
+	argc = cli_parse(argc, argv, opts, usage, 0);
 	if (argc == 0)
 		die("missing image filename");
 	else if (argc > 1)

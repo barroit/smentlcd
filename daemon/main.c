@@ -3,8 +3,8 @@
  * Copyright 2026 Jiamu Sun <39@barroit.sh>
  */
 
+#include "cli.h"
 #include "compiler.h"
-#include "parse_argv.h"
 
 static const char *usage[] = {
 	"smentlcd <command> [<args>]",
@@ -13,13 +13,14 @@ static const char *usage[] = {
 
 int cmd_main(int argc, const char **argv)
 {
-	pa_command_fn cmd;
-	struct pa_opt opts[] = {
-		CMD_TABLE(&cmd),
-		PA_OPT_END(),
+	typeof(cmd_main) *cmd;
+	struct cli_entry opts[] = {
+		CLI_CMD_TABLE(&cmd),
+		CLI_GROUP(""),
+		CLI_END(),
 	};
 
-	argc = pa_parse_args(argc, argv, opts, usage, 0);
+	argc = cli_parse(argc, argv, opts, usage, 0);
 	cmd(argc, argv);
 
 	cc_trap();

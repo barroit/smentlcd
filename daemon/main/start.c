@@ -5,12 +5,18 @@
 
 #include <stdlib.h>
 
+#include "cli.h"
 #include "device.h"
 #include "event.h"
 #include "ipc.h"
 #include "playback.h"
 #include "print.h"
 #include "wqueue.h"
+
+static const char *usage[] = {
+	"smentlcdd start",
+	NULL,
+};
 
 const char *help_start = "start the daemon process";
 
@@ -104,6 +110,11 @@ err_no_playback:
 int cmd_start(int argc, const char **argv)
 {
 	int err;
+	struct cli_entry opts[] = {
+		CLI_END(),
+	};
+
+	cli_parse(argc, argv, opts, usage, CLI_NO_OPERAND);
 
 	event_init();
 
