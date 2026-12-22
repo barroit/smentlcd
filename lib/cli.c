@@ -289,8 +289,10 @@ static void show_usage_opt(FILE *stream, size_t cols,
 			if (ent != ents)
 				putc('\n', stream);
 
-			fputs(ent->name, stream);
-			putc('\n', stream);
+			if (*ent->name) {
+				fputs(ent->name, stream);
+				putc('\n', stream);
+			}
 			continue;
 		}
 

@@ -18,6 +18,7 @@ int cmd_main(int argc, const char **argv)
 	typeof(cmd_main) *cmd;
 	struct cli_entry opts[] = {
 		CLI_CMD_TABLE(&cmd),
+		CLI_GROUP(""),
 		CLI_END(),
 	};
 
