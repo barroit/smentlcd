@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+define mv-stale-f
+	test -f $(2) && cmp -s $(1) $(2) && test -z "$(3)" || { \
+		mv $(1) $(2) && \
+		touch $(2) && \
+		$(if $(4),printf '%s >$(2)\n' '$(subst ','"'"',$(4))',:); \
+	}
+endef
+
+define mv-stale-c
+	trap 'rm -f .tmp-$$$$' EXIT; \
+	($(1)) >.tmp-$$$$; \
+	$(call mv-stale-f,.tmp-$$$$,$(2),$(3),$(1))
+endef
+
+need-stage = $(and $(if $(findstring p,$(firstword $(MAKEFLAGS))),,y), \
+		   $(filter $(1),$(or $(MAKECMDGOALS),$(.DEFAULT_GOAL))))
