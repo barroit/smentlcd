@@ -7,6 +7,7 @@ After = smentlcd.socket
 
 [Service]
 Type = exec
+ExecStartPre = %h/.local/bin/smentlcdd version
 ExecStart = %h/.local/bin/smentlcdd start
 Restart = on-failure
 RestartSec = 500ms
