@@ -172,8 +172,8 @@ The root Kconfig reads kconfig/compile and kconfig/runtime.
 Building
 ========
 
-Compilation, linking, test, development, and program installation targets
-activate this stage.
+Compilation, linking, test, and program installation targets activate this
+stage.
 
 The build system reads the probed compiler and linker features,
 include/config/auto.conf, and the generated command trees in
@@ -220,24 +220,6 @@ build/smentlcdctl
 build/smentlcd
 	Builds the daemon and controller root entries and creates their symbolic
 	links. This is the default target.
-
-Development Targets
--------------------
-
-These targets support the development workflow:
-
-dev_setup_unit
-	Links systemd/smentlcd.\* into the user unit directory and starts
-	smentlcd.service.
-
-dev_teardown_unit
-	Stops and disables smentlcd.service and smentlcd.socket.
-
-dev_monitor
-	Follows the daemon logs.
-
-dev_link_program
-	Builds both executables and links them into $HOME/.local/bin.
 
 Installation Targets
 --------------------

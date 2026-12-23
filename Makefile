@@ -15,11 +15,10 @@ include mbuild/helper
 
 users-bootstrap := alldefconfig menuconfig \
 		   include/generated/build.h include/generated/features.h \
-		   uninstall dev_setup_unit dev_teardown_unit dev_monitor
+		   uninstall
 
 users-configure := build/.flags.% build/%.o build/%/entry build/t/unit/% \
-		   build/$(name)% $(.DEFAULT_GOAL) \
-		   install install-program dev_link_program
+		   build/$(name)% $(.DEFAULT_GOAL) install install-program
 
 build/$(name):
 
@@ -58,7 +57,6 @@ include mbuild/command
 include mbuild/executable
 
 include mbuild/install
-include mbuild/develop
 
 ifneq ($(CONFIG_TESTS),)
   include mbuild/test_unit
