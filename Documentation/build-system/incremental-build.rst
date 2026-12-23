@@ -44,5 +44,5 @@ build/.flags.ld
 build/.flags.ld-daemon
 	Contains DAEMON_LDFLAGS. Changes relink the daemon executable.
 
-Each file depends on the .force target and uses the mv_stale_c Make macro to
+Each file depends on the .force target and uses the mv-stale-c Make macro to
 update the file only when the evaluated flags change or the file is missing.

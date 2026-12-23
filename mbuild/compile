@@ -90,9 +90,9 @@ include/generated/worktree.h: build/.worktree-head build/.worktree-dirty
 
 build/.worktree-head: .force
 	@mkdir -p $(@D)
-	@$(call mv_stale_c,git rev-parse HEAD,$@)
+	@$(call mv-stale-c,git rev-parse HEAD,$@)
 
 build/.worktree-dirty: .force
 	@mkdir -p $(@D)
-	@$(call mv_stale_c,git diff HEAD --quiet || \
+	@$(call mv-stale-c,git diff HEAD --quiet || \
 			   git diff HEAD | git hash-object --stdin,$@)
