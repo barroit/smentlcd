@@ -26,9 +26,8 @@ wq_init() allocates the ring, creates the notification pipe, and starts the
 worker thread. wq_exit() stops the worker after draining all queued writes and
 releases the pipe and ring.
 
-The queue is single-producer and one-shot per process. wq_write() must be
-called from a single thread, and wq_init() shouldn't be called again after
-wq_exit().
+wq_write() must be called from a single thread, and wq_init() shouldn't be
+called again after wq_exit().
 
 API Reference
 =============

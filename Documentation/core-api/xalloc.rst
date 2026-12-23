@@ -4,8 +4,8 @@
 Memory Allocation
 =================
 
-include/xalloc.h provides memory allocation wrappers that terminate the process
-on failure.
+include/xalloc.h provides memory allocation and mapping wrappers that terminate
+the process on failure.
 
 The wrappers record the source file, line number, and function name for
 diagnostics.
@@ -13,9 +13,7 @@ diagnostics.
 Failure Handling
 ================
 
-Allocation and mapping failures terminate the process.
-
-xcalloc() and xreallocarray() also check for allocation size overflow.
+xcalloc() and xreallocarray() check for allocation size overflow.
 
 When CONFIG_WARN_LARGE_ALLOC is enabled, xmalloc(), xcalloc(), xrealloc(), and
 xreallocarray() report allocations greater than or equal to

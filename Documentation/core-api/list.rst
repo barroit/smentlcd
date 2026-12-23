@@ -10,9 +10,6 @@ list_head nodes.
 The list head links to the first and last entries. In an empty list, both links
 point to the head itself.
 
-Entries are linked through a struct list_head member of their containing
-structure.
-
 Mutation Validation
 ===================
 

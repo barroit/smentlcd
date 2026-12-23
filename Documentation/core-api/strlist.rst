@@ -20,16 +20,13 @@ SL_USE_REF
 SL_USE_SB
 	Stores strings in reusable struct strbuf buffers.
 
-sl_init() defaults to SL_USE_CP if no storage mode is specified. Only one
-storage mode can be used at a time.
+sl_init() defaults to SL_USE_CP if no storage mode is specified.
 
 Behavior flags such as SL_RET_LEN and SL_POP_DUP may be combined with the
 selected storage mode.
 
 Ownership and Lifetime
 ======================
-
-sl_pop() removes the first string from the list.
 
 With SL_USE_CP, the caller owns the returned string and must free it.
 

@@ -10,8 +10,7 @@ The parser consumes known options and flags, and may select a command. Remaining
 arguments are written back to argv and terminated with NULL.
 
 The caller owns all target storage. Flag, count, number, string, choice, and
-mode targets must be initialized before calling cli_parse(). The parser updates
-target objects but doesn't automatically initialize them.
+mode targets must be initialized before calling cli_parse().
 
 Argument Syntax
 ===============
@@ -54,31 +53,30 @@ Known options and flags are applied immediately. Operands are retained,
 rejected, or used for command lookup, depending on the parser flags and whether
 command entries exist.
 
-cli_parse() reuses argv for output. Output arguments start at argv[0].
+Output arguments start at argv[0].
 
 Command Selection
 =================
 
 When command entries exist, the parser matches the first operand against command
-names.
+names. Command entries can't be combined with CLI_NO_OPERAND or
+CLI_STOP_OPERAND.
 
 The selected command remains in the output argv so the next parsing pass can use
 it as argv[0].
 
 Without CLI_WEAK_CMD, an unknown command terminates the process with an error,
 and a missing command prints usage and exits. Command entries without
-CLI_WEAK_CMD can't be combined with CLI_NO_OPERAND, CLI_STOP_OPERAND, or
-CLI_KEEP_UNKNOWN.
+CLI_WEAK_CMD can't be combined with CLI_KEEP_UNKNOWN.
 
 With CLI_WEAK_CMD, the command target must be initialized to the default command
 function pointer before parsing. If no command is selected, the parser inserts
 the default command's name at argv[0].
 
-CLI_WEAK_CMD disables option abbreviation and stops immediately on the first
-unknown option, unknown flag, or unknown operand, leaving the remaining tail
-untouched for the default command. For an unknown flag inside a cluster,
-preceding flags are applied and the remaining tail is emitted after the default
-command name.
+CLI_WEAK_CMD stops immediately on the first unknown option, unknown flag, or
+unknown operand, leaving the remaining tail untouched for the default command.
+For an unknown flag inside a cluster, preceding flags are applied and the
+remaining tail is emitted after the default command name.
 
 For example, with "add" as a valid command and status as the default::
 
@@ -93,8 +91,6 @@ For example, with "add" as a valid command and status as the default::
 	prog -vx file
 		=> -v applied, stopped at -x
 		=> argv: status -x file
-
-CLI_WEAK_CMD can't be combined with CLI_NO_OPERAND or CLI_STOP_OPERAND.
 
 Entry Matching
 ==============
@@ -112,8 +108,6 @@ value.
 
 Option Negation
 ===============
-
-Options don't accept ``--no-name`` unless CLI_OPT_NEGATABLE is set.
 
 Options are declared positively, without declared "no-" inversion or
 ``--no-no-name`` syntax. With CLI_OPT_NEGATABLE, ``--no-name`` applies the reset
@@ -137,8 +131,7 @@ Flags accept values in either form::
 	-nvalue
 	-n value
 
-For flag clusters, a value-taking flag consumes the remaining characters. For
-example, ``-ofile`` assigns "file" to ``-o``.
+For example, ``-ofile`` assigns "file" to ``-o``.
 
 For required values, the parser greedily consumes the next argument if no value
 is attached, even if it looks like another option or flag.
@@ -160,11 +153,10 @@ Unknown Arguments
 =================
 
 With CLI_KEEP_UNKNOWN, unknown options and flags are written to the output argv
-and parsing continues. Option abbreviation is disabled.
+and parsing continues.
 
-CLI_KEEP_UNKNOWN can't be combined with CLI_NO_OPERAND, CLI_STOP_OPERAND, or
-command entries without CLI_WEAK_CMD. When combined with CLI_WEAK_CMD,
-CLI_WEAK_CMD takes precedence and stops immediately.
+CLI_KEEP_UNKNOWN can't be combined with CLI_NO_OPERAND or CLI_STOP_OPERAND. When
+combined with CLI_WEAK_CMD, CLI_WEAK_CMD takes precedence and stops immediately.
 
 For an unknown flag inside a cluster, previously recognized flags are applied,
 and the remaining cluster is emitted as a new flag argument. If the first flag

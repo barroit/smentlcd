@@ -30,8 +30,8 @@ variables:
 
 cmd-obj-%
 	Stores the parent command object, leaf command objects, and objects in
-	subtrees. It's a prerequisite of build/%/entry. For example, for the
-	network subtree from the following command tree:
+	subtrees. For example, for the network subtree from the following
+	command tree:
 
 	.. code-block:: text
 

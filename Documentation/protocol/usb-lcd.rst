@@ -89,9 +89,6 @@ Payload Compression
 The payload is a raw DEFLATE stream (RFC 1951) compressing the 192000-byte
 BGR565 frame buffer.
 
-The compressed size can't exceed 65535 bytes because the header stores the
-length in a 16-bit field.
-
 .. TODO: Test the actual payload size threshold. Large compressed payloads
    (such as below maximum compression) can wedge the LCD into an unrecoverable
    state where libusb reports transfer timeouts indefinitely.
