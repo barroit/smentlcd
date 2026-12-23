@@ -4,15 +4,19 @@
 Build Stages
 ============
 
-This build system divides the entire build flow into three stages.
+This build system divides the entire build flow into three stages: bootstrap,
+configuration, and building.
+
+Bootstrap creates build/.bootstrap, and configuration creates build/.configure.
+These stamp files mark stage completion and gate later stages: configuration
+requires build/.bootstrap, and building requires build/.configure.
 
 Bootstrap
 =========
 
 ``make bootstrap`` records compiler and linker metadata, repository constants,
 host information, and the current UTF-8 locale, if any, under build/probe/.
-mbuild/bootstrap defines the probe rules. When the probes are complete, the
-target creates build/.bootstrap, which configuration and building require.
+mbuild/bootstrap defines the probe rules.
 
 Toolchain Selection
 -------------------
@@ -136,8 +140,6 @@ Configuration Targets
 
 mbuild/kconfig defines the "alldefconfig" and "menuconfig" targets.
 
-Both configuration targets require build/.bootstrap.
-
 alldefconfig
 	Writes the release defaults to build/.config and produces the generated
 	configuration artifacts.
@@ -171,18 +173,17 @@ Building
 ========
 
 Compilation, linking, test, development, and program installation targets
-activate this stage. The building stage requires a generated configuration.
+activate this stage.
 
 The build system reads the probed compiler and linker features,
 include/config/auto.conf, and the generated command trees in
-build/daemon/.cmdtree and build/ctl/.cmdtree. These inputs determine the
-compilation and linking flags and object selection. See
-:doc:`command-generation` and :doc:`build-graph`.
+build/daemon/.cmdtree and build/ctl/.cmdtree. These inputs determine object
+selection and the flags set by mbuild/flags. See :doc:`command-generation` and
+:doc:`build-graph`.
 
-mbuild/flags sets the compiler and linker flags. If CONFIG_EMBED_CONFIG is
-enabled, the linker embeds build/.config in ELF or Mach-O executables. With
-CONFIG_TESTS enabled, the build includes mbuild/test_unit. See
-:doc:`unit-tests`.
+If CONFIG_EMBED_CONFIG is enabled, the linker embeds build/.config in ELF or
+Mach-O executables. With CONFIG_TESTS enabled, the build includes
+mbuild/test_unit. See :doc:`unit-tests`.
 
 Generated Headers
 -----------------

@@ -87,7 +87,7 @@ build/probe/tools:
 	mv .tmp-$$$$ $@
 
 build/probe/%/features: build/probe/%/program
-	@$(call mv_stale_c,./scripts/probe-$*-features.sh \
+	@$(call mv-stale-c,./scripts/probe-$*-features.sh \
 			   $(foreach f,$^,$(file <$(f))),$@,$?)
 
 build/probe/utf8/locale:

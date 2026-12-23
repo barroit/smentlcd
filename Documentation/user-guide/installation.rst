@@ -168,8 +168,8 @@ Query the device status:
 Uninstallation
 ==============
 
-From the bootstrapped and configured repository tree, disable the socket, stop
-the service, and remove the binaries and systemd(1) user units:
+From the bootstrapped repository tree, disable the socket, stop the service, and
+remove the binaries and systemd(1) user units:
 
 .. code-block:: shell
 

@@ -16,6 +16,7 @@
 
 - Write prose in a plain, dry, declarative style like Linux `Documentation/kbuild/`. State mechanics directly; avoid imperative instructions, rhetorical emphasis, and filler.
 - Keep sentences short and scannable: don't stack qualifiers before a noun or pack multiple conditions into one clause. Split dense phrasing across separate sentences.
+- State each fact or dependency once: omit transitive requirements (e.g., don't list both A and B when B requires A) and avoid restating a term, heading, or preceding sentence.
 - Use parallel grammar across sibling list and definition-list entries.
 - End lead-in sentences for lists and code blocks with a colon (`:`).
 - Refer to external commands in manpage notation (`gmake(1)`), never literal markup.

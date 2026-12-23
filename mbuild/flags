@@ -87,10 +87,10 @@ ifneq ($(CONFIG_EMBED_CONFIG),)
 endif
 
 build/.flags.cc: .force
-	@$(call mv_stale_c,printf '%s\n' '$(CFLAGS)',$@)
+	@$(call mv-stale-c,printf '%s\n' '$(CFLAGS)',$@)
 
 build/.flags.ld: .force
-	@$(call mv_stale_c,printf '%s\n' '$(LDFLAGS)',$@)
+	@$(call mv-stale-c,printf '%s\n' '$(LDFLAGS)',$@)
 
 build/.flags.ld-daemon: .force
-	@$(call mv_stale_c,printf '%s\n' '$(DAEMON_LDFLAGS)',$@)
+	@$(call mv-stale-c,printf '%s\n' '$(DAEMON_LDFLAGS)',$@)

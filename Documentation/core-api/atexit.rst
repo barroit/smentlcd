@@ -6,8 +6,7 @@ Exit Routines
 
 include/atexit.h manages routines to be called at normal process termination.
 
-Routines are stored in a stack and processed in LIFO order. The most recently
-pushed routine is the first to be called.
+Routines are stored in a stack and processed in LIFO order.
 
 Initialization
 ==============

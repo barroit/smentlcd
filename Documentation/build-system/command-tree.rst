@@ -17,7 +17,7 @@ tree
 	A hierarchy of a source file and a directory sharing the same file stem.
 
 root tree
-	The topmost tree in the hierarchy with no parent tree.
+	The topmost tree in the hierarchy.
 
 subtree
 	A tree contained within another tree.
