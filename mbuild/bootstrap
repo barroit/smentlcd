@@ -42,7 +42,7 @@ build/probe/host/name: build/probe/host/.dump
 
 build/probe/host/.dump:
 	mkdir -p $(@D)
-	./scripts/probe-host.py >$@
+	./scripts/probe-host.sh >$@
 
 build/probe/cc/program: build/probe/cc/.dump
 	cut -f1 $< >$@
