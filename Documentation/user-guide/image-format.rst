@@ -32,9 +32,12 @@ Dimensions and Size Limits
 Images must be non-empty regular files with exact dimensions of 640 by 150
 pixels. smentlcd doesn't scale, crop, or pad images to fit the display.
 
-The display limits image size, and ``smentlcdctl play`` rejects images that
-exceed it. Complex, noisy, or dithered images are more likely to hit this limit.
-Reducing the color palette or disabling dithering can help.
+The display limits each packet's size. For PNG and JPEG images,
+``smentlcdctl play`` splits oversized images into multiple partial-update
+packets up to CONFIG_PKT_PARTIAL_MAX. For GIFs, ``smentlcdctl play`` rejects
+any frame that exceeds the limit. Complex, noisy, or dithered images are more
+likely to hit these limits. Reducing the color palette or disabling dithering
+can help.
 
 Color Conversion
 ================

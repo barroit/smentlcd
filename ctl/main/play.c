@@ -4,6 +4,7 @@
  */
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "cli.h"
 #include "image.h"
@@ -11,6 +12,7 @@
 #include "packet.h"
 #include "playback.h"
 #include "print.h"
+#include "xalloc.h"
 
 static const char *usage[] = {
 	"smentlcdctl play [<options>] <filename>",
@@ -24,8 +26,11 @@ int cmd_play(int argc, const char **argv)
 	struct image image = {
 		.type = IMAGE_UNKNOWN,
 	};
+
 	struct packet packet;
 	struct playback_frames frames;
+	size_t count;
+	size_t *delays;
 
 	struct cli_entry opts[] = {
 		CLI_MODE("png", 0, "treat image as PNG",
@@ -51,12 +56,29 @@ int cmd_play(int argc, const char **argv)
 	ipc_connect();
 
 	image_load(&image, argv[0]);
-	packet_encode(&packet, image.buf, IMAGE_SAMPLE_SIZE, image.count);
+	count = image.count;
+	delays = image.delays;
+
+	if (image.type == IMAGE_PNG || image.type == IMAGE_JPEG) {
+		packet_encode_partial(&packet, image.buf, IMAGE_SAMPLE_SIZE,
+				      &count);
+
+		if (count != image.count) {
+			size_t nalloc = count * sizeof(*delays);
+
+			delays = xmalloc(nalloc);
+			memset(delays, 0, nalloc);
+			delays[count - 1] = *image.delays;
+		}
+	} else {
+		packet_encode(&packet, image.buf, IMAGE_SAMPLE_SIZE,
+			      image.count);
+	}
 
 	frames.buf = packet.buf;
 	frames.len = packet.len;
-	frames.count = image.count;
-	frames.delays = image.delays;
+	frames.count = count;
+	frames.delays = delays;
 
 	ipc_call(&req, NULL);
 

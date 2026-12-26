@@ -81,7 +81,8 @@ unspecified bytes in the 512-byte header are 0x00:
 	Partial update
 		0x00 0x00 0x00 0x0f
 
-smentlcd currently emits only full-replacement packets (mode 0x11).
+smentlcd emits full-replacement packets (mode 0x11) and, for static images
+that don't fit in one packet, partial-update packets (mode 0x18).
 
 Payload Compression
 -------------------

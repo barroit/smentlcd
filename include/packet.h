@@ -47,6 +47,18 @@ void packet_encode(struct packet *packet, const uint8_t *src, size_t size,
 		   size_t count);
 
 /**
+ * packet_encode_partial() - Encode a frame into a packed stream of LCD packets.
+ * @packet: Destination packet buffer.
+ * @src: Input frame buffer.
+ * @size: Byte size of the input frame.
+ * @count: Output number of encoded packets.
+ *
+ * Uses partial update packets when the frame doesn't fit in a single packet.
+ */
+void packet_encode_partial(struct packet *packet, const uint8_t *src,
+			   size_t size, size_t *count);
+
+/**
  * packet_free() - Release a packet buffer.
  * @packet: Packet buffer initialized by packet_encode().
  */

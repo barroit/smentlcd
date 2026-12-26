@@ -102,4 +102,11 @@ config PKT_COMPRESS_LEVEL
 	default 9 if PKT_COMPRESS_HIGH
 	default 12 if PKT_COMPRESS_MAX
 
+config PKT_PARTIAL_MAX
+	int "Maximum partial update packets per static image"
+	default 6
+	help
+	  Maximum number of packets a static image can be split into using
+	  partial updates.
+
 endmenu # Runtime defaults

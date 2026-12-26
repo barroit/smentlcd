@@ -20,8 +20,13 @@ Each frame is compressed with raw DEFLATE at CONFIG_PKT_COMPRESS_LEVEL using
 fixed Huffman coding (see patch/use_fixed_huffman). Compressed payloads are
 capped at PACKET_PAYLOAD_SIZE_MAX bytes.
 
-Each payload is preceded by a header of PACKET_HEADER_SIZE bytes. The header
-sets the LCD update mode to full replacement.
+Each payload is preceded by a header of PACKET_HEADER_SIZE bytes.
+packet_encode() sets the LCD update mode to full replacement.
+
+packet_encode_partial() reserves PACKET_SIZE_MAX bytes per packet up to
+CONFIG_PKT_PARTIAL_MAX. It tries a full-replacement packet first. If that
+doesn't fit, it splits the frame into pixel-aligned slices, emitting the first
+as full replacement and the remaining slices as partial updates.
 
 Stream Traversal
 ================
