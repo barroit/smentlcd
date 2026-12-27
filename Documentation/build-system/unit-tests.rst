@@ -5,41 +5,30 @@ Unit Tests
 ==========
 
 When CONFIG_TESTS is enabled, Makefile includes mbuild/test_unit during the
-building stage. Targets matching build/t/unit/% activate that stage.
-
-mbuild/test_unit builds standalone test plan executables under build/t/unit/ and
-orders dependent test plan runs through .deps and .pass files.
-
-For unit test terminology and runtime behavior, see :doc:`../testing/unit`.
+building stage. Targets matching build/t/unit/% activate that stage. For unit
+test terminology and runtime behavior, see :doc:`../testing/unit`.
 
 Build and Link Rules
 ====================
 
-mbuild/test_unit defines two object lists:
-
-obj-lib_test_unit
-	Shared test library objects built from t/unit/lib/.
-
-obj-test_unit
-	Test plan objects built from t/unit/.
+mbuild/test_unit builds shared test library objects from t/unit/lib/
+(obj-lib_test_unit) and test plan objects from t/unit/ (obj-test_unit).
 
 Compilation
 -----------
 
-mbuild/test_unit appends ``-iquote t/unit/include`` to CFLAGS. Unit test objects
-compile through the generic build/%.o rule in mbuild/compile. mbuild/test_unit
-includes the generated .d1 dependency files for both object lists. See
+mbuild/test_unit appends ``-iquote t/unit/include`` to CFLAGS and includes the
+generated .d1 dependency files for both object lists. See
 :doc:`incremental-build`.
 
 When CONFIG_TESTS and CC_HAS_TOPLEVEL_REORDER are set, mbuild/flags adds
-``-fno-toplevel-reorder`` to CFLAGS. This prevents the compiler from reordering
-top-level definitions so test point order in the section matches source order.
+``-fno-toplevel-reorder`` to CFLAGS so test point order in the section matches
+source order.
 
 Linking
 -------
 
-The build/t/unit/% rule links each test plan executable from its object file,
-obj-lib, and obj-lib_test_unit using LDFLAGS:
+Each test plan executable links with LDFLAGS:
 
 .. code-block:: text
 
@@ -49,25 +38,24 @@ obj-lib, and obj-lib_test_unit using LDFLAGS:
 	├── $(obj-lib_test_unit)
 	└── build/.flags.ld
 
-Individual test plan targets can declare extra object files or static archives
-as prerequisites. The link recipe collects all .o and .a prerequisites
-automatically. A test plan target can also append target-specific linker flags
-with private LDFLAGS, such as ``-pthread`` or ``-Wl,--wrap=<symbol>``.
+Extra .o and .a prerequisites declared on a test plan target are linked
+automatically. A target can also append linker flags with private LDFLAGS, such
+as ``-pthread`` or ``-Wl,--wrap=<symbol>``.
 
-mbuild/test_unit marks build/t/unit/% and build/t/unit/%.o with .NOTINTERMEDIATE
-so GNU Make keeps built objects and executables after a .run target completes.
+mbuild/test_unit marks build/t/unit/% and build/t/unit/%.o with
+.NOTINTERMEDIATE.
 
 Test Point Section
 ==================
 
 Each test point emits a static test_func_t pointer into a dedicated object
-section:
+section selected by the __APPLE__ macro in t/unit/include/test.h:
 
-ELF
+Default (ELF)
 	Section test, bounded by linker-generated symbols __start_test and
 	__stop_test (declared weak in C).
 
-Mach-O
+Darwin (Mach-O)
 	Section __DATA,__test, bounded by section$start$__DATA$__test and
 	section$end$__DATA$__test.
 
@@ -86,23 +74,16 @@ build/t/unit/run
 build/t/unit/%.run
 	Executes build/t/unit/% and pipes its output through tapview/tapview.
 
-When "build/t/unit/run" or build/t/unit/%.run appears in MAKECMDGOALS,
-mbuild/test_unit adds ``-s`` to MAKEFLAGS to suppress recipe echoing.
-
-Test plan dependencies are declared as Make prerequisites between .run targets:
-
-.. code-block:: make
-
-	build/t/unit/foo.run: build/t/unit/bar.run
-
+Test plan dependencies are declared as Make prerequisites between .run targets.
 Each build/t/unit/%.run target uses two tracking files:
 
 build/t/unit/%.pass
-	Created when the run passes. Removed at the start of each run.
+	Created when tapview/tapview exits zero. Removed at the start of each
+	run.
 
 build/t/unit/%.deps
 	Lists the .pass path for each .run prerequisite, one per line. Passed as
 	an argument to build/t/unit/%.
 
-The recipe masks non-zero exit status from the run command so "build/t/unit/run"
-continues through the remaining test plans.
+The recipe masks non-zero exit status from the run pipeline so
+"build/t/unit/run" continues through the remaining test plans.

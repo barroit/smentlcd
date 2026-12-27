@@ -15,10 +15,10 @@ Daemon Server
 ipc_listen() attaches the Varlink server to the daemon event loop, so it must be
 called after event_init().
 
-The listening socket is set up via xsd_vl_server_listen_auto(), using systemd(1)
-socket activation or SYSTEMD_VARLINK_LISTEN. Calling ipc_listen() without a
-systemd(1) invocation context or a listening socket is fatal. Two user units
-configure this:
+ipc_listen() verifies a systemd(1) invocation context via
+sd_id128_get_invocation(), then acquires the listening socket through
+xsd_vl_server_listen_auto() (using socket activation or SYSTEMD_VARLINK_LISTEN).
+Missing either is fatal. Two user units configure this:
 
 systemd/smentlcd.socket
 	Listens on %t/smentlcd.sock and activates smentlcd.service on
@@ -27,8 +27,7 @@ systemd/smentlcd.socket
 	name.
 
 systemd/smentlcd.service
-	Requires smentlcd.socket, starts ``smentlcdd start``, and restarts the
-	daemon on failure after 500 ms.
+	Starts ``smentlcdd start`` via smentlcd.socket and restarts on failure.
 
 For IPC_REQ_PLAY, the IPC layer owns the passed file descriptor and mapping
 lifecycle. Frame and delay buffers are released once the handler returns, so

@@ -28,8 +28,8 @@ Runtime Model
 
 smentlcdctl is short-lived and terminates via die() on fatal errors. smentlcdd
 is a long-lived systemd(1) service. It routes output through the asynchronous
-write queue (see :doc:`../core-api/wqueue`) and returns IPC errors instead of
-calling die() for non-fatal request failures.
+write queue when available (see :doc:`../core-api/wqueue`) and returns IPC
+errors instead of calling die() for non-fatal request failures.
 
 Platform-independent subsystems live under lib/, while backends built on
 systemd(1) (event loop, Varlink IPC, and checked libsystemd wrappers) live
@@ -37,8 +37,6 @@ under systemd/. Headers in include/ define the boundary between them.
 
 Daemon
 ======
-
-Event loop, USB device management, and frame playback scheduling.
 
 .. toctree::
    :maxdepth: 1
@@ -50,8 +48,6 @@ Event loop, USB device management, and frame playback scheduling.
 Controller
 ==========
 
-Image decoding, pixel conversion, and packet encoding.
-
 .. toctree::
    :maxdepth: 1
 
@@ -61,8 +57,6 @@ Image decoding, pixel conversion, and packet encoding.
 IPC
 ===
 
-Client and daemon Varlink communication layer.
-
 .. toctree::
    :maxdepth: 1
 
@@ -70,8 +64,6 @@ Client and daemon Varlink communication layer.
 
 Systemd
 =======
-
-Checked wrappers around libsystemd APIs.
 
 .. toctree::
    :maxdepth: 1

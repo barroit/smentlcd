@@ -4,9 +4,6 @@
 Image Format Requirements
 =========================
 
-smentlcdctl validates and converts input images before sending them to the
-daemon. Images that don't meet these requirements are rejected.
-
 Supported Formats
 =================
 
@@ -22,9 +19,8 @@ GIF
 	Matched by .gif suffix or forced with ``--gif``. Animated and static
 	GIFs are both supported.
 
-By default, ``smentlcdctl play`` infers the format case-insensitively from the
-filename suffix. Passing ``--png``, ``--jpeg``, or ``--gif`` overrides suffix
-detection, which allows loading files without a standard extension.
+Suffix matching is case-insensitive. The format flags override suffix
+detection for files without a standard extension.
 
 Dimensions and Size Limits
 ==========================
@@ -33,11 +29,11 @@ Images must be non-empty regular files with exact dimensions of 640 by 150
 pixels. smentlcd doesn't scale, crop, or pad images to fit the display.
 
 The display limits each packet's size. For PNG and JPEG images,
-``smentlcdctl play`` splits oversized images into multiple partial-update
-packets up to CONFIG_PKT_PARTIAL_MAX. For GIFs, ``smentlcdctl play`` rejects
-any frame that exceeds the limit. Complex, noisy, or dithered images are more
-likely to hit these limits. Reducing the color palette or disabling dithering
-can help.
+``smentlcdctl play`` splits oversized images into a full-replacement packet
+followed by partial-update packets up to CONFIG_PKT_PARTIAL_MAX. For GIFs,
+``smentlcdctl play`` rejects any frame that exceeds the limit. Complex, noisy,
+or dithered images are more likely to hit these limits. Reducing the color
+palette or disabling dithering can help.
 
 Color Conversion
 ================

@@ -4,23 +4,11 @@
 Varlink IPC Protocol
 ====================
 
-This document specifies the Varlink protocol between smentlcdctl and smentlcdd.
-
 Transport
 =========
 
-Communication runs over a Unix stream socket using Varlink with file descriptor
-passing enabled on the server:
-
-Socket path
-	$XDG_RUNTIME_DIR/smentlcd.sock.
-
-Activation
-	Provided by systemd(1) socket activation via systemd/smentlcd.socket
-	with ``FileDescriptorName = varlink``.
-
-Interface
-	sh.barroit.smentlcd.
+Communication runs over a Unix stream socket at $XDG_RUNTIME_DIR/smentlcd.sock
+using Varlink with file descriptor passing enabled on the server.
 
 Interface Definition
 ====================
@@ -55,8 +43,6 @@ Interface Definition
 
 	error Failure(type: int, message: string)
 
-The interface is shown in the Varlink IDL syntax.
-
 Methods
 =======
 
@@ -84,8 +70,6 @@ LCD packets (see :doc:`usb-lcd`).
 Pause, Resume, and Restart
 --------------------------
 
-These methods take no parameters and return an empty reply:
-
 sh.barroit.smentlcd.Pause
 	Pauses active playback.
 
@@ -99,26 +83,26 @@ sh.barroit.smentlcd.Restart
 Stat
 ----
 
-sh.barroit.smentlcd.Stat takes no parameters and returns formatted strings
-describing the enabled USB device:
+sh.barroit.smentlcd.Stat returns formatted strings describing the enabled USB
+device:
 
 vendor_id
 	Hexadecimal USB vendor ID.
 
 manufacturer
-	Manufacturer string descriptor (nullable).
+	Manufacturer string descriptor.
 
 product_id
 	Hexadecimal USB product ID.
 
 product
-	Product string descriptor (nullable).
+	Product string descriptor.
 
 device_version
 	Device release version.
 
 serial_number
-	Serial number string descriptor (nullable).
+	Serial number string descriptor.
 
 usb_version
 	USB specification version.
@@ -133,16 +117,15 @@ device_address
 	USB device address on the bus.
 
 device_speed
-	Negotiated link speed (nullable).
+	Negotiated link speed.
 
-The server omits nullable fields from the reply when unavailable.
+Unavailable nullable fields are sent as JSON null.
 
 Recover
 -------
 
-sh.barroit.smentlcd.Recover takes no parameters and returns an empty reply. It
-re-enables a connected but disabled USB device. The request is rejected if
-transfers are still in flight.
+sh.barroit.smentlcd.Recover re-enables a connected but disabled USB device. The
+request is rejected if transfers are still in flight.
 
 Errors
 ======

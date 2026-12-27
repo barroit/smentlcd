@@ -4,8 +4,7 @@
 Executable Build Graph
 ======================
 
-This build system has two build graphs for executables. For the controller, the
-graph is:
+For the controller root executable, the build graph is:
 
 .. code-block:: text
 
@@ -38,18 +37,9 @@ entries.
 Linking
 =======
 
-Each tree in the command tree produces an entry executable. See
-:doc:`command-generation`.
+Each tree in the command tree has a link rule under build/{ctl,daemon}/%/entry
+in mbuild/executable that can produce an entry executable when requested. See
+:ref:`build-system/command-generation:Makefile Rules`.
 
-mbuild/executable defines the link rules for both programs:
-
-- build/ctl/%/entry
-- build/daemon/%/entry
-
-The rules link the object files and external static archives using the linker
-flags configured in mbuild/flags. Additional prerequisites are supplied by each
-tree's .cmdnode. See :ref:`build-system/command-generation:Makefile Rules`.
-
-Library object lists (obj-lib, obj-lib_ctl, obj-lib_daemon) are defined in
-mbuild/compile. External static archives are built ahead of time by
-scripts/build-\*.sh and hard-linked into build/ by mbuild/executable.
+External static archives are built ahead of time by scripts/build-\*.sh and
+hard-linked into build/ by mbuild/executable.

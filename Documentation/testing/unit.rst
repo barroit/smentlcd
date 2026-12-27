@@ -60,26 +60,17 @@ TEST_DEFINE_POINT():
 		return 0;
 	}
 
-TEST_DEFINE_POINT() expands to a static function named ``__test_<name>`` taking
-a struct tap pointer, and registers its pointer ``__test_<name>_fn`` in the test
-point section:
-
-.. code-block:: c
-
-	#define TEST_DEFINE_POINT(name) __TEST_DEFINE_POINT(__test_ ## name)
-
-The __test\_ prefix prevents symbol collisions with tested library functions of
-the same name.
+The __test\_ prefix added by TEST_DEFINE_POINT() prevents symbol collisions
+with tested library functions of the same name.
 
 Execution Flow
 ==============
 
 t/unit/lib/main.c provides main() for every test plan.
 
-At startup, main() line-buffers stdout and stderr with setvbuf(). When output is
-piped, stdio defaults stdout to full buffering. Line buffering keeps stdout and
-stderr ordered, preserves earlier output on crashes or bailouts, and avoids
-duplicating buffered TAP lines across fork() calls.
+At startup, main() line-buffers stdout and stderr with setvbuf(). This keeps
+stdout and stderr ordered, preserves earlier output on crashes or bailouts, and
+avoids duplicating buffered TAP lines across fork() calls.
 
 main() prints "TAP version 14" and then verifies prerequisites if argv[1] is
 present. It checks each .pass path listed in the .deps file with stat(). If any
@@ -96,8 +87,9 @@ and exits with status 0.
 
 main() then prints ``1..N # <program>`` and invokes each test point in section
 order with a fresh zeroed struct tap. A zero return emits ``ok <n>`` and a
-non-zero return emits ``not ok <n>``, followed by any description, directive
-(TAP_TODO or TAP_SKIP), comments, or bailout recorded in struct tap.
+non-zero return emits ``not ok <n>``, with any description and directive
+(TAP_TODO or TAP_SKIP) on the same line, followed by any comments and bailout on
+separate lines.
 
 Because assertions return immediately on failure, description is assigned before
 the first assertion.
@@ -105,9 +97,7 @@ the first assertion.
 Setup and Cleanup
 =================
 
-test_init() and test_exit() are weak empty functions that a test plan can
-override for shared setup and teardown. test_exit() runs even if test_init()
-skips or bails out.
+test_exit() runs even if test_init() skips or bails out.
 
 For per-point heap allocations, test_free() pairs with attr_cleanup() so memory
 is released on early assertion returns.
@@ -124,27 +114,5 @@ API Reference
 =============
 
 .. kernel-doc:: /t/unit/include/test.h
-   :symbols: tap,
-	     test_func_t,
-	     TEST_DEFINE_POINT,
-	     test_init,
-	     test_exit,
-	     test_free,
 
 .. kernel-doc:: /t/unit/include/assert.h
-   :symbols: ASSERT_TRUE,
-	     ASSERT_FALSE,
-	     ASSERT_EQ,
-	     ASSERT_NE,
-	     ASSERT_LT,
-	     ASSERT_LE,
-	     ASSERT_GT,
-	     ASSERT_GE,
-	     ASSERT_PTR_EQ,
-	     ASSERT_PTR_NE,
-	     ASSERT_NULL,
-	     ASSERT_NOT_NULL,
-	     ASSERT_STREQ,
-	     ASSERT_STRNEQ,
-	     ASSERT_MEMEQ,
-	     ASSERT_MEMNEQ,

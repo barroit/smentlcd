@@ -9,8 +9,8 @@ include/cli.h parses command line arguments in-place.
 The parser consumes known options and flags, and may select a command. Remaining
 arguments are written back to argv and terminated with NULL.
 
-The caller owns all target storage. Flag, count, number, string, choice, and
-mode targets must be initialized before calling cli_parse().
+The caller owns all target storage and must initialize targets before calling
+cli_parse().
 
 Argument Syntax
 ===============
@@ -59,24 +59,16 @@ Command Selection
 =================
 
 When command entries exist, the parser matches the first operand against command
-names. Command entries can't be combined with CLI_NO_OPERAND or
-CLI_STOP_OPERAND.
+names. The selected command remains in the output argv so the next parsing pass
+can use it as argv[0].
 
-The selected command remains in the output argv so the next parsing pass can use
-it as argv[0].
+Without CLI_WEAK_CMD, an unknown command terminates with an error. A missing
+command prints usage to stdout and exits zero when argc is 1, or prints an error
+and usage to stderr and exits non-zero when argc exceeds 1.
 
-Without CLI_WEAK_CMD, an unknown command terminates the process with an error,
-and a missing command prints usage and exits. Command entries without
-CLI_WEAK_CMD can't be combined with CLI_KEEP_UNKNOWN.
-
-With CLI_WEAK_CMD, the command target must be initialized to the default command
-function pointer before parsing. If no command is selected, the parser inserts
-the default command's name at argv[0].
-
-CLI_WEAK_CMD stops immediately on the first unknown option, unknown flag, or
-unknown operand, leaving the remaining tail untouched for the default command.
-For an unknown flag inside a cluster, preceding flags are applied and the
-remaining tail is emitted after the default command name.
+With CLI_WEAK_CMD, if no command is selected, the parser inserts the default
+command's name at argv[0]. Parsing stops immediately on the first unknown
+option, unknown flag, or unknown operand, leaving the remaining tail untouched.
 
 For example, with "add" as a valid command and status as the default::
 
@@ -103,9 +95,6 @@ option. Ambiguous abbreviations are rejected. An exact match overrides earlier
 prefix matches. Option abbreviation is disabled when CLI_WEAK_CMD or
 CLI_KEEP_UNKNOWN is set.
 
-For options, the text before "=" is used for matching. The text after "=" is the
-value.
-
 Option Negation
 ===============
 
@@ -131,8 +120,6 @@ Flags accept values in either form::
 	-nvalue
 	-n value
 
-For example, ``-ofile`` assigns "file" to ``-o``.
-
 For required values, the parser greedily consumes the next argument if no value
 is attached, even if it looks like another option or flag.
 
@@ -141,29 +128,16 @@ characters for flags) is consumed. If no value is attached, the parser uses the
 entry default and leaves the next argument untouched. An empty attached value
 such as ``--name=`` passes an empty string.
 
-Examples::
-
-	--mode --verbose
-		=> mode's value is "--verbose"
-
-	-m -v
-		=> m's value is "-v"
-
 Unknown Arguments
 =================
 
 With CLI_KEEP_UNKNOWN, unknown options and flags are written to the output argv
-and parsing continues.
-
-CLI_KEEP_UNKNOWN can't be combined with CLI_NO_OPERAND or CLI_STOP_OPERAND. When
-combined with CLI_WEAK_CMD, CLI_WEAK_CMD takes precedence and stops immediately.
+and parsing continues. When combined with CLI_WEAK_CMD, CLI_WEAK_CMD takes
+precedence and stops immediately.
 
 For an unknown flag inside a cluster, previously recognized flags are applied,
 and the remaining cluster is emitted as a new flag argument. If the first flag
 character is unknown, the original token is emitted without copying.
-
-For example, if ``-a`` is known and ``-b`` is unknown, ``-ab`` applies ``-a``
-and emits ``-b``.
 
 End of Options
 ==============
@@ -181,9 +155,8 @@ and exits non-zero. CLI_NO_OPERAND checks the final remaining argument count, so
 Help
 ====
 
-CLI_END() appends a CLI_ENTRY_HELP entry (``-h``, ``--help``) before
-CLI_ENTRY_END, so help appears in usage output and uses normal option and flag
-dispatch. An earlier caller entry using ``-h`` overrides it.
+An earlier caller entry using ``-h`` or ``--help`` overrides the CLI_ENTRY_HELP
+entry appended by CLI_END().
 
 Usage lines and entries are formatted with command forms, flag forms, option
 forms, value hints, and help text. Wrapping reads COLUMNS or the terminal width,
@@ -202,18 +175,10 @@ up-front flag validation.
 Intentional differences from git's parse-options include:
 
 - Option negation is opt-in via CLI_OPT_NEGATABLE, without declared "no-"
-  inversion or ``--no-no-name`` syntax. git keeps those mainly as historical
-  baggage for options originally named with a leading "no-".
-- Bare ``--n`` and ``--no`` don't abbreviate the "no-" prefix itself.
-- Empty option names (``--=``, ``--no-``, and ``--no-=``) are rejected
-  explicitly.
-- CLI_WEAK_CMD stops immediately on unknown options, flags, or operands,
-  preserves ``--``, and inserts the default command name at argv[0].
-- Help is a CLI_ENTRY_HELP entry appended by CLI_END(), so it appears in usage
-  output.
+  inversion, ``--no-no-name`` syntax, or prefix abbreviation of "no-".
 - Choice validation (CLI_ENTRY_CHOICE), CLI_NO_OPERAND, 64-bit-only integers,
   dynamic synopsis alignment, terminal-width wrapping, and diagnostic path
-  accumulation are cred extensions.
+  accumulation are smentlcd extensions.
 - Option aliases, numeric short options, dashless options, one-shot parsing,
   typo suggestions, completion helpers, ``--end-of-options``, ``--help-all``,
   and integer k/m/g suffixes aren't implemented.

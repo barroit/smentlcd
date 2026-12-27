@@ -4,9 +4,6 @@
 USB LCD Protocol
 ================
 
-This document specifies the reverse-engineered USB wire protocol used to update
-the SpaceMouse Enterprise LCD.
-
 USB Transport
 =============
 
@@ -69,8 +66,8 @@ unspecified bytes in the 512-byte header are 0x00:
 	Unknown; always 0x0f.
 
 0x02..0x03
-	Compressed payload length in bytes, excluding the 512-byte header.
-	Stored as an unsigned 16-bit little-endian integer.
+	Compressed payload length in bytes, stored as an unsigned 16-bit
+	little-endian integer.
 
 0x0c..0x0f
 	Unknown; observed values depend on the update mode:
@@ -80,9 +77,6 @@ unspecified bytes in the 512-byte header are 0x00:
 
 	Partial update
 		0x00 0x00 0x00 0x0f
-
-smentlcd emits full-replacement packets (mode 0x11) and, for static images
-that don't fit in one packet, partial-update packets (mode 0x18).
 
 Payload Compression
 -------------------

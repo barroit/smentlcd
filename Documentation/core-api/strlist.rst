@@ -9,43 +9,8 @@ include/strlist.h provides string lists with configurable storage and ownership.
 Storage Modes
 =============
 
-Each list uses one of three storage modes:
-
-SL_USE_CP
-	Stores independent copies of strings.
-
-SL_USE_REF
-	Stores references to strings without copying them.
-
-SL_USE_SB
-	Stores strings in reusable struct strbuf buffers.
-
-sl_init() defaults to SL_USE_CP if no storage mode is specified.
-
-Behavior flags such as SL_RET_LEN and SL_POP_DUP may be combined with the
-selected storage mode.
-
-Ownership and Lifetime
-======================
-
-With SL_USE_CP, the caller owns the returned string and must free it.
-
-With SL_USE_REF, the returned string belongs to the caller's original storage.
-
-With SL_USE_SB, the returned string belongs to the list. Subsequent sl_push() or
-sl_push_back() calls may invalidate the pointer.
-
-SL_POP_DUP makes sl_pop() return an independent copy in reference and buffer
-modes. The caller must free the copy.
-
-List Operations
-===============
-
-sl_push() inserts at the front of the list, while sl_push_back() inserts at the
-back. sl_pop() removes from the front.
-
-With SL_RET_LEN, push operations return the string length. Otherwise, they
-return SIZE_MAX.
+Each list uses one storage mode (SL_USE_CP, SL_USE_REF, or SL_USE_SB), which
+may be combined with behavior flags such as SL_RET_LEN and SL_POP_DUP.
 
 Line Wrapping
 =============
@@ -55,7 +20,8 @@ sl_read_line() splits text into lines based on a maximum display width.
 The wrapping logic handles UTF-8 characters, counts wide characters as two
 columns, and breaks at whitespace or recognized punctuation where possible.
 
-SL_USE_REF mode isn't supported for line wrapping.
+SL_USE_REF isn't supported for sl_read_line(), and SL_USE_SB isn't supported for
+sl_to_argv().
 
 API Reference
 =============

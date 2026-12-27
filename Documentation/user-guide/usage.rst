@@ -4,9 +4,6 @@
 Operating smentlcd
 ==================
 
-This document covers controlling the SpaceMouse Enterprise LCD with smentlcdctl
-and managing the smentlcdd systemd(1) user service.
-
 smentlcdctl and all subcommands accept ``-h`` and ``--help`` to print usage
 information.
 
@@ -14,10 +11,8 @@ Playback Commands
 =================
 
 smentlcdctl play [--png | --jpeg | --gif] <filename>
-	Loads an image or GIF and starts playback from the first frame. The
-	format is inferred from the filename suffix unless forced with
-	``--png``, ``--jpeg``, or ``--gif``. See :doc:`image-format` for
-	supported formats and limits.
+	Loads an image or GIF and starts playback from the first frame. See
+	:doc:`image-format` for supported formats and limits.
 
 smentlcdctl pause
 	Pauses active playback and leaves the last rendered frame on the LCD.
@@ -41,14 +36,6 @@ Force the format when a file has no standard extension:
 
 	smentlcdctl play --png /tmp/frame_data
 
-Control an active animation:
-
-.. code-block:: shell
-
-	smentlcdctl pause
-	smentlcdctl resume
-	smentlcdctl restart
-
 Status and Version Commands
 ===========================
 
@@ -63,7 +50,7 @@ smentlcdctl version
 
 All commands except ``smentlcdctl version`` connect to smentlcdd. Playback
 commands and ``smentlcdctl stat`` require the device to be connected and
-enabled; ``smentlcdctl recover`` requires it to be connected and disabled.
+enabled; ``smentlcdctl recover`` warns and exits zero if it's already enabled.
 
 Device Reconnection and Recovery
 ================================

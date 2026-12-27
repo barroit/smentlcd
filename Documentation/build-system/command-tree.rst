@@ -4,8 +4,7 @@
 Command Tree
 ============
 
-The command system is structured as a tree. This documentation uses the
-following terms:
+This documentation uses the following terms:
 
 command tree
 	The entire command hierarchy.
@@ -26,8 +25,8 @@ parent command
 	The top-level node of a tree.
 
 child command
-	A node directly under the parent command in a tree that can be a leaf
-	command or a subtree.
+	A leaf command or a subtree's parent command directly under the parent
+	command of a tree.
 
 leaf command
 	A node with no child commands.
@@ -59,18 +58,7 @@ A command tree looks like this:
 	│   └── version.c
 	└── main.c
 
-Here, command/ is a container and not part of the command tree. main is the root
-tree containing subtrees:
-
-- network
-- read
-
-Within the network subtree:
-
-- "network" is the parent command.
-- "enable", "disable", and "proxy" are child commands.
-- "enable" and "disable" are also leaf commands.
-- "proxy" is also a subtree.
+Here, command/ is a container and not part of the command tree.
 
 Command Node
 ============
@@ -99,7 +87,7 @@ command/main/network/proxy.c cmd_network_proxy  help_network_proxy
 ============================ ================== ===================
 
 The root tree's entry point is an exception: its symbol is cmd_main(), and it
-doesn't require a help message symbol. It's also the program's entry point.
+has no help message symbol. It's called by the generated main() entry point.
 
 For how the build system generates rules, headers, and entry sources from a
 command tree, see :doc:`command-generation`.

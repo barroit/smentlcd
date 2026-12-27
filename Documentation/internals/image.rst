@@ -29,9 +29,8 @@ PNG and JPEG files decode as a single frame paired with a long delay so the
 playback loop can treat static and animated images uniformly. GIF files decode
 all frames along with their per-frame millisecond delays.
 
-Each frame is decoded as RGB888 pixels and converted to little-endian BGR565
-within buf. Converted frames occupy IMAGE_SAMPLE_SIZE bytes each and are stored
-contiguously.
+Each frame is decoded as RGB888 pixels, converted to little-endian BGR565, and
+stored contiguously in buf.
 
 API Reference
 =============

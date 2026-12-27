@@ -20,7 +20,7 @@ Playback State
 
 Playback tracks two state flags: loaded (playback_loaded) and running
 (playback_running). Callers enforce preconditions through these predicates and
-dev_enabled, keeping playback's internal state management minimal.
+dev_enabled.
 
 Playback Loop
 =============
@@ -31,8 +31,8 @@ the next frame, wrapping to the first after the last. The timer is then re-armed
 for the submitted frame's delay.
 
 Pausing cancels the timer and rewinds the cursor by one frame so resuming
-re-displays it for better UX. If the device is disabled or frame submission
-fails, playback pauses while keeping the snapshot loaded at the failed frame.
+re-displays it. If the device is disabled or frame submission fails, playback
+pauses while keeping the snapshot loaded at the failed frame.
 
 API Reference
 =============

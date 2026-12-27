@@ -5,8 +5,7 @@ Systemd Wrappers
 ================
 
 include/xsystemd.h wraps libsystemd calls whose errors aren't recoverable or
-handleable in practice (verified against `systemd v259.9`_), avoiding repetitive
-error checks at every call site.
+handleable in practice (verified against `systemd v259.9`_).
 
 Failure Handling
 ================

@@ -7,8 +7,6 @@ Core API
 Compiler Support
 ================
 
-Compiler attributes, preprocessor utilities, and memory barriers.
-
 .. toctree::
    :maxdepth: 1
 
@@ -19,8 +17,6 @@ Compiler attributes, preprocessor utilities, and memory barriers.
 
 Data Structures and Text
 ========================
-
-Data structures, string manipulation, text conversion, and Unicode support.
 
 .. toctree::
    :maxdepth: 1
@@ -35,8 +31,6 @@ Data structures, string manipulation, text conversion, and Unicode support.
 Input, Output, and Printing
 ===========================
 
-Terminal formatting, input and output routines, and printing facilities.
-
 .. toctree::
    :maxdepth: 1
 
@@ -47,8 +41,6 @@ Terminal formatting, input and output routines, and printing facilities.
 
 General Utilities
 =================
-
-Exit handlers, calculations, argument parsing, and memory allocation.
 
 .. toctree::
    :maxdepth: 1

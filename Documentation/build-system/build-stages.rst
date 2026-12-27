@@ -4,19 +4,15 @@
 Build Stages
 ============
 
-This build system divides the entire build flow into three stages: bootstrap,
-configuration, and building.
-
 Bootstrap creates build/.bootstrap, and configuration creates build/.configure.
-These stamp files mark stage completion and gate later stages: configuration
-requires build/.bootstrap, and building requires build/.configure.
+These stamp files mark stage completion and gate later stages.
 
 Bootstrap
 =========
 
-``make bootstrap`` records compiler and linker metadata, repository constants,
-host information, and the current UTF-8 locale, if any, under build/probe/.
-mbuild/bootstrap defines the probe rules.
+``make bootstrap`` (defined in mbuild/bootstrap) records compiler and linker
+metadata, repository constants, host information, and the current UTF-8 locale,
+if any, under build/probe/.
 
 Toolchain Selection
 -------------------
@@ -48,52 +44,22 @@ build/probe/{cc,ld}/features
 	One ``NAME=y`` assignment per successful feature probe, readable by
 	gmake(1).
 
-These are probed by scripts/probe-cc\*.sh and scripts/probe-ld\*.sh.
+scripts/probe-tools.sh runs scripts/probe-cc.sh and scripts/probe-ld.sh for
+metadata; mbuild/bootstrap runs scripts/probe-cc-features.sh and
+scripts/probe-ld-features.sh for features.
 
 Compiler Feature Detection
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-scripts/probe-cc-features.sh defines flag and program tests. A flag test
-compiles and assembles an empty source file with the specified flags:
-
-.. code-block:: text
-
-	probe_feature <<'EOF' &
-	CC_HAS_GZ_ZLIB
-	-g -gz=zlib
-	EOF
-
-A program test compiles the supplied source to assembly:
-
-.. code-block:: text
-
-	probe_feature <<'EOF' &
-	CC_HAS_SSIZE_T
-	-D_GNU_SOURCE
-
-	#include <sys/types.h>
-
-	ssize_t a = 0;
-	EOF
-
-The first line is the macro identifier. The second line contains the compiler
-flags separated by whitespace, or is left blank for a program test that needs no
-flags. Both forms treat compiler warnings as errors.
+scripts/probe-cc-features.sh runs flag tests (compile and assemble an empty
+file, ``-c``) and program tests (compile supplied C source to assembly, ``-S``).
+Both pass ``-Werror``.
 
 Linker Feature Detection
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-scripts/probe-ld-features.sh uses the selected compiler and linker to link a
-test object with the specified flags:
-
-.. code-block:: text
-
-	probe_feature <<'EOF' &
-	LD_HAS_COMPRESS_DEBUG_SECTIONS_ZLIB
-	-Wl,--compress-debug-sections=zlib
-	EOF
-
-Flags use the ``-Wl,<flag>`` format, separated by whitespace.
+scripts/probe-ld-features.sh links a test object with the selected compiler and
+linker using each test's ``-Wl,<flag>`` flags.
 
 Repository-Specific Constants
 -----------------------------
@@ -102,9 +68,7 @@ build/probe/repo/name
 	The project's name.
 
 build/probe/repo/version
-	The program's version.
-
-These values are defined by name and version in the root Makefile.
+	The project's version.
 
 Host Information
 ----------------
@@ -116,8 +80,8 @@ build/probe/host/arch
 	The host's architecture.
 
 build/probe/host/name
-	The distribution's PRETTY_NAME on Linux or macOS followed by the version
-	on Darwin.
+	The distribution's PRETTY_NAME on Linux, macOS <version> on Darwin, or
+	FreeBSD <version> on FreeBSD.
 
 UTF-8 Locale
 ------------
@@ -125,28 +89,26 @@ UTF-8 Locale
 build/probe/utf8/locale
 	The current LC_CTYPE value if it uses UTF-8, or an empty file otherwise.
 
-This value supplies the Kconfig default for CONFIG_UTF8_LOCALE, which
-uc_force_utf8_ctype() uses as a fallback. See
+This value supplies the Kconfig default for CONFIG_UTF8_LOCALE. See
 :ref:`core-api/unicode:Locale Initialization`.
 
 Configuration
 =============
 
-Kconfig reads the bootstrap results to set configuration defaults and determine
-which compiler and linker options are available.
+Kconfig reads the bootstrap results to populate the menu title, set defaults,
+and gate toolchain-dependent options.
 
 Configuration Targets
 ---------------------
 
-mbuild/kconfig defines the "alldefconfig" and "menuconfig" targets.
-
 alldefconfig
-	Writes the release defaults to build/.config and produces the generated
-	configuration artifacts.
+	Writes each Kconfig symbol's default value to build/.config and produces
+	the generated configuration artifacts.
 
 menuconfig
 	Opens the configuration menu. On exit, writes the generated
-	configuration artifacts if build/.config exists.
+	configuration artifacts and touches build/.configure if build/.config
+	exists.
 
 Configuration Files
 -------------------
@@ -159,108 +121,69 @@ build/.config
 include/config/auto.conf
 	The config file in a format readable by gmake(1).
 
-include/config/%.h
+include/config/<option>.h
 	Per-option dependency headers for incremental builds. See
 	:ref:`build-system/incremental-build:Configuration Dependencies`.
 
 include/generated/config.h
-	The header file that contains the config dump. It's injected into each
-	source file via ``-include include/generated/config.h``.
-
-The root Kconfig reads kconfig/compile and kconfig/runtime.
+	The header file containing the generated CONFIG\_\* macros. mbuild/flags
+	injects it via ``-include include/generated/config.h``.
 
 Building
 ========
 
-Compilation, linking, test, and program installation targets activate this
-stage.
+Compilation, linking, flag generation, symlink, test, and program installation
+targets activate this stage.
 
-The build system reads the probed compiler and linker features,
-include/config/auto.conf, and the generated command trees in
-build/daemon/.cmdtree and build/ctl/.cmdtree. These inputs determine object
-selection and the flags set by mbuild/flags. See :doc:`command-generation` and
-:doc:`build-graph`.
+Host ID and compiler features determine library object selection in
+mbuild/compile. Together with toolchain metadata and include/config/auto.conf,
+they also determine the flags set by mbuild/flags. See :doc:`command-generation`
+and :doc:`build-graph`.
 
-If CONFIG_EMBED_CONFIG is enabled, the linker embeds build/.config in ELF or
-Mach-O executables. With CONFIG_TESTS enabled, the build includes
-mbuild/test_unit. See :doc:`unit-tests`.
+If CONFIG_EMBED_CONFIG is enabled and CC_EMITS_ELF or CC_EMITS_MACH is set,
+mbuild/flags appends linker flags to embed build/.config in linked executables.
+With CONFIG_TESTS enabled, Makefile includes mbuild/test_unit. See
+:doc:`unit-tests`.
 
 Generated Headers
 -----------------
 
-mbuild/compile defines the object compilation rules. All objects compiled by
-these rules include include/generated/build.h and include/generated/features.h
-(generated from the bootstrap results). Only the controller and daemon version
-objects also include include/generated/worktree.h.
+mbuild/compile defines the object compilation rules and injects every
+include/generated/% prerequisite via ``-include``. All compiled objects include
+build.h and features.h:
 
 include/generated/build.h
-	Contains compiler and linker IDs and versions, repository constants, and
-	host information.
+	Compiler and linker IDs and versions, repository constants, and host
+	information.
 
 include/generated/features.h
-	Contains macros for the detected compiler and linker features.
+	Macros for the detected compiler and linker features.
 
 include/generated/worktree.h
-	Contains the Git commit ID (WORKTREE_HEAD) and dirty diff hash
-	(WORKTREE_DIRTY).
+	Git commit ID (WORKTREE_HEAD) and dirty diff hash (WORKTREE_DIRTY),
+	included only by the controller and daemon version objects.
 
 Executable Targets
 ------------------
 
-mbuild/executable defines the entry executable and symbolic link targets:
-
-build/smentlcdd
-	Creates a symbolic link to the daemon executable at
-	build/daemon/main/entry.
-
-build/smentlcdctl
-	Creates a symbolic link to the controller executable at
-	build/ctl/main/entry.
-
-build/smentlcd
-	Builds the daemon and controller root entries and creates their symbolic
-	links. This is the default target.
+mbuild/executable defines the root entry executables, symlinks, and default
+target. See :doc:`build-graph`.
 
 Installation Targets
 --------------------
 
-install
-	Installs the executables and user-level platform integration.
-
-install-program
-	Builds and installs the executables.
-
-install-systemd
-	Installs and reloads the systemd(1) user units.
-
-install-udev
-	Installs and applies the system-wide udev rule and creates the smentlcd
-	group.
-
-uninstall
-	Removes the executables and user-level platform integration.
-
-uninstall-program
-	Removes the executables.
-
-uninstall-systemd
-	Disables and stops smentlcd.socket, stops smentlcd.service, and removes
-	the user units.
-
-uninstall-udev
-	Removes the system-wide udev rule and deletes the smentlcd group.
-
-See :doc:`../user-guide/installation`.
+mbuild/install provides install and uninstall targets for the executables and
+systemd(1) user units (install, uninstall, and their -program and -systemd
+variants), plus separate install-udev and uninstall-udev targets for the
+system-wide udev rule. See :doc:`../user-guide/installation`.
 
 Clean Targets
 -------------
 
-mbuild/clean defines two cleanup targets:
-
 clean
-	Removes build outputs while preserving bootstrap results and
-	configuration.
+	Removes build outputs, command headers under
+	include/generated/{ctl,daemon}, and generated \*_entry.c sources while
+	preserving bootstrap results and configuration.
 
 distclean
-	Removes build artifacts, bootstrap results, configuration, and
-	generated headers.
+	Removes build/, include/config/, and include/generated/.

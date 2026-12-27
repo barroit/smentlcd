@@ -7,14 +7,11 @@ Doubly Linked Lists
 include/list.h provides circular, doubly linked lists using embedded struct
 list_head nodes.
 
-The list head links to the first and last entries. In an empty list, both links
-point to the head itself.
-
 Mutation Validation
 ===================
 
-When CONFIG_DEBUG_LIST is enabled, insertion checks for duplicate nodes and link
-corruption, and deletion checks neighboring links.
+When CONFIG_DEBUG_LIST is enabled, insertion checks for adjacent double
+insertion and link corruption, and deletion checks neighboring links.
 
 Invalid mutations log a diagnostic message and abort the process.
 

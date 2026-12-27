@@ -10,28 +10,12 @@ capacity.
 Storage Modes
 =============
 
-SB_ALLOC enables automatic allocation and growth.
-
-SB_PREALLOC uses a preallocated buffer with fixed capacity. Writes that exceed
-the capacity are rejected without modifying the buffer.
-
-Capacity includes space for the terminating NUL character.
+SB_ALLOC enables automatic allocation and growth. SB_PREALLOC uses a
+preallocated buffer with fixed capacity; writes that reach or exceed the
+capacity (including the terminating NUL) are rejected without modifying the
+buffer.
 
 sb_destroy() and sb_reinit() free the buffer storage regardless of the mode.
-They must not be called on buffers backed by stack or static storage.
-
-Buffer Modification
-===================
-
-Write operations append to the buffer by default.
-
-The _at variants write at a specified position, replacing existing content
-and truncating the buffer after the written data.
-
-The position must not exceed the current buffer length.
-
-Write operations return the number of bytes written, or zero if a preallocated
-buffer lacks sufficient capacity.
 
 API Reference
 =============

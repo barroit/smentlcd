@@ -4,8 +4,6 @@
 String to Integer Conversion
 ============================
 
-include/strtox.h converts strings to integers.
-
 Conversion Rules
 ================
 
@@ -31,8 +29,6 @@ the maximum value of the target type.
 
 Error Handling
 ==============
-
-All functions return zero on success or -1 on failure.
 
 On failure, errno is set to:
 

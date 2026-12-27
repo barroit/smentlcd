@@ -27,13 +27,13 @@ for spacenavd.
 
 Interface claiming is deferred out of the hotplug arrival callback because
 libusb forbids most device-handle operations in callback context (see `libusb
-hotplug`_). The device becomes enabled once interface 0 is claimed; open
+hotplug`_). The device becomes enabled once the LCD interface is claimed; open
 failures leave it unplugged, while claim failures leave it plugged and disabled.
 
 On disconnect, the device enters a closing state. Closing the device handle is
 deferred until all in-flight transfers complete.
 
-Arrival during cleanup is fatal.
+Arrival during the closing state is fatal.
 
 Frame Transfers
 ===============
@@ -49,8 +49,6 @@ A disconnect or endpoint stall during a transfer disables the device. Transfer
 timeouts are tracked in a sliding window; reaching CONFIG_DEV_XFER_TIMEOUT_LIMIT
 timeouts within CONFIG_DEV_XFER_TIMEOUT_WINDOW milliseconds also disables the
 device.
-
-A connected but disabled device can be re-enabled through dev_recover().
 
 API Reference
 =============
