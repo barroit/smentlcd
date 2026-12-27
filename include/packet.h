@@ -51,12 +51,13 @@ void packet_encode(struct packet *packet, const uint8_t *src, size_t size,
  * @packet: Destination packet buffer.
  * @src: Input frame buffer.
  * @size: Byte size of the input frame.
+ * @align: Power-of-two byte alignment for partial packet split boundaries.
  * @count: Output number of encoded packets.
  *
  * Uses partial update packets when the frame doesn't fit in a single packet.
  */
 void packet_encode_partial(struct packet *packet, const uint8_t *src,
-			   size_t size, size_t *count);
+			   size_t size, size_t align, size_t *count);
 
 /**
  * packet_free() - Release a packet buffer.

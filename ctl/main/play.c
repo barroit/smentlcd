@@ -61,7 +61,7 @@ int cmd_play(int argc, const char **argv)
 
 	if (image.type == IMAGE_PNG || image.type == IMAGE_JPEG) {
 		packet_encode_partial(&packet, image.buf, IMAGE_SAMPLE_SIZE,
-				      &count);
+				      IMAGE_PIXEL_SIZE, &count);
 
 		if (count != image.count) {
 			size_t nalloc = count * sizeof(*delays);

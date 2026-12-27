@@ -117,7 +117,7 @@ void packet_encode(struct packet *packet, const uint8_t *src, size_t size,
 }
 
 void packet_encode_partial(struct packet *packet, const uint8_t *src_full,
-			   size_t size, size_t *__count)
+			   size_t size, size_t align, size_t *__count)
 {
 	struct deflate_comp *comp = alloc_comp();
 	size_t nalloc = PACKET_SIZE_MAX * CONFIG_PKT_PARTIAL_MAX;
@@ -149,7 +149,7 @@ void packet_encode_partial(struct packet *packet, const uint8_t *src_full,
 	memcpy(src_partial, src_full, size);
 
 	while (!len) {
-		span = cc_align_down(span / 2, 2);
+		span = cc_align_down(span / 2, align);
 		memset(&src_partial[span], 0, size - span);
 		len = encode_full(comp, buf, src_partial, size);
 	}
@@ -174,7 +174,7 @@ void packet_encode_partial(struct packet *packet, const uint8_t *src_full,
 		len = deflate_compress(comp, __src_partial, size, payload,
 				       PACKET_PAYLOAD_SIZE_MAX);
 		if (!len) {
-			span = cc_align_down(span / 2, 2);
+			span = cc_align_down(span / 2, align);
 			continue;
 		}
 

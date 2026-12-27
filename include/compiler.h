@@ -16,8 +16,7 @@
  */
 # define cc_align_up(m, n) __builtin_align_up(m, n)
 #else
-# define cc_align_up(m, n) (__cc_align_up(m, n) + assert_pow2(n))
-# define __cc_align_up(m, n) (((m) + (n) - 1) & ~(uintmax_t)(n - 1))
+# define cc_align_up(m, n) (((m) + (n) - 1) & ~(uintmax_t)((n) - 1))
 #endif
 
 #ifdef CC_HAS_BUILTIN_ALIGN_DOWN
@@ -30,8 +29,7 @@
  */
 # define cc_align_down(m, n) __builtin_align_down(m, n)
 #else
-# define cc_align_down(m, n) (__cc_align_down(m, n) + assert_pow2(n))
-# define __cc_align_down(m, n) ((m) & ~(uintmax_t)(n - 1))
+# define cc_align_down(m, n) ((m) & ~(uintmax_t)((n) - 1))
 #endif
 
 /**

@@ -25,9 +25,14 @@
 #define IMAGE_PIXELS (IMAGE_WIDTH * IMAGE_HEIGHT)
 
 /**
+ * macro IMAGE_PIXEL_SIZE - Byte size of one BGR565 pixel.
+ */
+#define IMAGE_PIXEL_SIZE 2
+
+/**
  * macro IMAGE_SAMPLE_SIZE - Byte size of one BGR565 frame.
  */
-#define IMAGE_SAMPLE_SIZE (IMAGE_PIXELS * 2)
+#define IMAGE_SAMPLE_SIZE (IMAGE_PIXELS * IMAGE_PIXEL_SIZE)
 
 /**
  * enum image_type - Supported input image formats.

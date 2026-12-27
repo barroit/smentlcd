@@ -24,8 +24,9 @@ packet_encode() sets the LCD update mode to full replacement.
 
 packet_encode_partial() reserves PACKET_SIZE_MAX bytes per packet up to
 CONFIG_PKT_PARTIAL_MAX. It tries a full-replacement packet first. If that
-doesn't fit, it encodes zero-masked full-frame buffers covering 2-byte-aligned
-slices, emitting the first as full replacement and the rest as partial updates.
+doesn't fit, it encodes zero-masked full-frame buffers covering
+align-byte-aligned slices, emitting the first as full replacement and the rest
+as partial updates.
 
 Stream Traversal
 ================

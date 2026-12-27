@@ -131,7 +131,8 @@ TEST_DEFINE_POINT(packet_encode_partial_full)
 	tap->description = "packet_encode_partial uses one packet when possible";
 
 	packet_encode(&full, src, sizeof(src), 1);
-	packet_encode_partial(&packet, src, sizeof(src), &count);
+	packet_encode_partial(&packet, src, sizeof(src), IMAGE_PIXEL_SIZE,
+			      &count);
 	ASSERT_NOT_NULL(packet.buf);
 	ASSERT_EQ(count, 1);
 	ASSERT_EQ(packet.len, full.len);
@@ -168,7 +169,7 @@ TEST_DEFINE_POINT(packet_encode_partial_split)
 	for (idx = 0; idx < size; idx++)
 		src[idx] = rand_r(&seed);
 
-	packet_encode_partial(&packet, src, size, &count);
+	packet_encode_partial(&packet, src, size, IMAGE_PIXEL_SIZE, &count);
 	ASSERT_NOT_NULL(packet.buf);
 	ASSERT_GT(count, 1);
 	ASSERT_LE(count, CONFIG_PKT_PARTIAL_MAX);
