@@ -7,14 +7,32 @@
 #include <stdlib.h>
 
 #include "cli.h"
+#include "libdeflate.h"
+
+#define PADDING 10
 
 static const char *usage[] = {
 	"smentlcdctl version",
-	"smentlcdd version",
 	NULL,
 };
 
 const char *help_version = "show version information";
+
+static void show_smentlcd(void)
+{
+	fputs(BUILD_REPO_NAME " " BUILD_REPO_VERSION, stdout);
+
+	printf("@%.12s", WORKTREE_HEAD);
+	if (*WORKTREE_DIRTY)
+		printf(" (dirty %.12s)\n", WORKTREE_DIRTY);
+	else
+		puts(" (clean)");
+}
+
+static void show_libdeflate(void)
+{
+	printf("  %-*s %s\n", PADDING, "libdeflate", LIBDEFLATE_VERSION_STRING);
+}
 
 int cmd_version(int argc, const char **argv)
 {
@@ -24,13 +42,8 @@ int cmd_version(int argc, const char **argv)
 
 	cli_parse(argc, argv, opts, usage, CLI_NO_OPERAND);
 
-	puts(BUILD_REPO_NAME " " BUILD_REPO_VERSION);
-
-	printf("worktree %.12s", WORKTREE_HEAD);
-	if (*WORKTREE_DIRTY)
-		printf(" (%.12s)\n", WORKTREE_DIRTY);
-	else
-		puts(" (clean)");
+	show_smentlcd();
+	show_libdeflate();
 
 	exit(0);
 }
